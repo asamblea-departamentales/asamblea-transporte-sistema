@@ -165,14 +165,14 @@
     <div class="institucion">
         REPÚBLICA DE EL SALVADOR<br>
         ASAMBLEA LEGISLATIVA<br>
-        DIRECCIÓN DE TRANSPORTE Y LOGÍSTICA
+        DEPARTAMENTO DE TRANSPORTE<br>
     </div>
 
     <div class="titulo">
-        @if($datos['modo'] === 'solo_transporte')
+        @if($datos['modo'] === 'solo_transporte') Solicitud y Autorización de Vehiculos y Recarga de Combustible
             SOLICITUD Y AUTORIZACIÓN DE VEHÍCULO
         @elseif($datos['modo'] === 'solo_combustible')
-            SOLICITUD Y AUTORIZACIÓN DE CARGAS DE COMBUSTIBLE
+            SOLICITUD Y AUTORIZACIÓN DE VEHÍCULOs Y RECARGA DE COMBUSTIBLE
         @else
             SOLICITUD Y AUTORIZACIÓN DE VEHÍCULOS Y COMBUSTIBLE
         @endif

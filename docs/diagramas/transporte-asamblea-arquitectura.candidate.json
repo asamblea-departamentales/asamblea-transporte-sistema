@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Transporte Asamblea Legislativa — Arquitectura",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "ruta-principal", "label": "Ruta principal", "focus": ["solicitantes", "api", "workflows", "transversal", "mysqldb"], "note": "Consumidores hacia API, dominio y MySQL." },
+      { "id": "motorista-pin", "label": "Motorista y PIN", "focus": ["motorista", "api", "auth", "colas", "webpush"], "note": "Activar-cuenta con PIN y push." },
+      { "id": "documentos-pdf", "label": "Documentos y PDF", "focus": ["jefatura", "api", "documentos", "reportes", "smtp"], "note": "PDF inline y correos de solicitud." }
+    ]
+  },
+  "components": [
+    { "id": "jefatura", "type": "frontend", "label": "Frontend Jefatura", "sublabel": "Vercel · /api/dashboard/*", "pos": [40, 60], "size": [150, 56] },
+    { "id": "filament", "type": "backend", "label": "Panel Filament 3", "sublabel": "/admin · 19 páginas", "pos": [500, 60], "size": [150, 56] },
+    { "id": "documentos", "type": "backend", "label": "Documentos oficiales", "sublabel": "DomPDF · firmas", "pos": [270, 60], "size": [150, 56] },
+    { "id": "reportes", "type": "backend", "label": "Reportes y Excel", "sublabel": "MisionOficial · OrdenTrabajo", "pos": [960, 60], "size": [150, 56] },
+    { "id": "smtp", "type": "external", "label": "SMTP", "sublabel": "correos de notificación", "pos": [730, 60], "size": [150, 56] },
+    { "id": "webpush", "type": "external", "label": "WebPush VAPID", "sublabel": "push motoristas/jefatura", "pos": [730, 452], "size": [150, 56] },
+    { "id": "motorista", "type": "frontend", "label": "Portal Motorista", "sublabel": "/api/motoristas/me/*", "pos": [40, 192], "size": [150, 56] },
+    { "id": "api", "type": "backend", "label": "API HTTP /api", "sublabel": "~93 rutas · auth:sanctum", "pos": [270, 192], "size": [150, 56] },
+    { "id": "workflows", "type": "backend", "label": "Workflows", "sublabel": "Solicitud*Service", "pos": [500, 192], "size": [150, 56] },
+    { "id": "transversal", "type": "backend", "label": "Transversales", "sublabel": "AuditoriaService · Email", "pos": [730, 192], "size": [150, 56] },
+    { "id": "mysqldb", "type": "database", "label": "MySQL", "sublabel": "transporte_asamblea", "pos": [960, 192], "size": [150, 56] },
+    { "id": "reverb", "type": "external", "label": "Reverb WS", "sublabel": "tiempo real", "pos": [500, 452], "size": [150, 56] },
+    { "id": "solicitantes", "type": "frontend", "label": "Frontend Solicitantes", "sublabel": "/api/solicitudes-*", "pos": [40, 324], "size": [150, 56] },
+    { "id": "auth", "type": "security", "label": "Autenticación", "sublabel": "TokenAuthController", "pos": [270, 324], "size": [150, 56] },
+    { "id": "operativo", "type": "backend", "label": "Operativo", "sublabel": "Services/Operativo", "pos": [500, 324], "size": [150, 56] },
+    { "id": "liquidaciones", "type": "backend", "label": "Liquidaciones", "sublabel": "Liquidaciones · Lotes", "pos": [960, 324], "size": [150, 56] },
+    { "id": "colas", "type": "messagebus", "label": "Colas", "sublabel": "jobs · Mailtrap", "pos": [730, 324], "size": [150, 56] },
+    { "id": "ldap", "type": "security", "label": "LDAP", "sublabel": "LDAP_ENABLED=false", "pos": [270, 452], "size": [150, 56] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Apps externas", "wraps": ["jefatura", "motorista", "solicitantes"] },
+    { "kind": "region", "label": "Monolito Laravel 12", "wraps": ["api", "auth", "filament", "workflows", "transversal", "documentos", "reportes", "operativo", "liquidaciones", "colas"] },
+    { "kind": "region", "label": "MySQL transporte_asamblea", "wraps": ["mysqldb"] },
+    { "kind": "security-group", "label": "Auth Sanctum · Spatie", "wraps": ["api", "auth"] }
+  ],
+  "connections": [
+    { "id": "jefatura-api", "from": "jefatura", "to": "api", "label": "Bearer", "variant": "emphasis" },
+    { "id": "motorista-api", "from": "motorista", "to": "api", "label": "PIN · push", "variant": "emphasis", "labelDy": 20 },
+    { "id": "solicitantes-api", "from": "solicitantes", "to": "api", "label": "CRUD flujo", "variant": "emphasis", "fromSide": "top", "toSide": "bottom", "via": [[115, 300], [345, 300]] },
+    { "id": "api-auth", "from": "api", "to": "auth", "label": "login", "labelDx": -40, "labelDy": 24 },
+    { "id": "auth-ldap", "from": "auth", "to": "ldap", "label": "LDAP opcional", "variant": "dashed", "labelDy": 20 },
+    { "id": "api-workflows", "from": "api", "to": "workflows", "label": "workflows" },
+    { "id": "api-documentos", "from": "api", "to": "documentos", "label": "PDF inline", "labelAt": [460, 150] },
+    { "id": "filament-workflows", "from": "filament", "to": "workflows", "label": "Livewire", "labelDy": 24 },
+    { "id": "transversal-db", "from": "transversal", "to": "mysqldb", "label": "Eloquent" },
+    { "id": "reportes-db", "from": "reportes", "to": "mysqldb" },
+    { "id": "liquidaciones-db", "from": "liquidaciones", "to": "mysqldb" },
+    { "id": "workflows-colas", "from": "workflows", "to": "colas", "label": "jobs", "variant": "dashed" },
+    { "id": "colas-webpush", "from": "colas", "to": "webpush", "label": "VAPID", "variant": "dashed", "labelDy": 20 },
+    { "id": "transversal-smtp", "from": "transversal", "to": "smtp", "label": "SMTP" },
+    { "id": "operativo-reverb", "from": "operativo", "to": "reverb", "label": "WebSockets", "variant": "dashed", "labelDy": 20 }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Consumidores", "items": ["Jefatura: /api/dashboard/*, documento-oficial, misión-oficial, orden-trabajo", "Motorista: POST /api/auth/motorista/activar-cuenta, /api/motoristas/me/*", "Solicitantes: /api/solicitudes-* con enviar, aprobar, programar, liquidar, finalizar"] },
+    { "dot": "emerald", "title": "Dominio y datos", "items": ["SolicitudTransporteService, SolicitudCombustibleService, SolicitudMantenimientoService", "EstadosSolicitudEnum: borrador hacia liquidada", "AuditoriaService, SolicitudEmailDispatchService, TicketService, MapImageService", "MySQL: solicitudes_transporte, combustible, mantenimiento, motoristas, vehiculos", "SMTP Mailtrap, WebPush VAPID, Reverb, LDAP inactivo"] }
+  ]
+}

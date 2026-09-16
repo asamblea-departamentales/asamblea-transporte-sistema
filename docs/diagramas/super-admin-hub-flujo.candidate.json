@@ -1,0 +1,118 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Super Admin · Flujo completo del manual",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase"
+  },
+  "phases": [],
+  "lanes": [
+    { "id": "l_acceso", "label": "Acceso al sistema — sección 3" },
+    { "id": "l_panel_a", "label": "Panel /admin · control y operación — sección 4" },
+    { "id": "l_panel_b", "label": "Panel /admin · catálogos y administración — sección 4" },
+    { "id": "l_roles", "label": "Usuarios, roles y políticas — sección 5" },
+    { "id": "l_audit", "label": "Auditoría y trazabilidad — sección 6" },
+    { "id": "l_api", "label": "API REST y reportes — secciones 7 y 8" },
+    { "id": "l_bd", "label": "Plataforma · BD, seeders, servicios, enums — secciones 9 a 12" },
+    { "id": "l_proc", "label": "Procedimientos operativos — sección 13" }
+  ],
+  "groups": [],
+  "nodes": [
+    { "id": "n_login", "lane": "l_acceso", "col": 0, "type": "frontend", "label": "Login /admin", "sublabel": "Login.php · LDAP primero", "width": 152 },
+    { "id": "n_ldap", "lane": "l_acceso", "col": 1, "type": "external", "label": "LDAP · Active Directory", "sublabel": "autentica contra AD", "width": 164 },
+    { "id": "n_local", "lane": "l_acceso", "col": 1, "yOffset": 104, "type": "backend", "label": "Login local", "sublabel": "fallback · credenciales", "width": 148 },
+    { "id": "n_canaccess", "lane": "l_acceso", "col": 2, "yOffset": 104, "type": "backend", "label": "canAccessPanel", "sublabel": "User.php:67 · super_admin", "width": 168 },
+    { "id": "n_nuevo", "lane": "l_acceso", "col": 2, "type": "backend", "label": "Usuario LDAP nuevo", "sublabel": "creado con rol solic.", "width": 150 },
+    { "id": "n_superadmin", "lane": "l_acceso", "col": 3, "type": "security", "label": "Super Admin", "sublabel": "acceso total /admin", "width": 152 },
+
+    { "id": "n_dashboard", "lane": "l_panel_a", "col": 0, "type": "frontend", "label": "Dashboard", "sublabel": "7 widgets", "width": 150 },
+    { "id": "n_operativa", "lane": "l_panel_a", "col": 1, "type": "backend", "label": "Gestión Operativa", "sublabel": "bandeja · revisión", "width": 150 },
+    { "id": "n_diaria", "lane": "l_panel_a", "col": 2, "type": "backend", "label": "Operatividad Diaria", "sublabel": "calendario · liquidaciones", "width": 152 },
+    { "id": "n_catalogos", "lane": "l_panel_a", "col": 3, "type": "backend", "label": "Catálogos", "sublabel": "vehículos · motoristas", "width": 146 },
+    { "id": "n_globales", "lane": "l_panel_a", "col": 3, "yOffset": 104, "type": "backend", "label": "Catálogos Globales", "sublabel": "13 recursos · serie cargas", "width": 158 },
+
+    { "id": "n_vehicat", "lane": "l_panel_b", "col": 0, "type": "backend", "label": "Catálogos Vehículos", "sublabel": "12 recursos · cluster", "width": 168 },
+    { "id": "n_gestion", "lane": "l_panel_b", "col": 1, "type": "backend", "label": "Gestión", "sublabel": "departamentales · V-M", "width": 150 },
+    { "id": "n_admin", "lane": "l_panel_b", "col": 2, "type": "security", "label": "Administración", "sublabel": "usuarios · roles · grupos", "width": 158 },
+    { "id": "n_auditoria", "lane": "l_panel_b", "col": 3, "type": "database", "label": "Auditoría", "sublabel": "bitácora · historial", "width": 150 },
+    { "id": "n_listados", "lane": "l_panel_b", "col": 3, "yOffset": 104, "type": "database", "label": "Listado / Liquidaciones", "sublabel": "solicitudes · liquid.", "width": 158 },
+
+    { "id": "n_userres", "lane": "l_roles", "col": 0, "type": "backend", "label": "UserResource", "sublabel": "name · username · roles", "width": 152 },
+    { "id": "n_roleres", "lane": "l_roles", "col": 1, "type": "security", "label": "RoleResource · Shield", "sublabel": "permisos por recurso", "width": 158 },
+    { "id": "n_generate", "lane": "l_roles", "col": 2, "type": "backend", "label": "shield:generate --all", "sublabel": "40 políticas · findOrCreate", "width": 162 },
+    { "id": "n_policies", "lane": "l_roles", "col": 3, "type": "security", "label": "40 Políticas", "sublabel": "delegan en $user->can()", "width": 148 },
+
+    { "id": "n_audsrvc", "lane": "l_audit", "col": 0, "type": "backend", "label": "AuditoriaService", "sublabel": "registrar(entidad, datos)", "width": 164 },
+    { "id": "n_bitacora", "lane": "l_audit", "col": 1, "type": "database", "label": "Bitácora de Eventos", "sublabel": "AccionBitacoraEnum", "width": 158 },
+    { "id": "n_historial", "lane": "l_audit", "col": 1, "yOffset": 104, "type": "database", "label": "Historial de Estados", "sublabel": "polimórfico · estados", "width": 154 },
+
+    { "id": "n_auth", "lane": "l_api", "col": 0, "type": "cloud", "label": "POST /api/auth/login", "sublabel": "público · obtiene token", "width": 158 },
+    { "id": "n_sanctum", "lane": "l_api", "col": 1, "type": "cloud", "label": "API REST /api/*", "sublabel": "Sanctum · auth:sanctum", "width": 152 },
+    { "id": "n_midw", "lane": "l_api", "col": 2, "type": "security", "label": "Middleware de roles", "sublabel": "jefe · admin · ti · super", "width": 160 },
+    { "id": "n_exports", "lane": "l_api", "col": 3, "yOffset": -260, "type": "backend", "label": "Reportes · exportaciones", "sublabel": "10 páginas · PDF/Excel/CSV", "width": 160 },
+    { "id": "n_tokenc", "lane": "l_api", "col": 3, "yOffset": -156, "type": "backend", "label": "TokenAuthController", "sublabel": "login · logout · me", "width": 156 },
+    { "id": "n_transp", "lane": "l_api", "col": 3, "yOffset": -52, "type": "backend", "label": "SolicitudTransporteCtl", "sublabel": "enviar · aprobar · reasignar", "width": 162 },
+    { "id": "n_comb", "lane": "l_api", "col": 3, "yOffset": 52, "type": "backend", "label": "SolicitudCombustibleCtl", "sublabel": "pre-aprobar · asignarCarga", "width": 176 },
+    { "id": "n_mant", "lane": "l_api", "col": 3, "yOffset": 156, "type": "backend", "label": "SolicitudMantenimientoCtl", "sublabel": "finalizar · iniciarEjecución", "width": 176 },
+    { "id": "n_mot", "lane": "l_api", "col": 3, "yOffset": 260, "type": "backend", "label": "Motorista (estado · viaje)", "sublabel": "self-service · 4 pasos", "width": 180 },
+
+    { "id": "n_db", "lane": "l_bd", "col": 0, "type": "database", "label": "Base de datos", "sublabel": "88 migraciones · 47 modelos", "width": 162 },
+    { "id": "n_seeders", "lane": "l_bd", "col": 1, "type": "backend", "label": "Seeders", "sublabel": "22 · roles · usuarios", "width": 154 },
+    { "id": "n_servicios", "lane": "l_bd", "col": 2, "type": "backend", "label": "Servicios del dominio", "sublabel": "14 · Auditoria · Lotes", "width": 166 },
+    { "id": "n_enums", "lane": "l_bd", "col": 3, "type": "backend", "label": "Enums", "sublabel": "9 · EstadoSolicitud", "width": 150 },
+
+    { "id": "n_contratos", "lane": "l_proc", "col": 0, "type": "backend", "label": "Contratos", "sublabel": "9 combustible · 29 mant.", "width": 156 },
+    { "id": "n_asigprev", "lane": "l_proc", "col": 1, "type": "backend", "label": "Asignación previa", "sublabel": "lote activo · saldo", "width": 158 },
+    { "id": "n_artisan", "lane": "l_proc", "col": 2, "type": "backend", "label": "Artisan", "sublabel": "migrate · db:seed · fresh", "width": 152 }
+  ],
+  "edges": [
+    { "id": "e_login_ldap", "from": "n_login", "to": "n_ldap", "label": "LDAP primero" },
+    { "id": "e_login_local", "from": "n_login", "to": "n_local", "label": "fallback" },
+    { "id": "e_ldap_canaccess", "from": "n_ldap", "to": "n_canaccess", "label": "autenticado" },
+    { "id": "e_local_canaccess", "from": "n_local", "to": "n_canaccess", "label": "autenticado" },
+    { "id": "e_ldap_nuevo", "from": "n_ldap", "to": "n_nuevo", "label": "crea · rol solicitante", "variant": "dashed" },
+    { "id": "e_nuevo_superadmin", "from": "n_nuevo", "to": "n_superadmin", "label": "cambio de rol" },
+
+    { "id": "e_dash_oper", "from": "n_dashboard", "to": "n_operativa", "label": "resumen" },
+    { "id": "e_oper_diaria", "from": "n_operativa", "to": "n_diaria", "label": "bandeja → operación" },
+    { "id": "e_diaria_cat", "from": "n_diaria", "to": "n_catalogos", "label": "catálogos" },
+    { "id": "e_cat_globales", "from": "n_catalogos", "to": "n_globales", "label": "catálogos globales" },
+    { "id": "e_globales_vehicat", "from": "n_globales", "to": "n_vehicat", "label": "cluster vehículos" },
+
+    { "id": "e_vehicat_gestion", "from": "n_vehicat", "to": "n_gestion", "label": "gestión" },
+    { "id": "e_gestion_admin", "from": "n_gestion", "to": "n_admin", "label": "administración" },
+    { "id": "e_admin_aud", "from": "n_admin", "to": "n_auditoria", "label": "trazabilidad" },
+    { "id": "e_aud_listados", "from": "n_auditoria", "to": "n_listados", "label": "solicitudes" },
+
+    { "id": "e_userres_roleres", "from": "n_userres", "to": "n_roleres", "label": "roles · Shield" },
+    { "id": "e_roleres_gen", "from": "n_roleres", "to": "n_generate", "label": "regenera" },
+    { "id": "e_gen_policies", "from": "n_generate", "to": "n_policies", "label": "40 políticas" },
+
+    { "id": "e_audsrv_bit", "from": "n_audsrvc", "to": "n_bitacora", "label": "eventos" },
+    { "id": "e_audsrv_hist", "from": "n_audsrvc", "to": "n_historial", "label": "estados" },
+
+    { "id": "e_auth_sanctum", "from": "n_auth", "to": "n_sanctum", "label": "token" },
+    { "id": "e_sanctum_tokenc", "from": "n_sanctum", "to": "n_tokenc", "label": "login · me" },
+    { "id": "e_sanctum_midw", "from": "n_sanctum", "to": "n_midw", "label": "protección" },
+    { "id": "e_midw_transp", "from": "n_midw", "to": "n_transp", "label": "aprobación" },
+    { "id": "e_midw_comb", "from": "n_midw", "to": "n_comb", "label": "pre-aprobación" },
+    { "id": "e_midw_mant", "from": "n_midw", "to": "n_mant", "label": "ejecución" },
+    { "id": "e_sanctum_mot", "from": "n_sanctum", "to": "n_mot", "label": "role:motorista" },
+    { "id": "e_sanctum_exports", "from": "n_sanctum", "to": "n_exports", "label": "lectura total" },
+
+    { "id": "e_db_seeders", "from": "n_db", "to": "n_seeders", "label": "siembra" },
+    { "id": "e_seed_serv", "from": "n_seeders", "to": "n_servicios", "label": "negocio" },
+    { "id": "e_serv_enums", "from": "n_servicios", "to": "n_enums", "label": "dominio" },
+
+    { "id": "e_contr_asigprev", "from": "n_contratos", "to": "n_asigprev", "label": "vínculo" },
+    { "id": "e_artisan_seeders", "from": "n_artisan", "to": "n_seeders", "label": "ejecuta" }
+  ],
+  "mainPath": [
+    "n_login",
+    "n_ldap",
+    "n_nuevo",
+    "n_superadmin"
+  ]
+}

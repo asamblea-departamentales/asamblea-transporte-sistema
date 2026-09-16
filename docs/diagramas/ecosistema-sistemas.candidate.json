@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Ecosistema · Sistema de Transporte Asamblea",
+    "quality_profile": "showcase",
+    "viewBox": [1480, 1080]
+  },
+  "components": [
+    { "id": "c_solicit", "type": "frontend", "label": "Frontend Solicitantes", "sublabel": "React · Vercel", "tag": "crea y envía solicitudes", "pos": [80, 100], "size": [250, 92] },
+    { "id": "c_motor", "type": "frontend", "label": "App Motoristas", "sublabel": "React · Vercel", "tag": "PIN · ciclo de viaje", "pos": [370, 100], "size": [250, 92] },
+    { "id": "c_jefe", "type": "frontend", "label": "Frontend Jefatura", "sublabel": "React · Vercel", "tag": "aprobaciones · KPIs", "pos": [660, 100], "size": [250, 92] },
+    { "id": "c_panel", "type": "frontend", "label": "Back-office Filament", "sublabel": "admin · /admin", "tag": "jefe/operativo/super", "pos": [950, 100], "size": [250, 92] },
+
+    { "id": "c_ldap", "type": "external", "label": "LDAP / AD", "sublabel": "ASAMBLEA\\ username", "tag": "identidad", "pos": [80, 420], "size": [250, 92] },
+    { "id": "c_api", "type": "backend", "label": "API REST · Laravel", "sublabel": "Sanctum · /api", "tag": "Bearer token", "pos": [370, 420], "size": [250, 92] },
+    { "id": "c_db", "type": "database", "label": "MySQL", "sublabel": "transporte_asamblea", "tag": "65 tablas", "pos": [660, 420], "size": [250, 92] },
+    { "id": "c_mail", "type": "external", "label": "Mail transaccional", "sublabel": "Postmark · SES", "tag": "SMTP", "pos": [950, 420], "size": [250, 92] },
+
+    { "id": "c_geo", "type": "external", "label": "Geoapify", "sublabel": "geocoding · static", "tag": "HTTP", "pos": [80, 760], "size": [250, 92] },
+    { "id": "c_reverb", "type": "messagebus", "label": "Reverb", "sublabel": "WebSockets", "tag": "motorista.{id}", "pos": [370, 760], "size": [250, 92] },
+    { "id": "c_pw", "type": "external", "label": "Web Push VAPID", "sublabel": "suscripciones", "tag": "PWA", "pos": [660, 760], "size": [250, 92] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Vercel · apps externas", "wraps": ["c_solicit", "c_motor", "c_jefe"], "pad": 26 },
+    { "kind": "region", "label": "Laravel · app y datos", "wraps": ["c_panel", "c_api", "c_db", "c_reverb"], "pad": 26 }
+  ],
+  "connections": [
+    { "id": "con_solicit_api", "from": "c_solicit", "to": "c_api", "label": "Bearer · JSON" },
+    { "id": "con_motor_api", "from": "c_motor", "to": "c_api", "label": "Bearer · JSON" },
+    { "id": "con_jefe_api", "from": "c_jefe", "to": "c_api", "label": "Bearer · JSON" },
+    { "id": "con_panel_db", "from": "c_panel", "to": "c_db", "label": "Eloquent · SQL" },
+    { "id": "con_panel_ldap", "from": "c_panel", "to": "c_ldap", "label": "login", "variant": "dashed" },
+    { "id": "con_motor_rt", "from": "c_motor", "to": "c_reverb", "label": "suscribe", "variant": "dashed" },
+    { "id": "con_api_rt", "from": "c_reverb", "to": "c_api", "label": "publish", "variant": "dashed" },
+    { "id": "con_api_db", "from": "c_api", "to": "c_db", "label": "Eloquent · SQL" },
+    { "id": "con_api_ldap", "from": "c_api", "to": "c_ldap", "label": "bind" },
+    { "id": "con_api_mail", "from": "c_api", "to": "c_mail", "label": "SMTP", "variant": "dashed" },
+    { "id": "con_api_geo", "from": "c_geo", "to": "c_api", "label": "static maps", "variant": "dashed" },
+    { "id": "con_api_pw", "from": "c_api", "to": "c_pw", "label": "VAPID", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Cliente de la API", "items": ["Frontend de solicitantes: crea/envía transporte, combustible y mantenimiento", "App de motoristas: PIN inicial, ciclo iniciar→llegada→retorno→finalizar", "Frontend de jefatura: pendientes, historial, comparativa, aprobar con decisión"] },
+    { "dot": "emerald", "title": "Back-office", "items": ["Panel Filament 3 en /admin, login LDAP, autorización Filament Shield", "Solo super_admin · admin · ti · jefe · operativo entran al panel", "Bandeja operativa, revisión, aprobaciones del jefe, lotes y ~10 reportes PDF"] },
+    { "dot": "rose", "title": "Integraciones", "items": ["LDAP/AD institucional como fuente de identidad", "Correos transaccionales Postmark/SES y push VAPID", "Geoapify para mapas y Reverb para el canal motorista.{id}"] }
+  ]
+}

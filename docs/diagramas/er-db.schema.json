@@ -1,0 +1,7282 @@
+{
+  "schema_version": 1,
+  "meta": {
+    "title": "Modelo de Datos · Transporte Asamblea",
+    "database": "transporte_asamblea",
+    "generated_from": "information_schema (MySQL 8.4)",
+    "tables_count": 65,
+    "fk_count": 86
+  },
+  "clusters": [
+    {
+      "id": "flota",
+      "label": "1 · Flota y catálogos vehiculares",
+      "color": "#2563eb",
+      "tables": [
+        "tipo_vehiculos",
+        "veh_marcas",
+        "veh_modelos",
+        "veh_colores",
+        "veh_tipos_motor",
+        "veh_transmisiones",
+        "veh_tracciones",
+        "veh_tipo_llantas",
+        "veh_tipo_combustible",
+        "veh_clasificaciones",
+        "veh_estados_catalogo",
+        "vehiculos"
+      ]
+    },
+    {
+      "id": "geo",
+      "label": "2 · Geografía, proveedores y parámetros",
+      "color": "#0d9488",
+      "tables": [
+        "paises",
+        "departamentos",
+        "municipios",
+        "actividades_economicas",
+        "tamanos_proveedor",
+        "proveedores",
+        "prefijos_empleado",
+        "tipo_licencias",
+        "parametros_sistema"
+      ]
+    },
+    {
+      "id": "personas",
+      "label": "3 · Personas, unidades y grupos",
+      "color": "#9333ea",
+      "tables": [
+        "users",
+        "unidad_solicitantes",
+        "departamentales",
+        "grupos",
+        "motoristas",
+        "motorista_estados",
+        "user_sessions"
+      ]
+    },
+    {
+      "id": "transporte",
+      "label": "4 · Solicitudes de transporte",
+      "color": "#f59e0b",
+      "tables": [
+        "solicitud_transportes",
+        "solicitud_destinos_adicionales",
+        "sugerencias_asignacion",
+        "decisiones_operativas"
+      ]
+    },
+    {
+      "id": "mantenimiento",
+      "label": "5 · Mantenimiento y evaluación",
+      "color": "#dc2626",
+      "tables": [
+        "solicitudes_mantenimiento",
+        "mantenimiento_evaluaciones",
+        "veh_tipo_mantenimientos",
+        "contratos_mantenimiento"
+      ]
+    },
+    {
+      "id": "combustible",
+      "label": "6 · Combustible, vales y liquidaciones",
+      "color": "#ea580c",
+      "tables": [
+        "solicitudes_combustible",
+        "contrato_combustibles",
+        "serie_vales",
+        "liquidaciones_combustible",
+        "asignaciones_combustibles_lotes",
+        "asignaciones_combustibles_lote_detalles",
+        "liquidaciones"
+      ]
+    },
+    {
+      "id": "operacion",
+      "label": "7 · Asignaciones y operación",
+      "color": "#0891b2",
+      "tables": [
+        "asignaciones_vehiculo_motorista",
+        "recepciones_entregas_vehiculo",
+        "incidencias"
+      ]
+    },
+    {
+      "id": "auditoria",
+      "label": "8 · Auditoría, notificaciones y settings",
+      "color": "#475569",
+      "tables": [
+        "historial_estados",
+        "bitacora_eventos",
+        "notifications",
+        "push_subscriptions",
+        "settings"
+      ]
+    },
+    {
+      "id": "seguridad",
+      "label": "9 · Seguridad y autenticación",
+      "color": "#16a34a",
+      "tables": [
+        "roles",
+        "permissions",
+        "model_has_roles",
+        "model_has_permissions",
+        "role_has_permissions",
+        "personal_access_tokens"
+      ]
+    },
+    {
+      "id": "plataforma",
+      "label": "10 · Plataforma Laravel",
+      "color": "#94a3b8",
+      "tables": [
+        "cache",
+        "cache_locks",
+        "jobs",
+        "job_batches",
+        "failed_jobs",
+        "sessions",
+        "password_reset_tokens",
+        "migrations"
+      ]
+    }
+  ],
+  "tables": {
+    "actividades_economicas": {
+      "label": "Actividad Económica",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "asignaciones_combustibles_lote_detalles": {
+      "label": "Detalle Lote Combustible",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "lote_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "asignaciones_combustibles_lotes"
+        },
+        {
+          "name": "vehiculo_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "vehiculos"
+        },
+        {
+          "name": "solicitud_combustible_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "solicitudes_combustible"
+        },
+        {
+          "name": "asignado_por",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "fecha_asignacion",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "numero_serie",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "numero_contrato",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "tipo_combustible_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_tipo_combustible"
+        },
+        {
+          "name": "cantidad_galones",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "estado_asignacion",
+          "type": "varchar(20)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "pendiente",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones_operativas",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "placa_cache",
+          "type": "varchar(20)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "monto_asignado",
+          "type": "decimal(19,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "numero_ticket",
+          "type": "varchar(50)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "asignaciones_combustibles_lotes": {
+      "label": "Lote Combustible",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha",
+          "type": "date",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "creado_por",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "estado",
+          "type": "varchar(20)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "borrador",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "asignaciones_vehiculo_motorista": {
+      "label": "Asignación Vehículo–Motorista",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "vehiculo_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "vehiculos"
+        },
+        {
+          "name": "motorista_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "motoristas"
+        },
+        {
+          "name": "desde",
+          "type": "datetime",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "hasta",
+          "type": "datetime",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "vigente",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "bitacora_eventos": {
+      "label": "Bitácora de Eventos",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "entidad_tipo",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": true,
+          "fk": null
+        },
+        {
+          "name": "entidad_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": true,
+          "fk": null
+        },
+        {
+          "name": "accion",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "datos_extras",
+          "type": "json",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "cache": {
+      "label": "Cache (plataforma)",
+      "columns": [
+        {
+          "name": "key",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "value",
+          "type": "mediumtext",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "expiration",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "cache_locks": {
+      "label": "Cache Locks (plataforma)",
+      "columns": [
+        {
+          "name": "key",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "owner",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "expiration",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "contrato_combustibles": {
+      "label": "Contrato Combustible",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "proveedor_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "proveedores"
+        },
+        {
+          "name": "numero_contrato",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "monto_inicial",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "monto_disponible",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_inicio",
+          "type": "date",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_fin",
+          "type": "date",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "contratos_mantenimiento": {
+      "label": "Contrato Mantenimiento",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "proveedor_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "proveedores"
+        },
+        {
+          "name": "numero_contrato",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "monto_inicial",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "monto_disponible",
+          "type": "decimal(12,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_inicio",
+          "type": "date",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_fin",
+          "type": "date",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "decisiones_operativas": {
+      "label": "Decisión Operativa",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "decidable_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": true,
+          "fk": null
+        },
+        {
+          "name": "decidable_type",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "AppModelsSolicitudTransporte",
+          "morph": true,
+          "fk": null
+        },
+        {
+          "name": "usuario_operativo_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "vehiculo_final_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "vehiculos"
+        },
+        {
+          "name": "motorista_final_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "motoristas"
+        },
+        {
+          "name": "cambio_detectado",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "justificacion",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "monto_aprobado",
+          "type": "decimal(12,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "contrato_mantenimiento_final_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "contratos_mantenimiento"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "departamentales": {
+      "label": "Departamental",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(10)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "departamentos": {
+      "label": "Departamento",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "pais_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "paises"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "failed_jobs": {
+      "label": "Failed Jobs (plataforma)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "uuid",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "connection",
+          "type": "text",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "queue",
+          "type": "text",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "payload",
+          "type": "longtext",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "exception",
+          "type": "longtext",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "failed_at",
+          "type": "timestamp",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "CURRENT_TIMESTAMP",
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "grupos": {
+      "label": "Grupo",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "descripcion",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nivel_prioridad",
+          "type": "enum('critica','alta','media','baja')",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "orden",
+          "type": "tinyint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "historial_estados": {
+      "label": "Historial de Estados",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "entidad_tipo",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": true,
+          "fk": null
+        },
+        {
+          "name": "entidad_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": true,
+          "fk": null
+        },
+        {
+          "name": "estado_anterior",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "estado_nuevo",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "comentario",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "incidencias": {
+      "label": "Incidencia",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "entidad_tipo",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "entidad_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "tipo",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "severidad",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "descripcion",
+          "type": "text",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "estado",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "resportado_por",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "asignado_a",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "resolucion",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_resolucion",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "evidencias",
+          "type": "json",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "job_batches": {
+      "label": "Job Batches (plataforma)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "total_jobs",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "pending_jobs",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "failed_jobs",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "failed_job_ids",
+          "type": "longtext",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "options",
+          "type": "mediumtext",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "cancelled_at",
+          "type": "int",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "finished_at",
+          "type": "int",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "jobs": {
+      "label": "Jobs (plataforma)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "queue",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "payload",
+          "type": "longtext",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "attempts",
+          "type": "tinyint unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "reserved_at",
+          "type": "int unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "available_at",
+          "type": "int unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "int unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "liquidaciones": {
+      "label": "Liquidación",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "liquidable_type",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": true,
+          "fk": null
+        },
+        {
+          "name": "liquidable_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": true,
+          "fk": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "monto_solicitado",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "monto_validado",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "resultado",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_liquidacion",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "liquidaciones_combustible": {
+      "label": "Liquidación Combustible",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "solicitud_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "solicitudes_combustible"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "monto_solicitado",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "monto_validado",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "resultado",
+          "type": "enum('coincide','discrepancia')",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_liquidacion",
+          "type": "timestamp",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "mantenimiento_evaluaciones": {
+      "label": "Evaluación Mantenimiento",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "solicitud_mantenimiento_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "solicitudes_mantenimiento"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "coincide",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "migrations": {
+      "label": "Migrations (plataforma)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "int unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "migration",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "batch",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "model_has_permissions": {
+      "label": "Model ↔ Permission",
+      "columns": [
+        {
+          "name": "permission_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "permissions"
+        },
+        {
+          "name": "model_type",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "model_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "model_has_roles": {
+      "label": "Model ↔ Role",
+      "columns": [
+        {
+          "name": "role_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "roles"
+        },
+        {
+          "name": "model_type",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "model_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "motorista_estados": {
+      "label": "Estado del Motorista",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "motorista_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "motoristas"
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "motivo",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "archivo",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_inicio",
+          "type": "timestamp",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "CURRENT_TIMESTAMP",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_fin",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "motoristas": {
+      "label": "Motorista",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "tipo_licencia_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "tipo_licencias"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "numero_empleado",
+          "type": "varchar(20)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "dui",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "numero_licencia",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "telefono",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "correo",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "radio",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_vencimiento_licencia",
+          "type": "date",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "municipios": {
+      "label": "Municipio",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "departamento_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "departamentos"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "notifications": {
+      "label": "Notifications (Laravel)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "char(36)",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "type",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "notifiable_type",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "notifiable_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "data",
+          "type": "text",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "read_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "paises": {
+      "label": "País",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nacionalidad",
+          "type": "varchar(300)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "parametros_sistema": {
+      "label": "Parámetro del Sistema",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(300)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "tipo",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "string",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "valor",
+          "type": "varchar(300)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "valor_default",
+          "type": "varchar(300)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "data",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "es_sistema",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "password_reset_tokens": {
+      "label": "Password Reset (plataforma)",
+      "columns": [
+        {
+          "name": "email",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "token",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "permissions": {
+      "label": "Permission (Spatie)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "guard_name",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "personal_access_tokens": {
+      "label": "Personal Access Tokens",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "tokenable_type",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "tokenable_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "name",
+          "type": "text",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "token",
+          "type": "varchar(64)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "abilities",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "last_used_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "expires_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "prefijos_empleado": {
+      "label": "Prefijo de Empleado",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "prefijo",
+          "type": "varchar(20)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "descripcion",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "proveedores": {
+      "label": "Proveedor",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "municipio_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "municipios"
+        },
+        {
+          "name": "actividad_economica_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "actividades_economicas"
+        },
+        {
+          "name": "tamano_proveedor_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "tamanos_proveedor"
+        },
+        {
+          "name": "nombre_comercial",
+          "type": "varchar(300)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(300)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "apellido",
+          "type": "varchar(300)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "direccion",
+          "type": "varchar(300)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "dui",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nit",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nrc",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "tipo_persona",
+          "type": "tinyint",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "2",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "push_subscriptions": {
+      "label": "Suscripción Push",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "subscribable_type",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "subscribable_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "endpoint",
+          "type": "varchar(500)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "public_key",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "auth_token",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "content_encoding",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "recepciones_entregas_vehiculo": {
+      "label": "Recepciones y Entregas",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "solicitud_transporte_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "solicitud_transportes"
+        },
+        {
+          "name": "vehiculo_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "vehiculos"
+        },
+        {
+          "name": "motorista_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "motoristas"
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "tipo_movimiento",
+          "type": "enum('recepcion','entrega')",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_hora",
+          "type": "datetime",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "kilometraje",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nivel_combustible",
+          "type": "tinyint unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "tiene_reserva",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "herramientas_verificadas",
+          "type": "json",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "estado_exterior",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "estado_interior",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "herramientas_completas",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "accesorios_completos",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "entregado_por",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "recibido_por",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "adjuntos",
+          "type": "json",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "role_has_permissions": {
+      "label": "Role ↔ Permission",
+      "columns": [
+        {
+          "name": "permission_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "permissions"
+        },
+        {
+          "name": "role_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "roles"
+        }
+      ]
+    },
+    "roles": {
+      "label": "Role (Spatie)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "guard_name",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "serie_vales": {
+      "label": "Serie de Vales",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "contrato_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "contrato_combustibles"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "valor",
+          "type": "decimal(19,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "valor_compra",
+          "type": "decimal(19,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_emision",
+          "type": "date",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_vencimiento",
+          "type": "date",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_recibido",
+          "type": "date",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "correlativo_inicio",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "correlativo_fin",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "cantidad",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "correlativo_actual",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "sessions": {
+      "label": "Sessions (plataforma)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "ip_address",
+          "type": "varchar(45)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "user_agent",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "payload",
+          "type": "longtext",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "last_activity",
+          "type": "int",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "settings": {
+      "label": "Setting",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "group",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "locked",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "payload",
+          "type": "json",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "solicitud_destinos_adicionales": {
+      "label": "Destino Adicional",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "solicitud_transporte_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "solicitud_transportes"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "lat",
+          "type": "decimal(10,8)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "lng",
+          "type": "decimal(11,8)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "agregado_por",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "agregado_durante_viaje",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "orden",
+          "type": "smallint unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "solicitud_transportes": {
+      "label": "Solicitud de Transporte",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "ticket",
+          "type": "bigint",
+          "nullable": true,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "unidad_solicitante_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "unidad_solicitantes"
+        },
+        {
+          "name": "solicitante_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "motivo_actividad",
+          "type": "text",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "tipo_vehiculo_nombre",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "encargado",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "subencargado",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "origen",
+          "type": "text",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "origen_lat",
+          "type": "decimal(10,8)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "origen_lng",
+          "type": "decimal(11,8)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "destino",
+          "type": "text",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "destino_lat",
+          "type": "decimal(10,8)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "destino_lng",
+          "type": "decimal(11,8)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "destino_adicional",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "destino_adicional_lat",
+          "type": "decimal(10,8)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "destino_adicional_lng",
+          "type": "decimal(11,8)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_salida",
+          "type": "datetime",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_retorno",
+          "type": "datetime",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_salida_real",
+          "type": "datetime",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_llegada_destino",
+          "type": "datetime",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_inicio_retorno",
+          "type": "datetime",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_retorno_real",
+          "type": "datetime",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "horas_estimadas",
+          "type": "decimal(5,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "horas_reales",
+          "type": "decimal(5,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "horas_espera",
+          "type": "decimal(5,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0.00",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "despachado_por",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "cantidad_personas",
+          "type": "int",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "prioridad",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "media",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "estado",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": "pendiente",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "motivo_cancelacion",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "decision_final",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "prioridad_grupo",
+          "type": "enum('critica','alta','media','baja')",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "prioridad_orden",
+          "type": "tinyint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "comentario_jefe",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "firma_aprobador",
+          "type": "longtext",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "decidido_por",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "decidido_en",
+          "type": "datetime",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "vehiculo_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "vehiculos"
+        },
+        {
+          "name": "motorista_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "motoristas"
+        },
+        {
+          "name": "tipo_vehiculo_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "tipo_vehiculos"
+        },
+        {
+          "name": "confirmado_por",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "confirmado_en",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "solicitudes_combustible": {
+      "label": "Solicitud de Combustible",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "ticket",
+          "type": "bigint",
+          "nullable": true,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_solicitud",
+          "type": "date",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_inicio_periodo",
+          "type": "date",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_fin_periodo",
+          "type": "date",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "vehiculo_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "vehiculos"
+        },
+        {
+          "name": "contrato_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "contrato_combustibles"
+        },
+        {
+          "name": "serie_vale_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "serie_vales"
+        },
+        {
+          "name": "correlativo_inicio",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "correlativo_fin",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "cantidad_vales",
+          "type": "int unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "valor_unitario_vale",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "monto_asignado",
+          "type": "decimal(12,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_asignacion",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "asignado_por",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "motorista_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "motoristas"
+        },
+        {
+          "name": "solicitud_transporte_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "solicitud_transportes"
+        },
+        {
+          "name": "destino_actividad",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "solicitante_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "cantidad_combustible",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "valor_unitario",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "valor_total",
+          "type": "decimal(10,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "forma_pago",
+          "type": "enum('carga','efectivo','tarjeta','vale','ticket','otro')",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "numero_vale_ticket",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "comprobantes",
+          "type": "json",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "estado",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": "borrador",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "prioridad_grupo",
+          "type": "enum('critica','alta','media','baja')",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "prioridad_orden",
+          "type": "tinyint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "prioridad",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "media",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "aprobador_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "fecha_aprobacion",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "motivo_rechazo",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "motivo_cancelacion",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "comentario_jefe",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "decision_final",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "solicitudes_mantenimiento": {
+      "label": "Solicitud de Mantenimiento",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "ticket",
+          "type": "bigint",
+          "nullable": true,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "vehiculo_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "vehiculos"
+        },
+        {
+          "name": "veh_tipo_mantenimiento_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_tipo_mantenimientos"
+        },
+        {
+          "name": "tipo_solicitud",
+          "type": "enum('taller','llantas')",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "detalle",
+          "type": "text",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_sugerida",
+          "type": "date",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fecha_realizada",
+          "type": "date",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "solicitante_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "prioridad",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "media",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "costo_estimado",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "costo_real",
+          "type": "decimal(10,2)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "estado",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": "borrador",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "evaluacion_estado",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "evaluacion_comentario",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "evaluado_por",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "fecha_evaluacion",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "aprobador_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "fecha_aprobacion",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "motivo_rechazo",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "motivo_cancelacion",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observaciones",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "contrato_mantenimiento_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "contratos_mantenimiento"
+        },
+        {
+          "name": "firma_aprobador",
+          "type": "longtext",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "adjuntos",
+          "type": "json",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "finalizado_por",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "fecha_finalizacion",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "sugerencias_asignacion": {
+      "label": "Sugerencia de Asignación",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "solicitud_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "solicitud_transportes"
+        },
+        {
+          "name": "vehiculo_sugerido_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "vehiculos"
+        },
+        {
+          "name": "motorista_sugerido_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "motoristas"
+        },
+        {
+          "name": "horas_motorista_periodo",
+          "type": "decimal(5,2)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0.00",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "combustible_porcentaje",
+          "type": "tinyint unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "score_confianza",
+          "type": "tinyint unsigned",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "bullets_tecnicos",
+          "type": "json",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "tamanos_proveedor": {
+      "label": "Tamaño Proveedor",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "tipo_licencias": {
+      "label": "Tipo de Licencia",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "tipo_vehiculos": {
+      "label": "Tipo de Vehículo",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "unidad_solicitantes": {
+      "label": "Unidad Solicitante",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "codigo",
+          "type": "varchar(20)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "siglas",
+          "type": "varchar(20)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "descripcion",
+          "type": "varchar(300)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "estado",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "puede_solicitar_transporte",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "puede_solicitar_mantenimiento",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "puede_solicitar_combustible",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "user_sessions": {
+      "label": "Sesión de Usuario",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "user_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "users"
+        },
+        {
+          "name": "session_id",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "ip_address",
+          "type": "varchar(45)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "user_agent",
+          "type": "text",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "last_activity",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "users": {
+      "label": "Usuario",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "grupo_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "grupos"
+        },
+        {
+          "name": "departamental_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "departamentales"
+        },
+        {
+          "name": "name",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "username",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "email",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "unidad_solicitante_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "unidad_solicitantes"
+        },
+        {
+          "name": "email_verified_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "password",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "debe_cambiar_password",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "0",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "remember_token",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_clasificaciones": {
+      "label": "Clasificación Vehicular",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_colores": {
+      "label": "Color (catálogo)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_estados_catalogo": {
+      "label": "Estado Catálogo Veh.",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_marcas": {
+      "label": "Marca (catálogo)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_modelos": {
+      "label": "Modelo (catálogo)",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "veh_marca_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_marcas"
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_tipo_combustible": {
+      "label": "Tipo de Combustible",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_tipo_llantas": {
+      "label": "Tipo de Llanta",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_tipo_mantenimientos": {
+      "label": "Tipo de Mantenimiento",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(100)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "descripcion",
+          "type": "varchar(300)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_tipos_motor": {
+      "label": "Tipo de Motor",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_tracciones": {
+      "label": "Tracción",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "veh_transmisiones": {
+      "label": "Transmisión",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "nombre",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    },
+    "vehiculos": {
+      "label": "Vehículo",
+      "columns": [
+        {
+          "name": "id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "PRI",
+          "auto_increment": true,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "placa",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": "UNI",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "tipo_vehiculo_id",
+          "type": "bigint unsigned",
+          "nullable": false,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "tipo_vehiculos"
+        },
+        {
+          "name": "veh_marca_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_marcas"
+        },
+        {
+          "name": "veh_modelo_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_modelos"
+        },
+        {
+          "name": "veh_color_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_colores"
+        },
+        {
+          "name": "veh_tipo_motor_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_tipos_motor"
+        },
+        {
+          "name": "veh_transmision_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_transmisiones"
+        },
+        {
+          "name": "veh_traccion_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_tracciones"
+        },
+        {
+          "name": "veh_tipo_llanta_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_tipo_llantas"
+        },
+        {
+          "name": "veh_tipo_combustible_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_tipo_combustible"
+        },
+        {
+          "name": "veh_clasificacion_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_clasificaciones"
+        },
+        {
+          "name": "veh_estado_catalogo_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "veh_estados_catalogo"
+        },
+        {
+          "name": "marca",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "modelo",
+          "type": "varchar(255)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "anio",
+          "type": "smallint unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "capacidad_personas",
+          "type": "smallint unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "num_llantas",
+          "type": "smallint unsigned",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "chasis",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "vin",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "motor_numero",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "vencimiento_tarjeta",
+          "type": "date",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo_fijo",
+          "type": "varchar(100)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "fotografia",
+          "type": "varchar(300)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "observacion",
+          "type": "varchar(300)",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "estado",
+          "type": "varchar(255)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "disponible",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "activo",
+          "type": "tinyint(1)",
+          "nullable": false,
+          "key": null,
+          "auto_increment": false,
+          "dflt": "1",
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "departamental_id",
+          "type": "bigint unsigned",
+          "nullable": true,
+          "key": "MUL",
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": "departamentales"
+        },
+        {
+          "name": "created_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "updated_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "deleted_at",
+          "type": "timestamp",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        },
+        {
+          "name": "accesorios",
+          "type": "json",
+          "nullable": true,
+          "key": null,
+          "auto_increment": false,
+          "dflt": null,
+          "morph": false,
+          "fk": null
+        }
+      ]
+    }
+  },
+  "fk": [
+    {
+      "from_tbl": "asignaciones_combustibles_lote_detalles",
+      "from_col": "lote_id",
+      "to_tbl": "asignaciones_combustibles_lotes",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "asignaciones_combustibles_lote_detalles",
+      "from_col": "vehiculo_id",
+      "to_tbl": "vehiculos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "asignaciones_combustibles_lote_detalles",
+      "from_col": "asignado_por",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "asignaciones_combustibles_lote_detalles",
+      "from_col": "tipo_combustible_id",
+      "to_tbl": "veh_tipo_combustible",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "asignaciones_combustibles_lote_detalles",
+      "from_col": "solicitud_combustible_id",
+      "to_tbl": "solicitudes_combustible",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "asignaciones_combustibles_lotes",
+      "from_col": "creado_por",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "asignaciones_vehiculo_motorista",
+      "from_col": "motorista_id",
+      "to_tbl": "motoristas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "asignaciones_vehiculo_motorista",
+      "from_col": "vehiculo_id",
+      "to_tbl": "vehiculos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "bitacora_eventos",
+      "from_col": "user_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "contrato_combustibles",
+      "from_col": "proveedor_id",
+      "to_tbl": "proveedores",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "contratos_mantenimiento",
+      "from_col": "proveedor_id",
+      "to_tbl": "proveedores",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "decisiones_operativas",
+      "from_col": "contrato_mantenimiento_final_id",
+      "to_tbl": "contratos_mantenimiento",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "decisiones_operativas",
+      "from_col": "motorista_final_id",
+      "to_tbl": "motoristas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "decisiones_operativas",
+      "from_col": "usuario_operativo_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "decisiones_operativas",
+      "from_col": "vehiculo_final_id",
+      "to_tbl": "vehiculos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "departamentos",
+      "from_col": "pais_id",
+      "to_tbl": "paises",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "historial_estados",
+      "from_col": "user_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "incidencias",
+      "from_col": "asignado_a",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "incidencias",
+      "from_col": "resportado_por",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "liquidaciones",
+      "from_col": "user_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "liquidaciones_combustible",
+      "from_col": "solicitud_id",
+      "to_tbl": "solicitudes_combustible",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "liquidaciones_combustible",
+      "from_col": "user_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "mantenimiento_evaluaciones",
+      "from_col": "solicitud_mantenimiento_id",
+      "to_tbl": "solicitudes_mantenimiento",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "mantenimiento_evaluaciones",
+      "from_col": "user_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "model_has_permissions",
+      "from_col": "permission_id",
+      "to_tbl": "permissions",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "model_has_roles",
+      "from_col": "role_id",
+      "to_tbl": "roles",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "motorista_estados",
+      "from_col": "motorista_id",
+      "to_tbl": "motoristas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "motorista_estados",
+      "from_col": "user_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "motoristas",
+      "from_col": "tipo_licencia_id",
+      "to_tbl": "tipo_licencias",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "motoristas",
+      "from_col": "user_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "municipios",
+      "from_col": "departamento_id",
+      "to_tbl": "departamentos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "proveedores",
+      "from_col": "actividad_economica_id",
+      "to_tbl": "actividades_economicas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "proveedores",
+      "from_col": "municipio_id",
+      "to_tbl": "municipios",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "proveedores",
+      "from_col": "tamano_proveedor_id",
+      "to_tbl": "tamanos_proveedor",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "recepciones_entregas_vehiculo",
+      "from_col": "motorista_id",
+      "to_tbl": "motoristas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "recepciones_entregas_vehiculo",
+      "from_col": "solicitud_transporte_id",
+      "to_tbl": "solicitud_transportes",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "recepciones_entregas_vehiculo",
+      "from_col": "user_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "recepciones_entregas_vehiculo",
+      "from_col": "vehiculo_id",
+      "to_tbl": "vehiculos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "role_has_permissions",
+      "from_col": "permission_id",
+      "to_tbl": "permissions",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "role_has_permissions",
+      "from_col": "role_id",
+      "to_tbl": "roles",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "serie_vales",
+      "from_col": "contrato_id",
+      "to_tbl": "contrato_combustibles",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitud_destinos_adicionales",
+      "from_col": "agregado_por",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitud_destinos_adicionales",
+      "from_col": "solicitud_transporte_id",
+      "to_tbl": "solicitud_transportes",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitud_transportes",
+      "from_col": "confirmado_por",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitud_transportes",
+      "from_col": "decidido_por",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitud_transportes",
+      "from_col": "despachado_por",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitud_transportes",
+      "from_col": "motorista_id",
+      "to_tbl": "motoristas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitud_transportes",
+      "from_col": "solicitante_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitud_transportes",
+      "from_col": "tipo_vehiculo_id",
+      "to_tbl": "tipo_vehiculos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitud_transportes",
+      "from_col": "unidad_solicitante_id",
+      "to_tbl": "unidad_solicitantes",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitud_transportes",
+      "from_col": "vehiculo_id",
+      "to_tbl": "vehiculos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_combustible",
+      "from_col": "aprobador_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_combustible",
+      "from_col": "asignado_por",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_combustible",
+      "from_col": "contrato_id",
+      "to_tbl": "contrato_combustibles",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_combustible",
+      "from_col": "motorista_id",
+      "to_tbl": "motoristas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_combustible",
+      "from_col": "serie_vale_id",
+      "to_tbl": "serie_vales",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_combustible",
+      "from_col": "solicitante_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_combustible",
+      "from_col": "solicitud_transporte_id",
+      "to_tbl": "solicitud_transportes",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_combustible",
+      "from_col": "vehiculo_id",
+      "to_tbl": "vehiculos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_mantenimiento",
+      "from_col": "aprobador_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_mantenimiento",
+      "from_col": "contrato_mantenimiento_id",
+      "to_tbl": "contratos_mantenimiento",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_mantenimiento",
+      "from_col": "evaluado_por",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_mantenimiento",
+      "from_col": "finalizado_por",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_mantenimiento",
+      "from_col": "solicitante_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_mantenimiento",
+      "from_col": "vehiculo_id",
+      "to_tbl": "vehiculos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "solicitudes_mantenimiento",
+      "from_col": "veh_tipo_mantenimiento_id",
+      "to_tbl": "veh_tipo_mantenimientos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "sugerencias_asignacion",
+      "from_col": "motorista_sugerido_id",
+      "to_tbl": "motoristas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "sugerencias_asignacion",
+      "from_col": "solicitud_id",
+      "to_tbl": "solicitud_transportes",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "sugerencias_asignacion",
+      "from_col": "vehiculo_sugerido_id",
+      "to_tbl": "vehiculos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "user_sessions",
+      "from_col": "user_id",
+      "to_tbl": "users",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "users",
+      "from_col": "departamental_id",
+      "to_tbl": "departamentales",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "users",
+      "from_col": "grupo_id",
+      "to_tbl": "grupos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "users",
+      "from_col": "unidad_solicitante_id",
+      "to_tbl": "unidad_solicitantes",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "veh_modelos",
+      "from_col": "veh_marca_id",
+      "to_tbl": "veh_marcas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "departamental_id",
+      "to_tbl": "departamentales",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "tipo_vehiculo_id",
+      "to_tbl": "tipo_vehiculos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "veh_clasificacion_id",
+      "to_tbl": "veh_clasificaciones",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "veh_color_id",
+      "to_tbl": "veh_colores",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "veh_estado_catalogo_id",
+      "to_tbl": "veh_estados_catalogo",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "veh_marca_id",
+      "to_tbl": "veh_marcas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "veh_modelo_id",
+      "to_tbl": "veh_modelos",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "veh_tipo_combustible_id",
+      "to_tbl": "veh_tipo_combustible",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "veh_tipo_llanta_id",
+      "to_tbl": "veh_tipo_llantas",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "veh_tipo_motor_id",
+      "to_tbl": "veh_tipos_motor",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "veh_traccion_id",
+      "to_tbl": "veh_tracciones",
+      "to_col": "id"
+    },
+    {
+      "from_tbl": "vehiculos",
+      "from_col": "veh_transmision_id",
+      "to_tbl": "veh_transmisiones",
+      "to_col": "id"
+    }
+  ]
+}

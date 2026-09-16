@@ -1,0 +1,98 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "Operativo · Flujo completo del manual",
+    "animation": "trace",
+    "visual_preset": "signal-flow",
+    "quality_profile": "showcase"
+  },
+  "phases": [],
+  "lanes": [
+    { "id": "l_acceso", "label": "Acceso al sistema — sección 2" },
+    { "id": "l_panel", "label": "Pantalla principal / menú — sección 3" },
+    { "id": "l_bandeja", "label": "Etapa 1 · Bandeja Operativa — sección 4" },
+    { "id": "l_revision", "label": "Etapa 2 · Revisión Operativa — sección 5" },
+    { "id": "l_lotes", "label": "Lotes de Combustible — sección 7" },
+    { "id": "l_reportes", "label": "Reportes — sección 8" }
+  ],
+  "groups": [],
+  "nodes": [
+    { "id": "n_login", "lane": "l_acceso", "col": 0, "type": "frontend", "label": "Login", "sublabel": "usuario y contraseña", "width": 150 },
+    { "id": "n_ldap", "lane": "l_acceso", "col": 1, "type": "external", "label": "LDAP · AD", "sublabel": "credenciales de AD", "width": 150 },
+    { "id": "n_solicitante", "lane": "l_acceso", "col": 2, "type": "backend", "label": "Rol Solicitante", "sublabel": "1ª vez · automático", "width": 158 },
+    { "id": "n_denegado", "lane": "l_acceso", "col": 2, "yOffset": 104, "type": "security", "label": "Acceso denegado", "sublabel": "si falta rol Operativo", "width": 158 },
+    { "id": "n_operativo", "lane": "l_acceso", "col": 3, "type": "security", "label": "Rol Operativo", "sublabel": "asignado por admin", "width": 160 },
+
+    { "id": "n_dashboard", "lane": "l_panel", "col": 0, "type": "frontend", "label": "Panel de Control", "sublabel": "resumen · estadísticas", "width": 158 },
+    { "id": "n_gestion", "lane": "l_panel", "col": 1, "type": "backend", "label": "Gestión Operativa de Solicitudes", "sublabel": "tu página de trabajo", "width": 220 },
+    { "id": "n_lotes_menu", "lane": "l_panel", "col": 2, "type": "backend", "label": "Lotes de Combustible", "sublabel": "operatividad diaria", "width": 158 },
+    { "id": "n_listados", "lane": "l_panel", "col": 2, "yOffset": 104, "type": "backend", "label": "Listados de solicitudes", "sublabel": "asignaciones · consulta", "width": 160 },
+
+    { "id": "n_solic", "lane": "l_bandeja", "col": 0, "type": "database", "label": "Solicitudes entrantes", "sublabel": "Pendiente · En revisión", "width": 158 },
+    { "id": "n_prioridad", "lane": "l_bandeja", "col": 0, "yOffset": 104, "type": "backend", "label": "Cambiar prioridad", "sublabel": "Alta · Media · Baja", "width": 154 },
+    { "id": "n_tomar", "lane": "l_bandeja", "col": 1, "type": "backend", "label": "Tomar para revisión", "sublabel": "te la asignas a ti", "width": 156 },
+    { "id": "n_enrev", "lane": "l_bandeja", "col": 2, "type": "backend", "label": "En revisión", "sublabel": "pasa a la etapa 2", "width": 146 },
+
+    { "id": "n_revision", "lane": "l_revision", "col": 0, "type": "backend", "label": "Revisión Operativa", "sublabel": "etapa 2 · En revisión", "width": 160 },
+    { "id": "n_manto", "lane": "l_revision", "col": 1, "yOffset": -208, "type": "backend", "label": "Validar Mantenimiento", "sublabel": "1 paso · 4 puntos", "width": 160 },
+    { "id": "n_comb", "lane": "l_revision", "col": 1, "yOffset": -104, "type": "backend", "label": "Validar Combustible", "sublabel": "2 pasos · lote del día", "width": 166 },
+    { "id": "n_transp", "lane": "l_revision", "col": 1, "yOffset": 0, "type": "backend", "label": "Validar Transporte", "sublabel": "vehículo + motorista", "width": 162 },
+    { "id": "n_asigm", "lane": "l_revision", "col": 1, "yOffset": 104, "type": "backend", "label": "Asig. previa Mant.", "sublabel": "contrato con saldo", "width": 158 },
+    { "id": "n_observar", "lane": "l_revision", "col": 1, "yOffset": 208, "type": "backend", "label": "Observar", "sublabel": "nota al solicitante", "width": 148 },
+    { "id": "n_preaprob", "lane": "l_revision", "col": 2, "type": "database", "label": "Pre-aprobada", "sublabel": "pasa a Aprobaciones", "width": 158 },
+    { "id": "n_cond", "lane": "l_revision", "col": 2, "yOffset": 104, "type": "database", "label": "Condicionada", "sublabel": "regresa a En revisión", "width": 156 },
+    { "id": "n_jefe", "lane": "l_revision", "col": 3, "type": "security", "label": "Jefe · Aprobaciones", "sublabel": "aprueba · rechaza · cond.", "width": 166 },
+
+    { "id": "n_lotb", "lane": "l_lotes", "col": 0, "type": "database", "label": "Lote · Borrador", "sublabel": "creado por el Jefe", "width": 152 },
+    { "id": "n_lotf", "lane": "l_lotes", "col": 1, "type": "database", "label": "Lote · Finalizado", "sublabel": "puede asignar", "width": 152 },
+    { "id": "n_lotp", "lane": "l_lotes", "col": 2, "type": "database", "label": "Lote · En Proceso", "sublabel": "asignaciones hechas", "width": 156 },
+    { "id": "n_lotc", "lane": "l_lotes", "col": 3, "type": "database", "label": "Lote · Completado", "sublabel": "cierre del día", "width": 158 },
+    { "id": "n_exp", "lane": "l_lotes", "col": 3, "yOffset": 104, "type": "backend", "label": "Exportar PDF · Excel", "sublabel": "desde el detalle", "width": 160 },
+
+    { "id": "n_reps", "lane": "l_reportes", "col": 0, "type": "backend", "label": "Reportes", "sublabel": "9 · solo lectura", "width": 140 },
+    { "id": "n_ot", "lane": "l_reportes", "col": 0, "yOffset": 104, "type": "backend", "label": "Orden de Trabajo", "sublabel": "genera PDF", "width": 150 },
+    { "id": "n_gen", "lane": "l_reportes", "col": 1, "type": "backend", "label": "Buscar / Generar", "sublabel": "filtrar · generar", "width": 156 },
+    { "id": "n_expe", "lane": "l_reportes", "col": 2, "type": "backend", "label": "Exportar resultados", "sublabel": "PDF · Excel", "width": 158 }
+  ],
+  "edges": [
+    { "id": "e_login_ldap", "from": "n_login", "to": "n_ldap", "label": "LDAP" },
+    { "id": "e_ldap_solic", "from": "n_ldap", "to": "n_solicitante", "label": "1ª vez" },
+    { "id": "e_solic_oper", "from": "n_solicitante", "to": "n_operativo", "label": "rol" },
+    { "id": "e_solic_deneg", "from": "n_solicitante", "to": "n_denegado", "label": "sin rol", "variant": "dashed" },
+
+    { "id": "e_dash_gest", "from": "n_dashboard", "to": "n_gestion", "label": "trabajo" },
+    { "id": "e_gest_lotes", "from": "n_gestion", "to": "n_lotes_menu", "label": "lotes" },
+    { "id": "e_gest_listas", "from": "n_gestion", "to": "n_listados", "label": "listas" },
+
+    { "id": "e_solic_tomar", "from": "n_solic", "to": "n_tomar", "label": "toma" },
+    { "id": "e_tomar_enrev", "from": "n_tomar", "to": "n_enrev", "label": "mueve" },
+    { "id": "e_solic_prior", "from": "n_solic", "to": "n_prioridad", "label": "ajustar" },
+
+    { "id": "e_rev_manto", "from": "n_revision", "to": "n_manto", "label": "validar" },
+    { "id": "e_rev_comb", "from": "n_revision", "to": "n_comb", "label": "validar" },
+    { "id": "e_rev_transp", "from": "n_revision", "to": "n_transp", "label": "validar" },
+    { "id": "e_rev_asigm", "from": "n_revision", "to": "n_asigm", "label": "vincular" },
+    { "id": "e_rev_observar", "from": "n_revision", "to": "n_observar", "label": "observar" },
+    { "id": "e_manto_preap", "from": "n_manto", "to": "n_preaprob", "label": "enviar" },
+    { "id": "e_comb_preap", "from": "n_comb", "to": "n_preaprob", "label": "confirmar" },
+    { "id": "e_transp_preap", "from": "n_transp", "to": "n_preaprob", "label": "asignar" },
+    { "id": "e_preap_jefe", "from": "n_preaprob", "to": "n_jefe", "label": "decisión" },
+    { "id": "e_jefe_cond", "from": "n_jefe", "to": "n_cond", "label": "condiciona", "variant": "dashed" },
+
+    { "id": "e_lotb_lotf", "from": "n_lotb", "to": "n_lotf", "label": "listo" },
+    { "id": "e_lotf_lotp", "from": "n_lotf", "to": "n_lotp", "label": "asigna" },
+    { "id": "e_lotp_lotc", "from": "n_lotp", "to": "n_lotc", "label": "completa" },
+    { "id": "e_lotf_exp", "from": "n_lotf", "to": "n_exp", "label": "exporta", "variant": "dashed" },
+
+    { "id": "e_reps_gen", "from": "n_reps", "to": "n_gen", "label": "seleccionar" },
+    { "id": "e_gen_expe", "from": "n_gen", "to": "n_expe", "label": "exportar" },
+    { "id": "e_reps_ot", "from": "n_reps", "to": "n_ot", "label": "PDF", "variant": "dashed" }
+  ],
+  "mainPath": [
+    "n_revision",
+    "n_transp",
+    "n_preaprob",
+    "n_jefe"
+  ]
+}

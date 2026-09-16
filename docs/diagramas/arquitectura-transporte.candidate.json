@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Sistema de Transporte — Asamblea Legislativa",
+    "quality_profile": "showcase",
+    "views": [
+      { "id": "ruta-principal", "label": "Ruta principal", "focus": ["usuarios", "filament", "nucleo", "mysqldb"], "note": "Del usuario al panel y al estado durable." },
+      { "id": "api-movil", "label": "API y trabajo async", "focus": ["usuarios", "api", "nucleo", "cola", "storage"], "note": "Solicitantes y motoristas por API más jobs y archivos." },
+      { "id": "integraciones", "label": "APIs externas", "focus": ["nucleo", "ldap", "mapas", "correo", "push"], "note": "Identidad, mapas, correo y tiempo real." }
+    ]
+  },
+  "components": [
+    { "id": "usuarios", "type": "external", "label": "Usuarios", "sublabel": "Navegador / App React", "pos": [40, 290], "size": [130, 60] },
+    { "id": "filament", "type": "frontend", "label": "Panel Filament 3", "sublabel": "Livewire + Tailwind", "pos": [240, 290], "size": [140, 64] },
+    { "id": "api", "type": "backend", "label": "API Sanctum", "sublabel": "/api + Bearer", "pos": [240, 110], "size": [140, 64] },
+    { "id": "nucleo", "type": "backend", "label": "Núcleo Laravel 12", "sublabel": "Servicios de dominio", "pos": [460, 290], "size": [150, 64] },
+    { "id": "mysqldb", "type": "database", "label": "MySQL / SQLite", "sublabel": "Eloquent ORM", "pos": [460, 470], "size": [150, 60] },
+    { "id": "cola", "type": "messagebus", "label": "Cola + Reverb", "sublabel": "Jobs y broadcast", "pos": [690, 110], "size": [140, 64] },
+    { "id": "storage", "type": "cloud", "label": "Almacenamiento", "sublabel": "Disco público", "pos": [460, 110], "size": [150, 64] },
+    { "id": "ldap", "type": "security", "label": "LDAP / AD", "sublabel": "Directorio activo", "pos": [240, 470], "size": [140, 60] },
+    { "id": "mapas", "type": "external", "label": "MapTiler + Geoapify", "sublabel": "Mapas y geocoding", "pos": [900, 110], "size": [140, 64] },
+    { "id": "correo", "type": "external", "label": "Correo SMTP", "sublabel": "Postmark / SES", "pos": [900, 290], "size": [140, 60] },
+    { "id": "push", "type": "external", "label": "Push + Realtime", "sublabel": "WebPush VAPID", "pos": [900, 470], "size": [140, 60] }
+  ],
+  "boundaries": [
+    { "kind": "region", "label": "Aplicación Laravel 12 + Filament 3", "wraps": ["filament", "api", "nucleo", "mysqldb", "cola", "storage", "ldap"] },
+    { "kind": "security-group", "label": "Auth Sanctum + Shield + LDAP", "wraps": ["filament", "api", "ldap"] }
+  ],
+  "connections": [
+    { "id": "usuarios-filament", "from": "usuarios", "to": "filament", "label": "HTTPS", "variant": "emphasis", "labelDx": -16, "labelDy": 44 },
+    { "id": "usuarios-api", "from": "usuarios", "to": "api", "label": "Bearer Sanctum", "variant": "emphasis", "labelDy": 18 },
+    { "id": "filament-nucleo", "from": "filament", "to": "nucleo", "label": "Livewire", "labelDy": 46 },
+    { "id": "api-nucleo", "from": "api", "to": "nucleo", "label": "Controladores", "labelDy": -16 },
+    { "id": "filament-ldap", "from": "filament", "to": "ldap", "label": "Auth LDAP", "variant": "security", "labelDy": 24 },
+    { "id": "nucleo-db", "from": "nucleo", "to": "mysqldb", "label": "Eloquent", "labelDy": 24 },
+    { "id": "nucleo-cola", "from": "nucleo", "to": "cola", "label": "Jobs", "variant": "dashed" },
+    { "id": "nucleo-storage", "from": "nucleo", "to": "storage", "label": "Comprobantes" },
+    { "id": "nucleo-mapas", "from": "nucleo", "to": "mapas", "label": "HTTPS mapas", "labelDy": -18 },
+    { "id": "nucleo-correo", "from": "nucleo", "to": "correo", "label": "SMTP", "labelDx": -44, "labelDy": 44 },
+    { "id": "nucleo-push", "from": "nucleo", "to": "push", "label": "Push", "variant": "dashed" }
+  ],
+  "cards": [
+    { "dot": "cyan", "title": "Acceso", "items": ["Filament 3 para gestión interna", "API Sanctum para solicitantes y motoristas"] },
+    { "dot": "emerald", "title": "Aplicación", "items": ["Laravel 12 con servicios de dominio", "MySQL en prod y SQLite en dev", "Cola database más Reverb en vivo"] },
+    { "dot": "amber", "title": "APIs externas", "items": ["MapTiler y Geoapify para mapas", "SMTP Postmark y SES para avisos", "WebPush VAPID y LDAP de identidad"] }
+  ]
+}
