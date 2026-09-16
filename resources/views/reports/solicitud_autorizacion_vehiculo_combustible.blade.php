@@ -169,10 +169,10 @@
     </div>
 
     <div class="titulo">
-        @if($datos['modo'] === 'solo_transporte') Solicitud y Autorización de Vehiculos y Recarga de Combustible
+        @if($datos['modo'] === 'solo_transporte')
             SOLICITUD Y AUTORIZACIÓN DE VEHÍCULO
         @elseif($datos['modo'] === 'solo_combustible')
-            SOLICITUD Y AUTORIZACIÓN DE VEHÍCULOs Y RECARGA DE COMBUSTIBLE
+            SOLICITUD Y AUTORIZACIÓN DE VEHÍCULOS Y RECARGA DE COMBUSTIBLE
         @else
             SOLICITUD Y AUTORIZACIÓN DE VEHÍCULOS Y COMBUSTIBLE
         @endif
