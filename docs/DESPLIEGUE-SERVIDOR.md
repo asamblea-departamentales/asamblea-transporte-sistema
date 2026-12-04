@@ -29,8 +29,10 @@ mysqldump --single-transaction -u USUARIO_BD -p NOMBRE_BD > ~/backups/db-$(date 
 cp .env ~/backups/env-$(date +%F-%H%M).bak
 tar czf ~/backups/storage-$(date +%F-%H%M).tgz storage/app
 
-# 4. (Opcional) Retención de 30 días para que ~/backups no llene el disco
-find ~/backups -maxdepth 1 -type f -mtime +30 -delete
+# 4. (Opcional) Retención de 30 días solo para respaldos de este sistema
+find ~/backups -maxdepth 1 -type f \
+  \( -name 'db-*' -o -name 'env-*' -o -name 'storage-*' -o -name 'commit-*' \) \
+  -mtime +30 -delete
 
 # Confirmar que los respaldos existen y tienen tamaño > 0
 ls -lh ~/backups/ | tail -n 6
@@ -190,9 +192,9 @@ php artisan test --compact tests/Feature/AuthSecurityAndLdapTest.php
 #   php artisan test --compact
 # Nota: la validación obligatoria para el cutover es AuthSecurityAndLdapTest.php (16/16 OK).
 
-# 5. Restaurar caché de producción y recargar PHP-FPM al terminar (OBLIGATORIO)
+# 5. Restaurar caché de producción y recargar PHP-FPM/Apache al terminar (OBLIGATORIO)
 php artisan config:cache
-sudo systemctl reload php8.3-fpm
+sudo systemctl reload php8.3-fpm        # o el servicio que corresponda (php8.4-fpm / apache2)
 ```
 
 ---

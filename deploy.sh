@@ -36,7 +36,7 @@ read_env() {
         printf ''
         return 0
     fi
-    printf '%s' "${line#*=}" | tr -d '\r' | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"
+    printf '%s' "${line#*=}" | tr -d '\r' | sed -e 's/[[:space:]]#.*$//' -e 's/[[:space:]]*$//' -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"
 }
 
 run_privileged() {
@@ -63,6 +63,15 @@ for ext in ldap pdo_mysql mbstring xml zip gd; do
         exit 1
     fi
 done
+
+if [ -f .env ]; then
+    APP_ENV_VAL="$(read_env APP_ENV)"
+    APP_DEBUG_VAL="$(read_env APP_DEBUG)"
+    if [ "${APP_ENV_VAL}" = "production" ] && [ "${APP_DEBUG_VAL}" != "false" ]; then
+        log_error "APP_DEBUG debe ser false en producción. Corrija .env antes de desplegar."
+        exit 1
+    fi
+fi
 
 log_step "Creando respaldos previos en ${BACKUP_DIR}..."
 mkdir -p "${BACKUP_DIR}"
@@ -103,8 +112,10 @@ else
     log_step "SKIP_DB_BACKUP=1: se omite mysqldump automático (asegúrese de tener respaldo manual)."
 fi
 
-# Limpiar respaldos con más de BACKUP_RETENTION_DAYS días para evitar llenar el disco
-find "${BACKUP_DIR}" -maxdepth 1 -type f -mtime "+${BACKUP_RETENTION_DAYS}" -delete 2>/dev/null || true
+# Limpiar únicamente respaldos de este script con más de BACKUP_RETENTION_DAYS días
+find "${BACKUP_DIR}" -maxdepth 1 -type f \
+    \( -name 'db-*' -o -name 'env-*' -o -name 'storage-*' -o -name 'commit-*' \) \
+    -mtime "+${BACKUP_RETENTION_DAYS}" -delete 2>/dev/null || true
 
 log_step "Entrando en modo mantenimiento..."
 php artisan down --retry=60
