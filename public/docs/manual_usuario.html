@@ -220,7 +220,7 @@
       Guía completa del Sistema de Transporte de la Asamblea Legislativa. Aprenda a crear solicitudes, dar seguimiento, usar la aplicación de motorista y entender el flujo de aprobaciones.
     </p>
     <div class="meta">
-      <span>Versión 1.0 · Junio 2026</span>
+      <span>Versión 2.0 · Diciembre 2026</span>
       <span class="bar"></span>
       <span>Asamblea Legislativa</span>
       <span class="bar"></span>
@@ -291,7 +291,7 @@
       </li>
       <li style="counter-increment: paso; padding: 16px 20px 16px 60px; position: relative; margin-bottom: 12px; background: #FFFFFF; border-radius: 8px; border: 1px solid var(--border-color); page-break-inside: avoid; box-shadow: 0 1px 2px rgba(0,0,0,0.01);">
         <span style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; border-radius: 50%; display: flex; align-items: center; justify-content: center;">2</span>
-        Vaya a la dirección <strong>http://intranet.asamblea.gob.sv</strong>.
+        Vaya a la dirección segura del sistema proporcionada por TI (<strong>https://...</strong> o vía <strong>Intranet Institucional → E-Parlamento</strong>).
       </li>
       <li style="counter-increment: paso; padding: 16px 20px 16px 60px; position: relative; margin-bottom: 12px; background: #FFFFFF; border-radius: 8px; border: 1px solid var(--border-color); page-break-inside: avoid; box-shadow: 0 1px 2px rgba(0,0,0,0.01);">
         <span style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; border-radius: 50%; display: flex; align-items: center; justify-content: center;">3</span>
@@ -303,7 +303,8 @@
       </li>
       <li style="counter-increment: paso; padding: 16px 20px 16px 60px; position: relative; margin-bottom: 12px; background: #FFFFFF; border-radius: 8px; border: 1px solid var(--border-color); page-break-inside: avoid; box-shadow: 0 1px 2px rgba(0,0,0,0.01);">
         <span style="position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 28px; height: 28px; background: var(--primary); color: #fff; font-size: 13px; font-weight: 700; border-radius: 50%; display: flex; align-items: center; justify-content: center;">5</span>
-        Ingrese su <strong>usuario y contraseña</strong> (los mismos que usa en su computadora de la Asamblea).
+        <strong>Personal de oficina (Solicitantes, Jefes, Operativos, Liquidadores, TI y Administradores):</strong> ingrese su <strong>usuario y contraseña de red</strong> (los mismos que usa en su computadora de la Asamblea — Active Directory / LDAP).<br>
+        <strong>Motoristas:</strong> <em>no usan usuario ni clave de computadora</em>. La primera vez activan su cuenta en la app con su <strong>número de expediente y teléfono</strong> (o con un PIN temporal entregado por Transporte/TI) y luego entran siempre con su <strong>teléfono y su PIN propio de 4 dígitos</strong>.
       </li>
     </ol>
 
@@ -324,7 +325,10 @@
     </div>
 
     <div class="info">
-      <strong>Nota:</strong> Si es la primera vez que ingresa, el sistema no le obliga a cambiar la contraseña automáticamente. Si es necesario, puede generar un tiquete para solicitar cambio de contraseña.
+      <strong>Nota importante sobre el primer ingreso:</strong><br>
+      • <strong>Personal de oficina:</strong> la primera vez que inicia sesión con su usuario de red, el sistema crea su cuenta automáticamente con rol <strong>Solicitante</strong>. Si su puesto requiere acceso al panel administrativo (<code>Operativo</code>, <code>Jefe</code>, <code>Liquidador</code>, <code>TI</code> o <code>Admin</code>), un administrador debe asignarle el rol y su unidad solicitante en el panel.<br>
+      • <strong>Motoristas:</strong> al entrar por primera vez con el PIN temporal de 4 dígitos, la aplicación le pedirá obligatoriamente elegir su propio PIN personal de 4 dígitos.<br>
+      • Si su cuenta es desactivada por el administrador, su sesión se cierra de inmediato y no podrá ingresar hasta ser reactivado.
     </div>
 
     <!-- 2. QUÉ ES EL SISTEMA -->
@@ -399,7 +403,7 @@
     </table>
 
     <div class="info">
-      <strong>¿Quiénes acceden?</strong> Todos los usuarios del sistema, pero cada quien ve solo las secciones que le corresponden según su rol. Un operativo no verá la sección "Administración" y un liquidador no verá "Gestión Operativa".
+      <strong>¿Quiénes acceden al panel principal (<code>/admin</code>)?</strong> Únicamente el personal autorizado de gestión: <strong>Super Admin, Admin, TI, Jefe, Operativo y Liquidador</strong> (con cuenta activa). Cada rol ve únicamente las secciones que le corresponden. Los roles <strong>Solicitante</strong> y <strong>Motorista</strong> no ingresan a <code>/admin</code> (si lo intentan recibirán error 403); utilizan sus respectivas pantallas web/móvil.
     </div>
 
     <h3>Los catálogos: ¿qué son?</h3>
@@ -493,13 +497,8 @@
     <p>Cada fase tiene un botón grande que cambia según corresponda ("Iniciar Viaje", "Registrar Llegada", "Iniciar Retorno", "Finalizar Viaje"). Conforme avanza, se va llenando una línea de tiempo que muestra las horas registradas.</p>
     <p>Al finalizar, el sistema calcula automáticamente las horas reales del viaje y las agrega a la bitácora del motorista.</p>
     <div class="tip">
-      <strong>Importante:</strong> Incluso si no hay internet en el momento, la aplicación guarda el registro y lo envía cuando recupere la señal.
+      <strong>Importante:</strong> Asegúrese de marcar cada etapa en orden (Iniciar → Llegada → Retorno → Finalizar) con conexión de datos o Wi-Fi activa para que Jefatura y el panel vean el estado en tiempo real.
     </div>
-
-    <figure class="img-container">
-      <img class="img-screenshot" src="images/mu-img-p8-1.jpeg" alt="Pantalla de ruta activa con las 4 fases del viaje">
-      <figcaption>Figura 6: Interfaz de monitoreo de ruta activa con los selectores de fase.</figcaption>
-    </figure>
 
     <h3 id="motorista-historial">5.3 Pantalla 3.3 &#8212; Historial de Viajes</h3>
     <p>El archivo personal del motorista. Muestra todos sus viajes, ordenados por mes y año. Puede seleccionar un mes específico para ver:</p>
@@ -603,7 +602,7 @@
     <p>Cuando el jefe aprueba una solicitud:</p>
     <ul>
       <li><strong>Transporte:</strong> aparece una notificación para que el operativo asigne vehículo y motorista. Si ya estaban asignados, el sistema notifica al motorista directamente en su aplicación móvil.</li>
-      <li><strong>Combustible:</strong> el sistema queda listo para que se asignen los vales de gasolina.</li>
+      <li><strong>Combustible:</strong> el sistema queda listo para que se asignen las cargas de combustible.</li>
       <li><strong>Mantenimiento:</strong> el sistema genera la orden de trabajo para el taller.</li>
     </ul>
 
@@ -629,25 +628,24 @@
     <div class="page-break"></div>
     <h2 id="recursos">7. Recursos adicionales</h2>
 
-    <p>Esta guía y muchas más están disponibles dentro del sistema. En la parte superior derecha de la pantalla, junto a su foto de perfil, verá un icono de <strong>libro abierto</strong> 📖. Al hacer clic, se despliega un menú con los siguientes manuales:</p>
+    <p>Estas guías están disponibles en formato PDF dentro del panel administrativo. En la parte superior derecha de la pantalla, junto a su perfil, verá un icono de <strong>libro abierto</strong> 📖. Al hacer clic, se despliegan los manuales según su rol:</p>
     <ul>
-      <li><strong>Manual de Uso General</strong> (este documento).</li>
+      <li><strong>Manual de Uso General</strong> (este documento, incluyendo la guía de la app de Motoristas en la sección 5).</li>
       <li><strong>Manual del Rol Operativo</strong> — para el personal que revisa y prepara solicitudes.</li>
-      <li><strong>Manual del Rol Super Admin</strong> — para administradores del sistema.</li>
-      <li><strong>Manual del Motorista</strong> — para conductores sobre el uso de la app móvil.</li>
-      <li><strong>Roles y Accesos</strong> — descripción de todos los roles del sistema.</li>
+      <li><strong>Roles y Accesos</strong> — descripción de todos los roles del sistema y qué puede hacer cada uno.</li>
+      <li><strong>Manuales internos de TI y Super Admin</strong> — visibles exclusivamente para usuarios con rol <code>Super Admin</code> o <code>TI</code> bajo acceso autenticado.</li>
     </ul>
 
     <div class="info">
       <strong>¿Duda o problema técnico?</strong><br>
-      Si encuentra errores inesperados, datos que no se guardan, o cualquier comportamiento extraño, repórtelo al departamento de TI. Incluya el código de la solicitud (ej: ST-2026-000123) y describa qué estaba haciendo cuando ocurrió el problema.
+      Si encuentra errores inesperados, datos que no se guardan, o cualquier comportamiento extraño, repórtelo al departamento de TI. Incluya el código de la solicitud (ej: <code>TR-2026-000123</code>, <code>CB-2026-000045</code> o <code>SM-2026-000012</code>) y describa qué estaba haciendo cuando ocurrió el problema.
     </div>
 
     <!-- PIE -->
     <div class="doc-footer">
       <div class="line-cl"></div>
       <p>Asamblea Legislativa — Departamento de Transporte</p>
-      <p>Manual General de Uso v1.0 · Junio 2026 — Documento interno · Confidencial</p>
+      <p>Manual General de Uso v2.0 · Diciembre 2026 — Documento institucional</p>
     </div>
 
   </div>

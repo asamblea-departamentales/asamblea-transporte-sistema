@@ -1,66 +1,100 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Sistema de Gestión de Transporte Institucional
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+**Asamblea Legislativa de El Salvador**  
+**Stack:** Laravel 12 · Filament 3 · PHP 8.3 · MySQL · Laravel Sanctum · Spatie Permission / Filament Shield · LdapRecord · Laravel Reverb
 
-## About Laravel
+Backend institucional y panel administrativo (`/admin`) para gestionar el ciclo completo de solicitudes de **Transporte**, **Combustible** y **Mantenimiento**, más la API REST consumida por los frontends de **Solicitantes**, **Jefatura** y **App de Motoristas**.
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+---
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## 1. Modelo de autenticación (en resumen)
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+Con `LDAP_ENABLED=true` (producción):
 
-## Learning Laravel
+| Superficie | Roles | Validación |
+|---|---|---|
+| Panel Filament (`/admin`) | `jefe`, `operativo`, `admin`, `liquidador`, `ti` | **Active Directory / LDAP** (sin fallback local) |
+| Panel Filament (`/admin`) | `super_admin` (`admin`) | **Contraseña local** (llave de contingencia) |
+| Frontend Solicitantes | `solicitante` | **Active Directory / LDAP** |
+| Frontend Jefatura | `jefe` | **Active Directory / LDAP** |
+| App Motoristas | `motorista` | **Teléfono + PIN local de 4 dígitos** (nunca usa LDAP) |
+| Activación de motorista | Expediente + teléfono | **Local** (valida coincidencia contra `motoristas.telefono`) |
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+- Si un usuario o motorista se marca como inactivo (`activo = false`), sus tokens Sanctum se revocan de inmediato y cualquier intento de login o petición responde `403`.
+- En desarrollo/QA de diciembre se deja `LDAP_ENABLED=false` para trabajar con los usuarios locales del seeder.
+- Ver la guía completa paso a paso en [docs/CAMBIOS-AUTENTICACION-LDAP.md](docs/CAMBIOS-AUTENTICACION-LDAP.md).
 
-You may also try the [Laravel Bootcamp](https://bootcamp.laravel.com), where you will be guided through building a modern Laravel application from scratch.
+---
 
-If you don't feel like reading, [Laracasts](https://laracasts.com) can help. Laracasts contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 2. Instalación local (paso a paso)
 
-## Laravel Sponsors
+### Requisitos
+- PHP 8.3 con extensiones `pdo_mysql`, `ldap`, `mbstring`, `xml`, `zip`, `gd`
+- Composer 2 y Node.js 20+
+- MySQL 8+
 
-We would like to extend our thanks to the following sponsors for funding Laravel development. If you are interested in becoming a sponsor, please visit the [Laravel Partners program](https://partners.laravel.com).
+### Pasos
+```bash
+# 1. Instalar dependencias
+composer install
+npm install && npm run build
 
-### Premium Partners
+# 2. Configurar entorno local
+cp .env.example .env
+php artisan key:generate
+# Editar .env con credenciales de MySQL (dejar LDAP_ENABLED=false en desarrollo)
 
-- **[Vehikl](https://vehikl.com/)**
-- **[Tighten Co.](https://tighten.co)**
-- **[WebReinvent](https://webreinvent.com/)**
-- **[Kirschbaum Development Group](https://kirschbaumdevelopment.com)**
-- **[64 Robots](https://64robots.com)**
-- **[Curotec](https://www.curotec.com/services/technologies/laravel/)**
-- **[Cyber-Duck](https://cyber-duck.co.uk)**
-- **[DevSquad](https://devsquad.com/hire-laravel-developers)**
-- **[Jump24](https://jump24.co.uk)**
-- **[Redberry](https://redberry.international/laravel/)**
-- **[Active Logic](https://activelogic.com)**
-- **[byte5](https://byte5.de)**
-- **[OP.GG](https://op.gg)**
+# 3. Migrar y cargar datos de prueba (SOLO en desarrollo/QA; NUNCA ejecutar UsersSeeder en producción)
+php artisan migrate:fresh --seed
+php artisan storage:link
 
-## Contributing
+# 4. Levantar el servidor local
+php artisan serve
+```
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+Abrir el panel en `http://127.0.0.1:8000/admin`.
 
-## Code of Conduct
+---
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+## 3. Pruebas automatizadas (entorno aislado)
 
-## Security Vulnerabilities
+Las pruebas usan `DatabaseTransactions`, pero deben ejecutarse contra una base dedicada para no bloquear ni contaminar la base compartida:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```bash
+# 1. Crear una vez la base de pruebas en MySQL:
+#    CREATE DATABASE transporte_testing CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-## License
+# 2. Copiar la plantilla de entorno de pruebas (.env.testing NO se versiona en Git)
+cp .env.testing.example .env.testing
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+# 3. Migrar la base de pruebas y ejecutar PHPUnit
+php artisan migrate --env=testing
+php artisan test --compact
+```
+
+Para correr únicamente la suite de autenticación, LDAP y seguridad:
+```bash
+php artisan test --compact tests/Feature/AuthSecurityAndLdapTest.php
+```
+
+---
+
+## 4. Despliegue en producción
+
+1. Copiar `.env.production.example` a `.env` y completar base de datos, URLs, SMTP, CORS (`CORS_ALLOWED_ORIGINS` / `FRONTEND_URL` / `FRONTEND_MOTORISTAS_URL`) y bloque `LDAP_*` (`LDAP_ENABLED=true`, `LDAP_DOMAIN=ASAMBLEA`, `LDAP_HOSTS=...`, `LDAP_PORT`, `LDAP_TLS` / `LDAP_STARTTLS`).
+2. Ejecutar `./deploy.sh` (o `php artisan migrate --force`, `php artisan config:cache`, `php artisan view:cache`, `php artisan storage:link`).
+3. Verificar la configuración cacheada con:
+   ```bash
+   php artisan config:show ldap
+   php artisan config:show cors
+   ```
+4. Cambiar la contraseña de la cuenta de contingencia `admin` (`super_admin`) antes de abrir acceso a usuarios.
+
+---
+
+## 5. Documentación del proyecto
+
+Consulta el índice completo en [docs/README.md](docs/README.md):
+- [docs/CAMBIOS-AUTENTICACION-LDAP.md](docs/CAMBIOS-AUTENTICACION-LDAP.md) — Guía paso a paso de LDAP, motoristas, despliegue y contingencia.
+- [docs/BRIEF_SISTEMAS.md](docs/BRIEF_SISTEMAS.md) — Resumen de arquitectura, roles, API e integraciones.
+- [docs/qa/Matriz-Casos-Prueba-Transporte.md](docs/qa/Matriz-Casos-Prueba-Transporte.md) y `.xlsx` — Matriz QA (178 casos).

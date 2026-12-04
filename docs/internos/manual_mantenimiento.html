@@ -229,7 +229,7 @@
 <!-- ═══════════════ PORTADA ═══════════════ -->
 <div class="cover">
   <div class="logo-wrap">
-    <img src="../images/logo-azul-fondo-transparente.png" alt="Asamblea Legislativa">
+    <img src="../../public/images/logo-azul-fondo-transparente.png" alt="Asamblea Legislativa">
   </div>
   <div class="line"></div>
   <h1>Manual de<br>Mantenimiento</h1>
@@ -243,7 +243,7 @@
     <span class="bar"></span>
     <span>&#128295; Depto. de Transporte</span>
     <span class="bar"></span>
-    <span>&#128197; Julio 2026 &middot; v2.0</span>
+    <span>&#128197; Diciembre 2026 &middot; v2.1</span>
     <span class="bar"></span>
     <span>&#128274; Confidencial</span>
   </div>
@@ -1086,6 +1086,23 @@
 <tr><td>Agregar tabla nueva</td><td>Migraci&oacute;n + Modelo + Resource</td></tr>
 </table>
 
+<!-- 27B -->
+<h2 id="s27b">27B. Autenticaci&oacute;n LDAP, Motoristas, CORS y Seguridad en Producci&oacute;n</h2>
+<div class="info">
+  <strong>Regla institucional de acceso (<code>LDAP_ENABLED=true</code>):</strong> todo el personal de oficina (Solicitantes, Jefes, Operativos, Liquidadores, TI y Admin) autentica contra <strong>Active Directory / LDAP</strong> sin fallback local. Las &uacute;nicas excepciones locales son <strong><code>super_admin</code></strong> (llave de contingencia) y los <strong><code>motoristas</code></strong> (tel&eacute;fono + PIN local de 4 d&iacute;gitos, sin LDAP).
+</div>
+<table>
+  <tr><th>Componente</th><th>Archivo clave</th><th>Qu&eacute; revisar o configurar</th></tr>
+  <tr><td>Configuraci&oacute;n LDAP</td><td><span class="file-path">config/ldap.php</span> + <code>.env</code></td><td><code>LDAP_ENABLED</code>, <code>LDAP_DOMAIN=ASAMBLEA</code>, <code>LDAP_HOSTS</code> (separados por coma), <code>LDAP_PORT</code> (636 con <code>LDAP_TLS=true</code> o 389 con <code>LDAP_STARTTLS=true</code>), cuenta de servicio <code>LDAP_USERNAME</code>/<code>LDAP_PASSWORD</code>. Tras editar <code>.env</code> ejecutar <code>php artisan config:cache</code> y confirmar con <code>php artisan config:show ldap</code>.</td></tr>
+  <tr><td>Acceso al panel</td><td><span class="file-path">app/Models/User.php</span></td><td><code>canAccessPanel()</code> permite solo cuentas activas con rol <code>super_admin</code>, <code>admin</code>, <code>jefe</code>, <code>operativo</code>, <code>liquidador</code> o <code>ti</code> (sin bypass en <code>local</code>).</td></tr>
+  <tr><td>Activaci&oacute;n de motoristas</td><td><span class="file-path">app/Http/Controllers/Api/MotoristaAuthController.php</span></td><td>Valida <code>numero_expediente</code> + coincidencia exacta del <code>telefono</code> normalizado contra <code>motoristas.telefono</code> (<code>throttle:5,1</code>). Si un motorista olvida su PIN, generar uno temporal en <code>Motoristas &rarr; Ver &rarr; Generar PIN temporal</code> (visible para <code>super_admin</code>, <code>admin</code>, <code>ti</code> y <code>operativo</code>).</td></tr>
+  <tr><td>Cuentas inactivas</td><td><span class="file-path">app/Http/Middleware/EnsureAccountIsActive.php</span></td><td>Middleware <code>cuenta.activa</code> en <code>auth:sanctum</code> + revocaci&oacute;n autom&aacute;tica de tokens en <code>User::booted()</code> y <code>Motorista::booted()</code>.</td></tr>
+  <tr><td>Rate limiting de login</td><td><span class="file-path">app/Providers/AppServiceProvider.php</span></td><td>5 intentos/minuto por <code>username</code> normalizado + IP (evita bloqueos masivos en la IP compartida de la Asamblea).</td></tr>
+  <tr><td>CORS institucional</td><td><span class="file-path">config/cors.php</span></td><td>Lee <code>CORS_ALLOWED_ORIGINS</code>, <code>FRONTEND_URL</code> y <code>FRONTEND_MOTORISTAS_URL</code> desde <code>.env</code>, y permite <code>https://*.asamblea.gob.sv</code>.</td></tr>
+  <tr><td>Reportes y manuales internos</td><td><span class="file-path">routes/web.php</span> + <span class="file-path">ManualInternoController.php</span></td><td>Todos los reportes/liquidaciones requieren <code>auth</code> + rol de staff. Los manuales confidenciales viven en <code>docs/internos/</code> y se sirven solo en <code>/manuales-internos/{manual}</code> para <code>super_admin</code> y <code>ti</code>.</td></tr>
+  <tr><td>Pruebas aisladas</td><td><span class="file-path">.env.testing.example</span></td><td>Crear base dedicada <code>transporte_testing</code>, copiar a <code>.env.testing</code> (ignorado por Git) y correr <code>php artisan test --compact</code>.</td></tr>
+</table>
+
 <!-- 28 -->
 <h2 id="s28">28. Glosario</h2>
 <table>
@@ -1114,7 +1131,7 @@
 <div class="doc-footer">
   <div class="line-cl"></div>
   <p>Asamblea Legislativa — Departamento de Transporte</p>
-  <p>Manual de Mantenimiento v2.0 &middot; Julio 2026 — Documento interno &middot; Confidencial</p>
+  <p>Manual de Mantenimiento v2.1 &middot; Diciembre 2026 — Documento interno &middot; Confidencial</p>
 </div>
 
 </div><!-- /content -->

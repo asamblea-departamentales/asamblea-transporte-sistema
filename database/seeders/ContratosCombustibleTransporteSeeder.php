@@ -12,6 +12,9 @@ class ContratosCombustibleTransporteSeeder extends Seeder
         $now = now();
         $hoyStr = $now->toDateString();
 
+        // Fechas extendidas para la capacitacion de diciembre y el arranque en produccion de enero.
+        $fechaFinVigente = '2027-12-31';
+
         $contratos = [
             ['id' => 106, 'proveedor_id' => 20, 'numero' => '13/2025-ID106', 'nombre' => 'SEGUNDO SUMINISTRO DE TARJETAS ELECTRONICAS PARA COMBUSTIBLE', 'codigo' => '2025-04-01', 'resolucion' => '2025-04-01', 'inicio' => '2025-09-04', 'fin' => '2026-04-23', 'monto' => 69995.00, 'nota' => 'Numero original 13/2025 desambiguado por duplicidad con con_id=102.'],
             ['id' => 102, 'proveedor_id' => 20, 'numero' => '13/2025-ID102', 'nombre' => 'SUMINISTRO DE TARJETAS ELECTRONICAS PARA COMBUSTIBLE 2025', 'codigo' => '2025-04-01', 'resolucion' => '2025-04-01', 'inicio' => '2025-04-09', 'fin' => '2025-12-31', 'monto' => 110005.00, 'nota' => 'Numero original 13/2025 desambiguado por duplicidad con con_id=106.'],
@@ -28,6 +31,8 @@ class ContratosCombustibleTransporteSeeder extends Seeder
         $proveedoresExistentes = DB::table('proveedores')->pluck('id')->toArray();
 
         foreach ($contratos as $contrato) {
+            $contrato['fin'] = $fechaFinVigente;
+
             $activo = $contrato['fin'] >= $hoyStr;
             $montoInicial = $contrato['monto'] ?? 0.00;
 

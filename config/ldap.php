@@ -17,6 +17,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | LDAP Enabled
+    |--------------------------------------------------------------------------
+    |
+    | Activa o desactiva la autenticacion contra el directorio activo.
+    | Se lee desde la configuracion (no con env() en tiempo de ejecucion) para
+    | que siga funcionando despues de ejecutar `php artisan config:cache`.
+    |
+    */
+
+    'enabled' => filter_var(env('LDAP_ENABLED', false), FILTER_VALIDATE_BOOLEAN),
+
+    /*
+    |--------------------------------------------------------------------------
+    | LDAP NetBIOS Domain Prefix
+    |--------------------------------------------------------------------------
+    |
+    | Prefijo de dominio usado al autenticar (ej. ASAMBLEA\usuario).
+    | Se lee desde config() para sobrevivir a `php artisan config:cache`.
+    |
+    */
+
+    'domain' => env('LDAP_DOMAIN', 'ASAMBLEA'),
+
+    /*
+    |--------------------------------------------------------------------------
     | LDAP Connections
     |--------------------------------------------------------------------------
     |
@@ -29,16 +54,20 @@ return [
     'connections' => [
 
         'default' => [
-            'hosts' => [env('LDAP_HOSTS')],
+            'hosts' => array_values(array_filter(array_map(
+                'trim',
+                explode(',', (string) env('LDAP_HOSTS', ''))
+            ))),
             'username' => env('LDAP_USERNAME'),
             'password' => env('LDAP_PASSWORD'),
-            'port' => env('LDAP_PORT', 389),
+            'port' => (int) env('LDAP_PORT', 389),
             'base_dn' => env('LDAP_BASE_DN', 'OU=Empleados,DC=asamblea,DC=gob,DC=sv'),
             'timeout' => 5,
             'version' => 3,
-            'use_tls' => env('LDAP_TLS', false),
-            'use_starttls' => env('LDAP_STARTTLS', false),
-            'use_sasl' => env('LDAP_SASL', false),
+            'follow_referrals' => false,
+            'use_tls' => filter_var(env('LDAP_TLS', false), FILTER_VALIDATE_BOOLEAN),
+            'use_starttls' => filter_var(env('LDAP_STARTTLS', false), FILTER_VALIDATE_BOOLEAN),
+            'use_sasl' => filter_var(env('LDAP_SASL', false), FILTER_VALIDATE_BOOLEAN),
             'sasl_options' => [
                 // 'mech' => 'GSSAPI',
             ],

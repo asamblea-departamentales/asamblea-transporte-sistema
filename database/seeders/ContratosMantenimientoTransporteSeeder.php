@@ -12,6 +12,9 @@ class ContratosMantenimientoTransporteSeeder extends Seeder
         $now = now();
         $hoyStr = $now->toDateString();
 
+        // Fechas extendidas para la capacitacion de diciembre y el arranque en produccion de enero.
+        $fechaFinVigente = '2027-12-31';
+
         $contratos = [
             ['id' => 107, 'proveedor_id' => 18,  'numero' => '17/2026',                                   'nombre' => 'SERVICIO DE MANTENIMIENTO PREVENTIVO Y CORRECTIVO PARA VEHICULOS PARA EL ANO 2026',                                                                 'inicio' => '2026-02-11', 'fin' => '2026-12-31', 'monto' => 209000.00],
             ['id' => 104, 'proveedor_id' => 23,  'numero' => 'SIN-NUMERO-104',                             'nombre' => 'SUMINISTRO DE LLANTAS PARA VEHICULOS INSTITUCIONALES 2025',                                                                                    'inicio' => '2025-03-20', 'fin' => '2025-12-31', 'monto' => 9070.00],
@@ -47,6 +50,8 @@ class ContratosMantenimientoTransporteSeeder extends Seeder
         $proveedoresExistentes = DB::table('proveedores')->pluck('id')->toArray();
 
         foreach ($contratos as $contrato) {
+            $contrato['fin'] = $fechaFinVigente;
+
             $activo = $contrato['fin'] >= $hoyStr;
             $montoInicial = $contrato['monto'] ?? 0.00;
 

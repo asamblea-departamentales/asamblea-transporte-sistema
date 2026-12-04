@@ -56,9 +56,9 @@ class AppServiceProvider extends ServiceProvider
         );
 
         RateLimiter::for('login', function (Request $request) {
-            $email = (string) $request->input('email');
+            $identifier = strtolower(trim((string) $request->input('username', $request->input('email', ''))));
 
-            return Limit::perMinute(5)->by($email.'|'.$request->ip());
+            return Limit::perMinute(5)->by($identifier.'|'.$request->ip());
         });
 
         // Forzar HTTPS si viene de proxy (ngrok, cloudflare, etc)

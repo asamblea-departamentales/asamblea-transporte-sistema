@@ -25,13 +25,12 @@ class ViewMotorista extends ViewRecord
                 ->label('Generar PIN temporal')
                 ->icon('heroicon-o-key')
                 ->color('success')
-                ->visible(fn (Motorista $record) => auth()->user()->hasAnyRole(['admin', 'ti', 'super_admin']))
+                ->visible(fn (Motorista $record) => auth()->user()->hasAnyRole(['admin', 'ti', 'super_admin', 'operativo']))
                 ->action(function (Motorista $record) {
                     $user = $record->user;
+                    $telefonoLimpio = preg_replace('/\D/', '', $record->telefono ?? '');
 
                     if (! $user) {
-                        $telefonoLimpio = preg_replace('/\D/', '', $record->telefono ?? '');
-
                         $username = $telefonoLimpio ?: "motorista_{$record->numero_empleado}";
                         $counter = 1;
                         while (User::where('username', $username)->exists()) {
@@ -46,24 +45,38 @@ class ViewMotorista extends ViewRecord
                             'username' => $username,
                             'email' => $correo,
                             'password' => bcrypt('password'),
+                            'activo' => true,
                             'debe_cambiar_password' => true,
                         ]);
 
                         $user->assignRole('motorista');
 
                         $record->update(['user_id' => $user->id]);
+                    } elseif ($telefonoLimpio !== '' && $user->username !== $telefonoLimpio) {
+                        // Alinear usuarios legacy (ej. motorista_3500) o telefonos actualizados
+                        // para que el motorista siempre ingrese con su telefono sin guiones.
+                        $usernameFinal = $telefonoLimpio;
+                        $counter = 1;
+                        while (User::where('username', $usernameFinal)->where('id', '!=', $user->id)->exists()) {
+                            $usernameFinal = "{$telefonoLimpio}{$counter}";
+                            $counter++;
+                        }
+                        $user->update(['username' => $usernameFinal]);
                     }
 
-                    $pin = str_pad(random_int(1000, 9999), 4, '0', STR_PAD_LEFT);
+                    $pin = str_pad((string) random_int(1000, 9999), 4, '0', STR_PAD_LEFT);
 
                     $user->update([
                         'password' => Hash::make($pin),
                         'debe_cambiar_password' => true,
                     ]);
 
+                    // Invalidar sesiones previas del motorista para forzar ingreso con el nuevo PIN.
+                    $user->tokens()->delete();
+
                     Notification::make()
                         ->title('PIN temporal generado')
-                        ->body("PIN para {$record->nombre}: **{$pin}** — Entrégalo al motorista. Solo se muestra esta vez.")
+                        ->body("Motorista: {$record->nombre} — Teléfono de acceso: **{$user->username}** · PIN temporal: **{$pin}**. Solo se muestra esta vez; al iniciar sesión deberá elegir su PIN propio de 4 dígitos.")
                         ->success()
                         ->persistent()
                         ->send();

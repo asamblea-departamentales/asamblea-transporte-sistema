@@ -237,7 +237,7 @@
   <!-- PORTADA -->
   <div class="cover">
     <div class="logo-wrap">
-      <img src="../images/logo-azul-fondo-transparente.png" alt="Logo Asamblea Legislativa">
+      <img src="../../public/images/logo-azul-fondo-transparente.png" alt="Logo Asamblea Legislativa">
     </div>
     <div class="line"></div>
     <h1>Manual del Rol Super Admin</h1>
@@ -246,7 +246,7 @@
       Documento técnico interno con la arquitectura completa del proyecto, mapa de navegación del panel de administración, estructura de base de datos, servicios del dominio, API REST, reportes y procedimientos operativos para el equipo de desarrollo y administración del sistema.
     </p>
     <div class="meta">
-      <span>Versión 1.0 · Junio 2026</span>
+      <span>Versión 2.0 · Diciembre 2026</span>
       <span class="bar"></span>
       <span>Asamblea Legislativa</span>
       <span class="bar"></span>
@@ -345,7 +345,7 @@
     <h3>Stack tecnológico</h3>
     <table>
       <tr><th>Componente</th><th>Tecnología</th></tr>
-      <tr><td>Framework</td><td>Laravel 11</td></tr>
+      <tr><td>Framework</td><td>Laravel 12 (PHP 8.3)</td></tr>
       <tr><td>Admin Panel</td><td>Filament 3 (Panel v3.x)</td></tr>
       <tr><td>Roles y permisos</td><td>Spatie Laravel Permission + Filament Shield 3</td></tr>
       <tr><td>Autenticación LDAP</td><td>LdapRecord-Laravel + controladores personalizados</td></tr>
@@ -353,7 +353,7 @@
       <tr><td>PDF</td><td>Barryvdh/DomPDF (Dompdf)</td></tr>
       <tr><td>Excel/CSV</td><td>Maatwebsite/Laravel-Excel (PhpSpreadsheet)</td></tr>
       <tr><td>Base de datos</td><td>MySQL / MariaDB del Dpto. Transporte</td></tr>
-      <tr><td>Frontend externo</td><td>React (Vercel) — app de solicitantes</td></tr>
+      <tr><td>Frontend externo</td><td>3 apps React (Solicitantes, Jefatura y App Motoristas) — CORS configurable vía <code>.env</code> y <code>*.asamblea.gob.sv</code></td></tr>
       <tr><td>PWA</td><td>Plugin <code>alareqi/filament-pwa</code></td></tr>
     </table>
 
@@ -361,7 +361,7 @@
     <ul class="tree">
       <li><span class="folder">app/Console/Commands/</span> — Comandos Artisan personalizados</li>
       <li><span class="folder">app/Domain/Solicitudes/Enums/</span> — 9 enums del dominio</li>
-      <li><span class="folder">app/Domain/Solicitudes/Services/</span> — 14 servicios del dominio</li>
+      <li><span class="folder">app/Domain/Solicitudes/Services/</span> — Servicios del dominio (incluye <code>LdapAuthenticator</code>)</li>
       <li><span class="folder">app/Exports/</span> — Exportadores Excel/CSV (4)</li>
       <li><span class="folder">app/Filament/Clusters/</span> — Clusters de navegación</li>
       <li><span class="folder">app/Filament/Pages/</span> — 19 páginas Filament</li>
@@ -369,10 +369,10 @@
       <li><span class="folder">app/Filament/Widgets/</span> — 7 widgets de dashboard</li>
       <li><span class="folder">app/Forms/Components/</span> — Componentes de formulario personalizados</li>
       <li><span class="folder">app/Helpers/</span> — Helpers (AuditoriaHelper, MapHelper)</li>
-      <li><span class="folder">app/Http/Controllers/Api/</span> — 7 controladores API</li>
-      <li><span class="folder">app/Http/Controllers/Reportes/</span> — 11 controladores de reportes PDF</li>
+      <li><span class="folder">app/Http/Controllers/Api/</span> — 13 controladores API (Sanctum + middleware <code>cuenta.activa</code>)</li>
+      <li><span class="folder">app/Http/Controllers/Reportes/</span> — 12 controladores de reportes (protegidos con <code>auth</code> + rol)</li>
       <li><span class="folder">app/Mail/</span> — Mailable classes</li>
-      <li><span class="folder">app/Models/</span> — 47 modelos Eloquent</li>
+      <li><span class="folder">app/Models/</span> — 48 modelos Eloquent</li>
       <li><span class="folder">app/Policies/</span> — 40 políticas de autorización</li>
       <li><span class="folder">app/Providers/</span> — Service providers (incl. AdminPanelProvider)</li>
       <li><span class="folder">app/Support/</span> — Clases de soporte (FuelBar)</li>
@@ -381,11 +381,15 @@
     <!-- 3. ACCESO AL SISTEMA -->
     <h2 id="acceso">3. Acceso al sistema</h2>
     <p>URL del panel de administración: <strong>https://[dominio]/admin</strong></p>
-    <p>La autenticación se realiza mediante LDAP (Active Directory de la Asamblea). El formulario de login (<code>app/Filament/Pages/Auth/Login.php</code>) intenta autenticar contra LDAP primero; si falla, permite login local con credenciales almacenadas en la base de datos.</p>
+    <p>Con <code>LDAP_ENABLED=true</code> (producción), la autenticación se realiza contra <strong>Active Directory / LDAP</strong> (<code>config/ldap.php</code>, dominio configurable vía <code>LDAP_DOMAIN</code>, sin fallback local para usuarios normales). Existen únicamente <strong>dos excepciones locales</strong>:</p>
+    <ul>
+      <li><strong><code>super_admin</code> (llave de contingencia):</strong> valida siempre contra contraseña local en base de datos, permitiendo operar el panel incluso si el Active Directory falla.</li>
+      <li><strong><code>motorista</code> (app móvil):</strong> no usa LDAP ni tiene username administrable; activa su cuenta con <strong>expediente + teléfono registrado</strong> (<code>MotoristaAuthController::activarCuenta</code>) o mediante <strong>Generar PIN temporal</strong> en el panel, e inicia sesión con su <strong>teléfono + PIN local de 4 dígitos</strong>.</li>
+    </ul>
 
     <div class="info">
-      <strong>Control de acceso al panel:</strong> <code>app/Models/User.php:67</code><br>
-      <code>canAccessPanel()</code> retorna <code>true</code> si el usuario tiene rol <code>super_admin</code> o <code>superadmin</code>. En entorno local (<code>APP_ENV=local</code>) retorna <code>true</code> para cualquier rol. Bloquea a <code>motorista</code> y <code>solicitante</code>.
+      <strong>Control de acceso al panel:</strong> <code>app/Models/User.php::canAccessPanel()</code><br>
+      Permite acceso únicamente si <code>activo = true</code> y el usuario tiene alguno de estos roles: <code>super_admin</code> (vía <code>isSuperAdmin()</code>), <code>admin</code>, <code>jefe</code>, <code>operativo</code>, <code>liquidador</code> o <code>ti</code>. <strong>No existe bypass en <code>APP_ENV=local</code></strong>: todos los ambientes validan igual. Bloquea con 403 a <code>solicitante</code>, <code>motorista</code> y cuentas inactivas.
     </div>
 
     <h3>Roles del sistema</h3>
@@ -541,7 +545,7 @@
 
     <h3>5.1 UserResource</h3>
     <p><span class="file-path">app/Filament/Resources/UserResource.php</span> — Gestión completa de usuarios del sistema.</p>
-    <p>Campos principales: name, username, email, password, activo, unidad_solicitante_id, departamental_id, roles (Filament Shield multi-select). Búsqueda global habilitada sobre name, username y email.</p>
+    <p>Campos principales: <code>name</code>, <code>username</code> (<strong>Usuario de dominio AD</strong>, oculto para motoristas), <code>email</code>, <code>unidad_solicitante_id</code> (obligatoria para personal de oficina, opcional para motoristas), <code>activo</code> (al desactivar revoca de inmediato todos los tokens Sanctum), <code>grupo_id</code>, <code>password</code> (opcional al crear si <code>LDAP_ENABLED=true</code>) y <code>roles</code>.</p>
 
     <h3>5.2 RoleResource (Shield)</h3>
     <p><span class="file-path">app/Filament/Resources/RoleResource.php</span> — Gestión de roles y permisos vía Filament Shield 3.</p>
@@ -596,24 +600,25 @@
 
     <h3>6.3 AuditoriaService</h3>
     <p><span class="file-path">app/Domain/Solicitudes/Services/AuditoriaService.php</span></p>
-    <p>Servicio central que registra eventos en la bitácora. Usado por todos los controladores y servicios del dominio. Método principal: <code>registrar(AccionBitacoraEnum $accion, string $entidad, array $datos = [])</code>.</p>
+    <p>Servicio central que registra eventos en la bitácora. Usado por todos los controladores y servicios del dominio. Método principal: <code>registrar(AccionBitacoraEnum $accion, string $modelo, ?int $entidadId = null, array $datos = [], ?int $userId = null)</code>.</p>
 
     <!-- 7. API REST -->
     <div class="page-break"></div>
     <h2 id="api">7. API REST</h2>
     <p>Archivo de rutas: <span class="file-path">routes/api.php</span></p>
-    <p>Autenticación: Laravel Sanctum (tokens). Endpoint público: <code>POST /api/auth/login</code>. El resto requiere <code>auth:sanctum</code>.</p>
+    <p>Autenticación: Laravel Sanctum (tokens Bearer) + middleware <code>cuenta.activa</code> (<code>EnsureAccountIsActive</code>). Endpoints públicos con rate limiting: <code>POST /api/auth/login</code> (<code>throttle:login</code>, 5/min por <code>username</code>+IP) y <code>POST /api/auth/motorista/activar-cuenta</code> (<code>throttle:5,1</code>). El resto exige <code>auth:sanctum</code> + cuenta activa.</p>
 
-    <h3>7.1 Controladores API</h3>
+    <h3>7.1 Controladores API principales</h3>
     <table>
       <tr><th>Controlador</th><th>Archivo</th><th>Endpoints principales</th></tr>
-      <tr><td>TokenAuthController</td><td><span class="file-path">app/Http/Controllers/Api/TokenAuthController.php</span></td><td>login, logout, me, user</td></tr>
-      <tr><td>SolicitudTransporteController</td><td><span class="file-path">app/Http/Controllers/Api/SolicitudTransporteController.php</span></td><td>CRUD, enviar, aprobar, rechazar, reasignar, programar, comparativa, aprobarConDecision, desbloquear, recursosDisponibles, historial Jefatura, observacion, asignarRecursos</td></tr>
-      <tr><td>SolicitudCombustibleController</td><td><span class="file-path">app/Http/Controllers/Api/SolicitudCombustibleController.php</span></td><td>CRUD, enviar, aprobar, rechazar, pre-aprobar, observacion, comparativa, aprobarConDecision, asignarCarga</td></tr>
-      <tr><td>SolicitudMantenimientoController</td><td><span class="file-path">app/Http/Controllers/Api/SolicitudMantenimientoController.php</span></td><td>CRUD, enviar, finalizar, cancelar, aprobar, rechazar, pre-aprobar, observacion, iniciarEjecucion</td></tr>
+      <tr><td>TokenAuthController</td><td><span class="file-path">app/Http/Controllers/Api/TokenAuthController.php</span></td><td>login (LDAP para oficina, local para super_admin y motorista), logout, me</td></tr>
+      <tr><td>MotoristaAuthController</td><td><span class="file-path">app/Http/Controllers/Api/MotoristaAuthController.php</span></td><td>activarCuenta (expediente + teléfono registrado), cambiarPinInicial</td></tr>
+      <tr><td>SolicitudTransporteController</td><td><span class="file-path">app/Http/Controllers/Api/SolicitudTransporteController.php</span></td><td>CRUD, enviar, aprobar, rechazar, reasignar, programar, comparativa, aprobarConDecision, desbloquear, recursosDisponibles, observacion, asignarRecursos, PDFs</td></tr>
+      <tr><td>SolicitudCombustibleController</td><td><span class="file-path">app/Http/Controllers/Api/SolicitudCombustibleController.php</span></td><td>CRUD, enviar, aprobar, rechazar, pre-aprobar, observacion, comparativa, aprobarConDecision, asignarCarga, asignarVales, PDF</td></tr>
+      <tr><td>SolicitudMantenimientoController</td><td><span class="file-path">app/Http/Controllers/Api/SolicitudMantenimientoController.php</span></td><td>CRUD, enviar, finalizar, cancelar, aprobar, rechazar, pre-aprobar, observacion, iniciarEjecucion, evaluar, orden-trabajo</td></tr>
       <tr><td>MotoristaEstadoController</td><td><span class="file-path">app/Http/Controllers/Api/MotoristaEstadoController.php</span></td><td>Estado de motoristas (self-service y operativo), historial, viajes</td></tr>
       <tr><td>MotoristaViajeController</td><td><span class="file-path">app/Http/Controllers/Api/MotoristaViajeController.php</span></td><td>Flujo de 4 pasos del viaje: iniciar, llegada, retorno, finalizar</td></tr>
-      <tr><td>AuthController</td><td><span class="file-path">app/Http/Controllers/Api/AuthController.php</span></td><td>Controlador adicional de autenticación</td></tr>
+      <tr><td>Dashboard / Notificaciones / Push</td><td><span class="file-path">app/Http/Controllers/Api/</span></td><td><code>DashboardController</code>, <code>NotificacionController</code>, <code>MotoristaNotificacionController</code>, <code>PushSubscriptionController</code>, <code>HealthController</code></td></tr>
     </table>
 
     <h3>7.2 Endpoints de catálogos (públicos con sanctum)</h3>
@@ -759,7 +764,7 @@
     <table>
       <tr><th>Enum</th><th>Valores principales</th></tr>
       <tr><td>AccionBitacoraEnum</td><td>CREAR, ACTUALIZAR, ELIMINAR, CAMBIAR_ESTADO, EXPORTAR_PDF, EXPORTAR_EXCEL, EXPORTAR_CSV, LOGIN, LOGOUT, etc.</td></tr>
-      <tr><td>EstadoSolicitudEnum</td><td>PENDIENTE, EN_REVISION, PRE_APROBADA, APROBADA, RECHAZADA, CONDICIONADA, PROGRAMADA, EN_EJECUCION, COMPLETADA, CANCELADA, BORRADOR</td></tr>
+      <tr><td>EstadoSolicitudEnum</td><td>BORRADOR, PENDIENTE, EN_REVISION, PRE_APROBADA, APROBADA, ASIGNADA, PROGRAMADA, EN_EJECUCION, COMPLETADA, LIQUIDADA, RECHAZADA, CANCELADA</td></tr>
       <tr><td>EstadoLoteEnum</td><td>FINALIZADO, EN_PROCESO, COMPLETADO</td></tr>
       <tr><td>PrioridadSolicitudEnum</td><td>ALTA, MEDIA, BAJA</td></tr>
       <tr><td>NivelPrioridadEnum</td><td>CRITICA, ALTA, MEDIA, BAJA</td></tr>
@@ -773,11 +778,11 @@
     <div class="page-break"></div>
     <h2 id="procedimientos">13. Procedimientos operativos</h2>
 
-    <h3>13.1 Crear un nuevo usuario LDAP</h3>
+    <h3>13.1 Primer ingreso de un usuario LDAP</h3>
     <ol>
-      <li>El usuario intenta iniciar sesión en <code>/admin</code>.</li>
-      <li>El login LDAP lo autentica contra AD y lo crea automáticamente con rol <code>solicitante</code> (<code>app/Filament/Pages/Auth/Login.php:156</code> y <code>app/Http/Controllers/Api/TokenAuthController.php:107</code>).</li>
-      <li>Si necesita otro rol, el Super Admin debe ir a <strong>Administración → Usuarios</strong>, buscar al usuario, editarlo y asignarle el rol correspondiente.</li>
+      <li>El empleado inicia sesión en el frontend de Solicitantes (o en <code>/admin</code>) usando su usuario y contraseña de red (se normaliza automáticamente aunque escriba <code>ASAMBLEA\usuario</code> o <code>usuario@asamblea.gob.sv</code>).</li>
+      <li>El login LDAP lo autentica una sola vez contra Active Directory y crea su cuenta automáticamente con rol <code>solicitante</code>, <code>activo = true</code> y <code>unidad_solicitante_id = null</code> (<code>Login::attemptLdapAndCreateUser</code> y <code>TokenAuthController::attemptLdapAndCreateUser</code>).</li>
+      <li>El Super Admin o TI entra a <strong>Administración → Usuarios</strong>, edita el usuario, le asigna su <strong>Unidad solicitante</strong> y, si corresponde, le asigna el rol de oficina (<code>operativo</code>, <code>jefe</code>, <code>liquidador</code>, <code>ti</code> o <code>admin</code>).</li>
     </ol>
 
     <h3>13.2 Regenerar permisos de Shield</h3>
@@ -822,11 +827,11 @@
     </div>
 
     <div class="warn">
-      <strong>⚠️ Entorno local:</strong> En <code>APP_ENV=local</code>, <code>canAccessPanel()</code> retorna <code>true</code> para todos los roles. No asuma que los permisos de Filament Shield funcionan igual en producción.
+      <strong>⚠️ Seguridad en reportes y sesiones:</strong> Todas las rutas de reportes PDF/Excel/CSV y liquidaciones en <code>routes/web.php</code> exigen <code>auth</code> + rol de staff. Al desactivar un usuario o motorista, sus tokens Sanctum se revocan al instante y el middleware <code>cuenta.activa</code> bloquea cualquier sesión previa con 403. Nunca ejecute <code>UsersSeeder</code> en producción (hace <code>User::truncate()</code>).
     </div>
 
     <div class="info">
-      <strong>📂 LDAP nuevos usuarios:</strong> Desde Junio 2026, los nuevos usuarios LDAP se crean con rol <code>solicitante</code>. Los usuarios LDAP existentes sin rol no se modifican. Si necesita cambiar el rol, hágalo manualmente desde UserResource.
+      <strong>📂 LDAP nuevos usuarios:</strong> Los nuevos usuarios LDAP se crean automáticamente con rol <code>solicitante</code> y sin unidad solicitante. Un administrador debe asignarles su unidad y promover el rol si pertenecen a Transporte o TI.
     </div>
 
     <div class="tip">
@@ -838,7 +843,7 @@
     </div>
 
     <div class="info">
-      <strong>📄 Manuales en el topbar:</strong> Los PDFs de manuales se sirven desde <code>public/docs/</code> y se enlazan desde un dropdown en el menú de usuario (esquina superior derecha). Configuración en <code>AdminPanelProvider.php</code>, hook <code>USER_MENU_BEFORE</code>.
+      <strong>📄 Manuales en el topbar:</strong> Los manuales generales (Uso General, Operativo y Roles) se sirven en PDF desde <code>public/docs/</code>. Los manuales internos confidenciales (Super Admin y Mantenimiento TI) viven <strong>fuera de <code>public/</code></strong> en <code>docs/internos/</code> y se sirven únicamente vía <code>/manuales-internos/{manual}</code> (protegido con <code>auth</code> + <code>role:super_admin|ti</code>) desde <code>AdminPanelProvider.php</code>.
     </div>
 
     <div class="nota">
@@ -879,7 +884,7 @@
     <div class="doc-footer">
       <div class="line-cl"></div>
       <p>Asamblea Legislativa — Departamento de Transporte</p>
-      <p>Manual del Rol Super Admin v1.0 · Junio 2026 — Documento interno · Confidencial</p>
+      <p>Manual del Rol Super Admin v2.0 · Diciembre 2026 — Documento interno · Confidencial</p>
     </div>
 
   </div>

@@ -12,6 +12,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\UserResource\Pages;
+use App\Models\Grupo;
 use App\Models\User;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -69,6 +70,22 @@ class UserResource extends Resource
                             ->required()
                             ->maxLength(150),
 
+                        Forms\Components\TextInput::make('username')
+                            ->label('Usuario de dominio (AD)')
+                            ->maxLength(100)
+                            ->unique(ignoreRecord: true)
+                            ->dehydrateStateUsing(fn (?string $state): ?string => filled($state) ? trim($state) : null)
+                            ->hidden(function (Forms\Get $get, ?User $record): bool {
+                                $roles = (array) ($get('roles') ?? []);
+
+                                if (in_array('motorista', $roles, true)) {
+                                    return true;
+                                }
+
+                                return $record?->motorista()->exists() ?? false;
+                            })
+                            ->helperText('Solo para personal de oficina/LDAP: usuario de red sin ASAMBLEA\\ (ej. jperez). Los motoristas no usan username; acceden con su teléfono y PIN.'),
+
                         Forms\Components\TextInput::make('email')
                             ->label('Correo institucional')
                             ->required()
@@ -81,17 +98,32 @@ class UserResource extends Resource
                             ->relationship('unidadSolicitante', 'nombre')
                             ->searchable()
                             ->preload()
-                            ->required(),
+                            ->nullable()
+                            ->required(function (Forms\Get $get, ?User $record): bool {
+                                $roles = (array) ($get('roles') ?? []);
+
+                                if (in_array('motorista', $roles, true)) {
+                                    return false;
+                                }
+
+                                if ($record && $record->motorista()->exists()) {
+                                    return false;
+                                }
+
+                                return true;
+                            })
+                            ->helperText('Obligatoria para solicitantes y personal de oficina. Opcional para motoristas.'),
 
                         Forms\Components\Toggle::make('activo')
                             ->label('Activo')
                             ->default(true)
-                            ->inline(false),
+                            ->inline(false)
+                            ->helperText('Si se desactiva, se revocan de inmediato las sesiones activas del usuario.'),
 
                         Forms\Components\Select::make('grupo_id')
                             ->label('Grupo')
                             ->relationship('grupo', 'nombre')
-                            ->options(fn () => \App\Models\Grupo::activos()->pluck('nombre', 'id'))
+                            ->options(fn () => Grupo::activos()->pluck('nombre', 'id'))
                             ->searchable()
                             ->preload()
                             ->nullable()
@@ -106,20 +138,21 @@ class UserResource extends Resource
                             ->label('Contraseña')
                             ->password()
                             ->revealable()
-    // ❌ Quitar esta línea — el cast 'hashed' del modelo ya hashea
-    // ->dehydrateStateUsing(fn ($state) => \Illuminate\Support\Facades\Hash::make($state))
                             ->dehydrated(fn ($state) => filled($state))
-                            ->required(fn ($context) => $context === 'create')
-                            ->helperText('Dejar en blanco para mantener la contraseña actual')
+                            ->required(fn (string $context): bool => $context === 'create' && ! config('ldap.enabled'))
+                            ->helperText(fn (string $context): string => config('ldap.enabled')
+                                ? 'Con LDAP activo los usuarios institucionales entran con su contraseña de red (puedes dejar este campo vacío). Solo es necesaria para cuentas locales (super_admin).'
+                                : ($context === 'create' ? 'Mínimo 9 caracteres.' : 'Dejar en blanco para mantener la contraseña actual.'))
                             ->minLength(9),
 
                         Forms\Components\Select::make('roles')
                             ->label('Roles')
                             ->multiple()
+                            ->live()
                             ->searchable()
                             ->preload()
                             ->options(
-                                \Spatie\Permission\Models\Role::where('guard_name', 'web')
+                                Role::where('guard_name', 'web')
                                     ->pluck('name', 'name') // clave = nombre, valor = nombre
                             )
                             ->afterStateHydrated(function ($component, $record) {
@@ -143,6 +176,14 @@ class UserResource extends Resource
                     ->label('Nombre')
                     ->searchable()
                     ->sortable(),
+
+                Tables\Columns\TextColumn::make('username')
+                    ->label('Usuario de dominio')
+                    ->searchable()
+                    ->sortable()
+                    ->formatStateUsing(fn (?string $state, User $record): string => ($record->hasRole('motorista') || $record->motorista()->exists())
+                        ? '— (teléfono + PIN)'
+                        : ($state ?: '—')),
 
                 Tables\Columns\TextColumn::make('email')
                     ->label('Correo')
@@ -197,8 +238,16 @@ class UserResource extends Resource
                     ->icon('heroicon-o-power')
                     ->color(fn (User $record) => $record->activo ? 'danger' : 'success')
                     ->requiresConfirmation()
+                    ->modalDescription(fn (User $record) => $record->activo
+                        ? 'Al desactivar esta cuenta se cerrarán de inmediato todas sus sesiones activas en los frontends y la app móvil.'
+                        : 'La cuenta volverá a poder iniciar sesión.')
                     ->action(function (User $record) {
-                        $record->update(['activo' => ! $record->activo]);
+                        $nuevoEstado = ! $record->activo;
+                        $record->update(['activo' => $nuevoEstado]);
+
+                        if (! $nuevoEstado) {
+                            $record->tokens()->delete();
+                        }
                     }),
             ])
             ->bulkActions([

@@ -17,8 +17,10 @@ use App\Domain\Solicitudes\Services\LdapAuthenticator;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\TokenLoginRequest;
 use App\Models\User;
+use Illuminate\Database\QueryException;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class TokenAuthController extends Controller
@@ -27,29 +29,56 @@ class TokenAuthController extends Controller
     {
         $credentials = $request->validated();
 
-        $username = $credentials['username'];
-        $password = $credentials['password'];
+        $rawUsername = trim((string) $credentials['username']);
+        $username = LdapAuthenticator::normalizeUsername($rawUsername);
+        $password = (string) $credentials['password'];
 
         $user = User::where('username', $username)->first();
 
-        if (! $user && env('LDAP_ENABLED', false)) {
+        // Permite que los motoristas escriban su teléfono con o sin guiones (ej. 7700-0001 o 77000001).
+        if (! $user) {
+            $digitsOnly = preg_replace('/\D/', '', $rawUsername);
+            if ($digitsOnly !== '' && $digitsOnly !== $username) {
+                $user = User::where('username', $digitsOnly)
+                    ->where(function ($query) {
+                        $query->whereHas('motorista')
+                            ->orWhereHas('roles', fn ($roleQuery) => $roleQuery->where('name', 'motorista'));
+                    })
+                    ->first();
+            }
+        }
+
+        $authenticatedViaLdap = false;
+
+        if (! $user && config('ldap.enabled')) {
             $user = $this->attemptLdapAndCreateUser($username, $password);
+            $authenticatedViaLdap = $user !== null;
         }
 
         if (! $user) {
             return response()->json(['message' => 'Credenciales inválidas'], 401);
         }
 
-        $isSuperAdmin = $user->hasRole('super_admin') || $user->hasRole('SuperAdmin');
+        $motorista = $user->motorista;
 
-        if ($isSuperAdmin) {
+        if (! $user->activo || ($motorista && ! $motorista->activo)) {
+            return response()->json(['message' => 'La cuenta está desactivada. Contacte al administrador.'], 403);
+        }
+
+        $isSuperAdmin = $user->isSuperAdmin();
+        $isMotorista = $user->hasRole('motorista') || $motorista !== null;
+
+        if ($isSuperAdmin || $isMotorista) {
+            // Cuentas locales: super_admin (contingencia) y motoristas (teléfono + PIN propio).
             if (! $user->password || ! Hash::check($password, $user->password)) {
                 return response()->json(['message' => 'Credenciales inválidas'], 401);
             }
-        } elseif (env('LDAP_ENABLED', false)) {
-            $ldapAuth = app(LdapAuthenticator::class);
-            if (! $ldapAuth->authenticate($username, $password)) {
-                return response()->json(['message' => 'Credenciales inválidas'], 401);
+        } elseif (config('ldap.enabled')) {
+            if (! $authenticatedViaLdap) {
+                $ldapAuth = app(LdapAuthenticator::class);
+                if (! $ldapAuth->authenticate($username, $password)) {
+                    return response()->json(['message' => 'Credenciales inválidas'], 401);
+                }
             }
         } else {
             if (! $user->password || ! Hash::check($password, $user->password)) {
@@ -106,13 +135,31 @@ class TokenAuthController extends Controller
             return null;
         }
 
-        $user = User::create([
-            'username' => $username,
-            'name' => $ldapUser['name'],
-            'email' => $ldapUser['email'],
-            'password' => Hash::make(Str::random(32)),
-            'activo' => true,
-        ]);
+        if (User::where('email', $ldapUser['email'])->exists()) {
+            Log::warning('LDAP colision de correo al auto-crear usuario desde API', [
+                'username' => $username,
+                'email' => $ldapUser['email'],
+            ]);
+
+            return null;
+        }
+
+        try {
+            $user = User::create([
+                'username' => $username,
+                'name' => $ldapUser['name'],
+                'email' => $ldapUser['email'],
+                'password' => Hash::make(Str::random(32)),
+                'activo' => true,
+            ]);
+        } catch (QueryException $e) {
+            Log::error('LDAP error al guardar usuario auto-creado desde API', [
+                'username' => $username,
+                'error' => $e->getMessage(),
+            ]);
+
+            return null;
+        }
 
         $user->assignRole('solicitante');
 

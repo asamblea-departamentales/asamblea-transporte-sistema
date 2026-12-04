@@ -11,6 +11,7 @@ opencode.json
 .env
 .env.backup
 .env.production
+.env.testing
 .phpactor.json
 .phpunit.result.cache
 Homestead.json
@@ -24,13 +25,3 @@ yarn-error.log
 /.vscode
 /.zed
 /test_*.php
-/tests
-**/tests/**
-**/*Test.php
-**/*Tests.php
-*.md
-**/*.md
-!/tests/
-!/tests/Feature/
-!/tests/Feature/SolicitudEmailNotificationsTest.php
-!/tests/Feature/ReasignacionTest.php

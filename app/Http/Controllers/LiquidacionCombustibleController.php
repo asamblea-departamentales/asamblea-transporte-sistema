@@ -14,6 +14,7 @@ use App\Domain\Solicitudes\Enums\AccionBitacoraEnum;
 use App\Domain\Solicitudes\Services\AuditoriaService;
 use App\Models\SolicitudCombustible;
 use Barryvdh\DomPDF\Facade\Pdf;
+use Illuminate\Http\Response;
 
 // Hereda del controlador base. Gestiona la generación de PDFs para liquidaciones de combustible.
 class LiquidacionCombustibleController extends Controller
@@ -22,7 +23,7 @@ class LiquidacionCombustibleController extends Controller
      * Genera y muestra el PDF de la liquidación de una solicitud de combustible.
      *
      * @param  int  $id  Identificador de la solicitud de combustible.
-     * @return \Illuminate\Http\Response PDF generado para el usuario.
+     * @return Response PDF generado para el usuario.
      */
     public function pdf($id)
     {
@@ -38,7 +39,8 @@ class LiquidacionCombustibleController extends Controller
         app(AuditoriaService::class)->registrar(
             AccionBitacoraEnum::EXPORTAR_PDF,
             'solicitudes_combustible',
-            ['solicitud_id' => $solicitud->id, 'ticket' => $solicitud->ticket]
+            $solicitud->id,
+            ['solicitud_id' => $solicitud->id, 'ticket' => $solicitud->ticket],
         );
 
         // Genera el PDF usando la vista correspondiente y los datos de la solicitud.

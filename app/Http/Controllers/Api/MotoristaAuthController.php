@@ -15,8 +15,9 @@ class MotoristaAuthController extends Controller
     /**
      * Activar cuenta de motorista.
      *
-     * Recibe celular + expediente. Solo valida que el expediente exista.
-     * El celular se convierte en el username del sistema.
+     * Recibe celular + expediente. Valida que el expediente exista, esté activo
+     * y que el teléfono ingresado coincida con el registrado en el perfil del motorista.
+     * El celular (sin guiones) se usa como identificador técnico de login (sin LDAP).
      */
     public function activarCuenta(Request $request): JsonResponse
     {
@@ -43,10 +44,19 @@ class MotoristaAuthController extends Controller
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        if ($motorista->trashed()) {
+        $telefonoRegistrado = preg_replace('/\D/', '', (string) ($motorista->telefono ?? ''));
+
+        if ($telefonoRegistrado === '') {
             return response()->json([
                 'status' => false,
-                'message' => 'El expediente no fue encontrado en nuestros registros.',
+                'message' => 'Tu perfil de motorista no tiene teléfono registrado. Contacte al administrador.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+
+        if ($telefonoLimpio === '' || $telefonoLimpio !== $telefonoRegistrado) {
+            return response()->json([
+                'status' => false,
+                'message' => 'El teléfono no coincide con nuestros registros. Contacte al administrador.',
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
@@ -65,6 +75,7 @@ class MotoristaAuthController extends Controller
                 'username' => $username,
                 'email' => $correo,
                 'password' => bcrypt('password'),
+                'activo' => true,
                 'debe_cambiar_password' => true,
             ]);
 
@@ -72,7 +83,6 @@ class MotoristaAuthController extends Controller
 
             $motorista->update([
                 'user_id' => $user->id,
-                'telefono' => $motorista->telefono ?? $data['telefono'],
             ]);
         } else {
             $user = $motorista->user;

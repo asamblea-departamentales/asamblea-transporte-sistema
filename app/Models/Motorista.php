@@ -37,6 +37,15 @@ class Motorista extends Model
         'activo' => 'boolean',
     ];
 
+    protected static function booted(): void
+    {
+        static::updated(function (Motorista $motorista): void {
+            if ($motorista->wasChanged('activo') && ! $motorista->activo) {
+                $motorista->user?->tokens()->delete();
+            }
+        });
+    }
+
     // Relacion con sus estados
     public function estados()
     {

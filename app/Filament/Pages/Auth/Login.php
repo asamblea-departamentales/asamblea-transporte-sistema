@@ -9,9 +9,11 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Form;
 use Filament\Http\Responses\Auth\Contracts\LoginResponse;
 use Filament\Pages\Auth\Login as BaseLogin;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 
@@ -89,14 +91,16 @@ class Login extends BaseLogin
     public function authenticate(): ?LoginResponse
     {
         $data = $this->form->getState();
-        $username = $data['username'];
-        $password = $data['password'];
+        $username = LdapAuthenticator::normalizeUsername((string) $data['username']);
+        $password = (string) $data['password'];
 
         $user = User::where('username', $username)->first();
+        $authenticatedViaLdap = false;
 
         if (! $user) {
             if ($this->attemptLdapAndCreateUser($username, $password)) {
                 $user = User::where('username', $username)->first();
+                $authenticatedViaLdap = $user !== null;
             }
         }
 
@@ -104,17 +108,17 @@ class Login extends BaseLogin
             $this->throwFailureValidationException();
         }
 
-        $isSuperAdmin = $user->hasRole('super_admin') || $user->hasRole('SuperAdmin');
-
-        if ($isSuperAdmin) {
+        if ($user->isSuperAdmin()) {
             if (! $user->password || ! Hash::check($password, $user->password)) {
                 $this->throwFailureValidationException();
             }
-        } elseif (filter_var(env('LDAP_ENABLED', false), FILTER_VALIDATE_BOOLEAN)) {
-            $ldapAuth = app(LdapAuthenticator::class);
+        } elseif (config('ldap.enabled')) {
+            if (! $authenticatedViaLdap) {
+                $ldapAuth = app(LdapAuthenticator::class);
 
-            if (! $ldapAuth->authenticate($username, $password)) {
-                $this->throwFailureValidationException();
+                if (! $ldapAuth->authenticate($username, $password)) {
+                    $this->throwFailureValidationException();
+                }
             }
         } else {
             if (! $user->password || ! Hash::check($password, $user->password)) {
@@ -136,7 +140,7 @@ class Login extends BaseLogin
 
     protected function attemptLdapAndCreateUser(string $username, string $password): bool
     {
-        if (! filter_var(env('LDAP_ENABLED', false), FILTER_VALIDATE_BOOLEAN)) {
+        if (! config('ldap.enabled')) {
             return false;
         }
 
@@ -152,13 +156,31 @@ class Login extends BaseLogin
             return false;
         }
 
-        $user = User::create([
-            'username' => $username,
-            'name' => $ldapUser['name'],
-            'email' => $ldapUser['email'],
-            'password' => Hash::make(Str::random(32)),
-            'activo' => true,
-        ]);
+        if (User::where('email', $ldapUser['email'])->exists()) {
+            Log::warning('LDAP colision de correo al auto-crear usuario desde panel', [
+                'username' => $username,
+                'email' => $ldapUser['email'],
+            ]);
+
+            return false;
+        }
+
+        try {
+            $user = User::create([
+                'username' => $username,
+                'name' => $ldapUser['name'],
+                'email' => $ldapUser['email'],
+                'password' => Hash::make(Str::random(32)),
+                'activo' => true,
+            ]);
+        } catch (QueryException $e) {
+            Log::error('LDAP error al guardar usuario auto-creado desde panel', [
+                'username' => $username,
+                'error' => $e->getMessage(),
+            ]);
+
+            return false;
+        }
 
         $user->assignRole('solicitante');
 

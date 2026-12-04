@@ -27,7 +27,7 @@ Route::post('/auth/login', [TokenAuthController::class, 'login'])->middleware('t
 Route::post('/auth/motorista/activar-cuenta', [MotoristaAuthController::class, 'activarCuenta'])
     ->middleware('throttle:5,1');
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', 'cuenta.activa'])->group(function () {
 
     // Usuario autenticado
     Route::get('/auth/me', [TokenAuthController::class, 'me']);

@@ -56,8 +56,31 @@ class User extends Authenticatable implements FilamentUser
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'activo' => 'boolean',
             'debe_cambiar_password' => 'boolean',
         ];
+    }
+
+    protected static function booted(): void
+    {
+        static::updated(function (User $user): void {
+            if ($user->wasChanged('activo') && ! $user->activo) {
+                $user->tokens()->delete();
+            }
+        });
+    }
+
+    /**
+     * Determina si el usuario tiene rol de contingencia super administrador.
+     */
+    public function isSuperAdmin(): bool
+    {
+        return $this->hasAnyRole([
+            'super_admin',
+            'superadmin',
+            'SuperAdmin',
+            'super-admin',
+        ]);
     }
 
     /**
@@ -69,20 +92,20 @@ class User extends Authenticatable implements FilamentUser
             return true;
         }
 
-        if (app()->environment('local')) {
-            return true;
-        }
-
         if (! $this->activo) {
             return false;
         }
 
+        if ($this->isSuperAdmin()) {
+            return true;
+        }
+
         return $this->hasAnyRole([
-            'super_admin',
-            'superadmin',
             'admin',
             'jefe',
             'operativo',
+            'liquidador',
+            'ti',
         ]);
     }
 

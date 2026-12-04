@@ -11,23 +11,55 @@ class LdapAuthenticator
 {
     protected function connection(): Connection
     {
+        $name = config('ldap.default', 'default');
+        $config = config("ldap.connections.{$name}", []);
+
         return new Connection([
-            'hosts' => array_map('trim', explode(',', env('LDAP_HOSTS', ''))),
-            'base_dn' => env('LDAP_BASE_DN'),
-            'username' => env('LDAP_USERNAME'),
-            'password' => env('LDAP_PASSWORD'),
-            'port' => (int) env('LDAP_PORT', 389),
-            'version' => 3,
-            'timeout' => 5,
-            'follow_referrals' => false,
+            'hosts' => $config['hosts'] ?? [],
+            'base_dn' => (string) ($config['base_dn'] ?? ''),
+            'username' => (string) ($config['username'] ?? ''),
+            'password' => (string) ($config['password'] ?? ''),
+            'port' => (int) ($config['port'] ?? 389),
+            'version' => (int) ($config['version'] ?? 3),
+            'timeout' => (int) ($config['timeout'] ?? 5),
+            'follow_referrals' => (bool) ($config['follow_referrals'] ?? false),
+            'use_tls' => (bool) ($config['use_tls'] ?? false),
+            'use_starttls' => (bool) ($config['use_starttls'] ?? false),
+            'use_sasl' => (bool) ($config['use_sasl'] ?? false),
         ]);
+    }
+
+    /**
+     * Normaliza un nombre de usuario ingresado por el usuario:
+     * quita espacios, prefijos de dominio (ASAMBLEA\usuario) y sufijos (@asamblea.gob.sv),
+     * y lo convierte a minúsculas.
+     */
+    public static function normalizeUsername(string $username): string
+    {
+        $normalized = trim($username);
+
+        if (str_contains($normalized, '\\')) {
+            $parts = explode('\\', $normalized);
+            $normalized = end($parts) ?: '';
+        }
+
+        if (str_contains($normalized, '@')) {
+            $normalized = strstr($normalized, '@', true) ?: '';
+        }
+
+        return strtolower(trim($normalized));
     }
 
     public function authenticate(string $username, string $password): bool
     {
-        if (empty($username) || empty($password)) {
+        $username = self::normalizeUsername($username);
+
+        if ($username === '' || $password === '') {
             return false;
         }
+
+        $domain = trim((string) config('ldap.domain', 'ASAMBLEA'));
+        $bindUsername = $domain !== '' ? "{$domain}\\{$username}" : $username;
 
         try {
             $connection = $this->connection();
@@ -35,7 +67,7 @@ class LdapAuthenticator
             $connection->connect();
 
             return $connection->auth()->attempt(
-                "ASAMBLEA\\{$username}",
+                $bindUsername,
                 $password
             );
         } catch (BindException $e) {
@@ -57,6 +89,12 @@ class LdapAuthenticator
 
     public function findUser(string $username): ?array
     {
+        $username = self::normalizeUsername($username);
+
+        if ($username === '') {
+            return null;
+        }
+
         try {
             $connection = $this->connection();
 
@@ -74,8 +112,10 @@ class LdapAuthenticator
                 ?? $this->getLdapAttribute($user, 'cn')
                 ?? $username;
 
-            $email = $this->getLdapAttribute($user, 'mail')
-                ?? "{$username}@asamblea.gob.sv";
+            $email = strtolower(trim(
+                $this->getLdapAttribute($user, 'mail')
+                ?? "{$username}@asamblea.gob.sv"
+            ));
 
             return [
                 'username' => $username,

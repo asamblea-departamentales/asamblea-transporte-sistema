@@ -3,7 +3,9 @@
 namespace App\Providers\Filament;
 
 use Alareqi\FilamentPwa\FilamentPwaPlugin;
+use App\Filament\Pages\Auth\Login;
 use App\Filament\Pages\Dashboard;
+use App\Filament\Widgets\SolicitudesPorPrioridadStats;
 use BezhanSalleh\FilamentShield\FilamentShieldPlugin;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
@@ -37,7 +39,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandLogoHeight('3rem')
             ->favicon(asset('images/logo-blanco-fondo-transparente.png'))
 
-            ->login(\App\Filament\Pages\Auth\Login::class)
+            ->login(Login::class)
 
             // Registro de Plugins
             ->plugins([
@@ -80,7 +82,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
-                \App\Filament\Widgets\SolicitudesPorPrioridadStats::class,
+                SolicitudesPorPrioridadStats::class,
                 // Widgets\AccountWidget::class,
             ])
 
@@ -125,14 +127,25 @@ class AdminPanelProvider extends PanelProvider
 
             ->renderHook(
                 PanelsRenderHook::USER_MENU_BEFORE,
-                fn () => \Illuminate\Support\Facades\Blade::render(<<<'BLADE'
+                fn () => Blade::render(<<<'BLADE'
                     @php
                         $manuales = [
-                            ["label" => "Manual de Uso General",         "file" => "Manual_General_de_Uso.pdf"],
-                            ["label" => "Manual del Rol Operativo",      "file" => "manual_rol_operativo.pdf"],
-                            ["label" => "Manual del Rol Super Admin",    "file" => "manual_super_admin.html"],
-                            ["label" => "Roles y Accesos",               "file" => "manual_roles_acceso.html"],
+                            ['label' => 'Manual de Uso General', 'url' => asset('docs/Manual_General_de_Uso.pdf')],
+                            ['label' => 'Manual del Rol Operativo', 'url' => asset('docs/manual_rol_operativo.pdf')],
+                            ['label' => 'Roles y Accesos', 'url' => asset('docs/Manual_Roles_Acceso.pdf')],
                         ];
+
+                        $usuarioActual = auth()->user();
+                        if ($usuarioActual && ($usuarioActual->isSuperAdmin() || $usuarioActual->hasRole('ti'))) {
+                            $manuales[] = [
+                                'label' => 'Manual del Rol Super Admin (Interno)',
+                                'url' => route('manuales.internos.show', ['manual' => 'manual-super-admin']),
+                            ];
+                            $manuales[] = [
+                                'label' => 'Manual de Mantenimiento TI (Interno)',
+                                'url' => route('manuales.internos.show', ['manual' => 'manual-mantenimiento']),
+                            ];
+                        }
                     @endphp
 
                     <x-filament::dropdown placement="bottom-end" teleport>
@@ -153,7 +166,7 @@ class AdminPanelProvider extends PanelProvider
                             @foreach ($manuales as $manual)
                                 <x-filament::dropdown.list.item
                                     tag="a"
-                                    href="{{ asset('docs/' . $manual['file']) }}"
+                                    href="{{ $manual['url'] }}"
                                     target="_blank"
                                     icon="heroicon-m-document-arrow-down"
                                 >

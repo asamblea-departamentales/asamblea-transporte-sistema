@@ -276,7 +276,7 @@
       Descripción de todos los roles del Sistema de Transporte de la Asamblea Legislativa: qué puede hacer cada quien, a qué pantallas accede y cuáles son sus límites dentro del sistema.
     </p>
     <div class="meta">
-      <span>Versión 1.0 · Junio 2026</span>
+      <span>Versión 2.0 · Diciembre 2026</span>
       <span class="bar"></span>
       <span>Asamblea Legislativa</span>
       <span class="bar"></span>
@@ -341,8 +341,16 @@
   <div class="content">
 
     <!-- 1. INTRODUCCIÓN -->
-    <h2 id="intro">1. Los roles del sistema</h2>
-    <p>Cada persona que ingresa al sistema tiene un <strong>rol</strong> (un "sombrero" que le dice qué puede hacer y qué no). Su jefe o el departamento de Sistemas le asigna el rol según su cargo u operatividad dentro de su departamento.</p>
+    <h2 id="intro">1. Los roles del sistema y cómo ingresa cada uno</h2>
+    <p>Cada persona que ingresa al sistema tiene un <strong>rol</strong> (un "sombrero" que le dice qué puede ver y hacer). En producción (<code>LDAP_ENABLED=true</code>), el sistema tiene <strong>8 roles</strong> y una regla sencilla de inicio de sesión:</p>
+    <ul>
+      <li><strong>Personal de oficina (Solicitante, Operativo, Jefe, Liquidador, TI y Admin):</strong> ingresa con su <strong>usuario y contraseña de red (Active Directory / LDAP)</strong>, los mismos de su computadora en la Asamblea.</li>
+      <li><strong>Motorista:</strong> <em>no usa usuario ni contraseña de red (sin LDAP)</em>. Activa su cuenta con su <strong>número de expediente y teléfono registrado</strong> (o PIN temporal entregado por Transporte/TI) y entra siempre con su <strong>teléfono + PIN personal de 4 dígitos</strong>.</li>
+      <li><strong>Super Admin:</strong> conserva una <strong>contraseña local de contingencia</strong> para garantizar acceso de emergencia si el servidor de Active Directory institucional llegara a fallar.</li>
+    </ul>
+    <div class="info">
+      <strong>Acceso al panel administrativo (<code>/admin</code>):</strong> permitido únicamente a <code>super_admin</code>, <code>admin</code>, <code>ti</code>, <code>jefe</code>, <code>operativo</code> y <code>liquidador</code> (siempre que la cuenta esté activa). Los roles <code>solicitante</code> y <code>motorista</code> usan sus aplicaciones externas y reciben 403 si intentan entrar a <code>/admin</code>.
+    </div>
 
     <!-- 2. SOLICITANTE -->
     <div class="page-break"></div>
@@ -442,7 +450,12 @@
     </div>
 
     <h3>¿Cómo ingresa?</h3>
-    <p>No ingresa al panel web. Ve una pantalla especial diseñada para conductores, siempre ingresando con usuario y contraseña.</p>
+    <p><strong>No ingresa al panel web (<code>/admin</code>) ni usa contraseña de Active Directory (LDAP).</strong> Usa la aplicación móvil de Motoristas con su <strong>teléfono y PIN de 4 dígitos</strong>:</p>
+    <ol>
+      <li><strong>Primera vez (activación):</strong> entra a <em>Activar cuenta</em> e ingresa su <strong>número de expediente</strong> y su <strong>teléfono registrado</strong> (o solicita un PIN temporal en Transporte/TI).</li>
+      <li><strong>Cambio obligatorio de PIN:</strong> con el PIN temporal inicia sesión y el sistema le pide definir su propio PIN definitivo de 4 dígitos.</li>
+      <li><strong>Ingresos siguientes:</strong> escribe su número de teléfono (con o sin guiones) y su PIN personal de 4 dígitos.</li>
+    </ol>
 
     <img class="img-screenshot" src="images/ra-img-p5-1.png" alt="Aplicación de motorista">
 
@@ -494,7 +507,7 @@
       <tr><td><strong>Validar técnicamente</strong></td><td>Revisa que todo esté correcto (fechas válidas, datos completos, recursos disponibles) y la manda a pre-aprobación.</td></tr>
       <tr><td><strong>Ver el detalle de solicitudes</strong></td><td>Puede entrar a ver la información completa de cualquier solicitud.</td></tr>
       <tr><td><strong>Asignar vehículo y motorista</strong></td><td>En las solicitudes de transporte, puede asignar qué vehículo y qué conductor van a realizar el viaje.</td></tr>
-      <tr><td><strong>Asignar vales de combustible</strong></td><td>Puede asignar las cargas de gasolina a las solicitudes de combustible aprobadas.</td></tr>
+      <tr><td><strong>Asignar cargas de combustible</strong></td><td>Puede asignar las cargas de gasolina a las solicitudes de combustible aprobadas.</td></tr>
       <tr><td><strong>Registrar entrega/recepción de vehículos</strong></td><td>Puede registrar cuándo se entrega un vehículo a un motorista y cuándo lo devuelve, con control de kilometraje, combustible y herramientas.</td></tr>
       <tr><td><strong>Ver el calendario de flota</strong></td><td>Puede consultar un calendario visual con todos los viajes programados.</td></tr>
       <tr><td><strong>Ver lotes de combustible</strong></td><td>Puede consultar los lotes de asignación de gasolina.</td></tr>
@@ -527,7 +540,7 @@
       <tr><td><strong>Rechazar solicitudes</strong></td><td>Cuando una solicitud no procede, la rechaza indicando el motivo (el sistema envía un correo automático al solicitante).</td></tr>
       <tr><td><strong>Reabrir</strong></td><td>Vuelve a abrir una solicitud que ya había sido cerrada.</td></tr>
       <tr><td><strong>Asignar vehículo y motorista</strong></td><td>Al igual que el operativo, puede asignar recursos a los viajes, pero su asignación/decisión es la final.</td></tr>
-      <tr><td><strong>Asignar vales de combustible</strong></td><td>Puede asignar las cargas a solicitudes de combustible aprobadas.</td></tr>
+      <tr><td><strong>Asignar cargas de combustible</strong></td><td>Puede asignar las cargas a solicitudes de combustible aprobadas.</td></tr>
       <tr><td><strong>Firma digital</strong></td><td>Al aprobar, puede dibujar su firma con el mouse (en una pantalla táctil o con el dedo) y queda guardada en el PDF.</td></tr>
       <tr><td><strong>Comparar sugerencias</strong></td><td>Ve una comparación entre lo que el sistema sugiere, lo que asignó el operativo, y puede decidir cuál opción es mejor.</td></tr>
       <tr><td><strong>Ver y gestionar incidencias</strong></td><td>Puede reportar y dar seguimiento a incidentes (daños, accidentes, fallas mecánicas).</td></tr>
@@ -571,12 +584,14 @@
       ❌ Solo puede eliminar ciertos registros (algunas funciones de borrado están reservadas para el Administrador principal del sistema).
     </div>
 
-    <!-- 7. SUPER ADMIN -->
+    <!-- 7. ADMIN Y SUPER ADMIN -->
     <div class="page-break"></div>
-    <h2 id="superadmin">7. Rol: <span class="rol-tag rol-sad">Super Admin</span> (Administrador)</h2>
+    <h2 id="superadmin">7. Roles: <span class="rol-tag rol-sad">Admin</span> y <span class="rol-tag rol-sad">Super Admin</span></h2>
 
     <div class="info">
-      <strong>¿Quién es?</strong> El dueño del sistema. Tiene acceso a absolutamente todo sin restricciones.
+      <strong>Diferencia clave entre ambos roles:</strong><br>
+      • <strong>Admin (<code>admin</code>):</strong> administrador institucional del día a día. Entra con su usuario y contraseña de red (LDAP) y gestiona usuarios, catálogos, aprobaciones y reportes.<br>
+      • <strong>Super Admin (<code>super_admin</code>):</strong> cuenta de máxima autoridad sin restricciones (incluyendo permisos de Filament Shield y parámetros globales). Conserva <strong>contraseña local de contingencia</strong> para operar incluso si el servidor LDAP/AD se cae.
     </div>
 
     <h3>¿Qué puede hacer?</h3>
@@ -637,12 +652,13 @@
         <th><span class="rol-tag rol-liq" style="font-size:9px">Liquidador</span></th>
       </tr>
       <tr><td>Crear solicitudes</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td></tr>
-      <tr><td>Ver solicitudes de transporte</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
-      <tr><td>Ver solicitudes de combustible</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
-      <tr><td>Ver solicitudes de mantenimiento</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+      <tr><td>Ver solicitudes de transporte</td><td>✅ (propias)</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+      <tr><td>Ver solicitudes de combustible</td><td>✅ (propias)</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
+      <tr><td>Ver solicitudes de mantenimiento</td><td>✅ (propias)</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
       <tr><td>Aprobar/Rechazar solicitudes</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Asignar vehículo y motorista</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
-      <tr><td>Asignar vales de combustible</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+      <tr><td>Asignar cargas de combustible</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+      <tr><td>Generar PIN temporal a motoristas</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Gestionar vehículos</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Gestionar motoristas</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Gestionar proveedores</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
@@ -657,10 +673,10 @@
       <tr><td>Reportar incidencias</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
       <tr><td>Ver bitácora de eventos</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Generar reportes PDF/Excel/CSV</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
-      <tr><td>Cambiar mi estado (motorista)</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td></tr>
-      <tr><td>Iniciar/Finalizar viaje</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td></tr>
+      <tr><td>Cambiar mi estado (app motorista)</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
+      <tr><td>Iniciar/Finalizar viaje (app motorista)</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td></tr>
     </table>
-    <p style="font-size:0.85rem;color:var(--text-muted)">* TI = con permiso especial.</p>
+    <p style="font-size:0.85rem;color:var(--text-muted)">* La columna S.Admin representa a <code>super_admin</code> y <code>admin</code> (salvo gestión de permisos globales de Shield, exclusiva de <code>super_admin</code>). Las rutas de la app móvil de motoristas son exclusivas del rol <code>motorista</code>.</p>
 
     <!-- 10. GLOSARIO DE ESTADOS -->
     <div class="page-break"></div>
@@ -674,7 +690,7 @@
       <tr><td><span class="badge-sample b-pre">Pre-aprobada</span></td><td>El operativo ya la validó, esperando la decisión del jefe.</td></tr>
       <tr><td><span class="badge-sample b-apr">Aprobada</span></td><td>El jefe le dio el visto bueno.</td></tr>
       <tr><td>Programada</td><td>(solo transporte) Ya aprobada, esperando asignación de vehículo.</td></tr>
-      <tr><td>Asignada</td><td>Ya tiene recursos asignados (vehículo, motorista, vales).</td></tr>
+      <tr><td>Asignada</td><td>Ya tiene recursos asignados (vehículo, motorista, cargas).</td></tr>
       <tr><td>En ejecución</td><td>El viaje/mantenimiento está en proceso.</td></tr>
       <tr><td>Completada</td><td>Finalizada exitosamente.</td></tr>
       <tr><td>Liquidada</td><td>Ya fue revisada y cerrada financieramente.</td></tr>
@@ -704,14 +720,14 @@
 
     <div class="info">
       <strong>¿Duda o problema técnico?</strong><br>
-      Si encuentra errores inesperados, datos que no se guardan, o cualquier comportamiento extraño, repórtelo al departamento de TI. Incluya el código de la solicitud (ej: ST-2026-000123) y describa qué estaba haciendo cuando ocurrió el problema.
+      Si encuentra errores inesperados, datos que no se guardan, o cualquier comportamiento extraño, repórtelo al departamento de TI. Incluya el código de la solicitud (ej: <code>TR-2026-000123</code>, <code>CB-2026-000045</code> o <code>SM-2026-000012</code>) y describa qué estaba haciendo cuando ocurrió el problema.
     </div>
 
     <!-- PIE -->
     <div class="doc-footer">
       <div class="line-cl"></div>
       <p>Asamblea Legislativa — Departamento de Transporte</p>
-      <p>Manual de Roles y Accesos v1.0 · Junio 2026 — Documento interno · Confidencial</p>
+      <p>Manual de Roles y Accesos v2.0 · Diciembre 2026 — Documento institucional</p>
     </div>
 
   </div>
