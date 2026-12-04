@@ -19,15 +19,21 @@
 cd /ruta/del/proyecto/transporte-asamblea01
 mkdir -p ~/backups
 
-# 1. Respaldo de base de datos (consistente, sin bloquear lecturas)
+# 1. Guardar el commit actual (facilita rollback exacto)
+git rev-parse HEAD > ~/backups/commit-$(date +%F-%H%M).txt
+
+# 2. Respaldo de base de datos (consistente, sin bloquear lecturas)
 mysqldump --single-transaction -u USUARIO_BD -p NOMBRE_BD > ~/backups/db-$(date +%F-%H%M).sql
 
-# 2. Respaldo de configuración y archivos subidos
+# 3. Respaldo de configuración y archivos subidos
 cp .env ~/backups/env-$(date +%F-%H%M).bak
 tar czf ~/backups/storage-$(date +%F-%H%M).tgz storage/app
 
-# Confirmar que los 3 respaldos existen y tienen tamaño > 0
-ls -lh ~/backups/ | tail -n 5
+# 4. (Opcional) Retención de 30 días para que ~/backups no llene el disco
+find ~/backups -maxdepth 1 -type f -mtime +30 -delete
+
+# Confirmar que los respaldos existen y tienen tamaño > 0
+ls -lh ~/backups/ | tail -n 6
 ```
 
 ---
@@ -43,20 +49,26 @@ php -m | grep -E 'ldap|pdo_mysql|mbstring|xml|zip|gd'
 php artisan migrate:status
 ```
 
-> **Requisito bloqueante:** la extensión **`ldap`** debe aparecer en `php -m`. Sin ella, el login institucional falla aunque `LDAP_ENABLED=true`.
+> **Requisitos bloqueantes:**  
+> 1. La extensión **`ldap`** debe aparecer en `php -m`. Sin ella, el login institucional falla aunque `LDAP_ENABLED=true`.  
+> 2. Confirmar con `id` que el usuario de despliegue pertenece al grupo del servidor web (`www-data`); si no, agregarlo una vez (`sudo usermod -aG www-data USUARIO` y volver a iniciar sesión) y **probar dos despliegues consecutivos en QA** para confirmar que no hay errores de permisos en el segundo despliegue.
 
 ---
 
 ## Paso 2 — Despliegue seguro (Opción A: script `./deploy.sh` | Opción B: manual)
 
 ### Opción A — Usar `./deploy.sh` (recomendado)
-`deploy.sh` ya incluye `set -euo pipefail`, verificación de extensiones PHP, respaldo automático (BD, `.env`, `storage/app`), `down --retry=60` con `trap`, `composer install --no-dev`, migraciones, limpieza de confidenciales viejos, cachés sin `route:cache`, orden seguro `queue:restart` → `up` → permisos `www-data`, `.env` en `640`, recarga de PHP-FPM y reinicio de Supervisor:
+`deploy.sh` ya incluye `set -euo pipefail`, verificación de extensiones PHP, respaldo automático (commit actual, BD, `.env`, `storage/app`, con retención de 30 días), `down --retry=60` con `trap`, `composer install --no-dev`, `optimize:clear` antes de migraciones, limpieza de confidenciales viejos, cachés sin `route:cache`, orden seguro `queue:restart` → `up` → permisos `$(whoami):www-data` con `2775`/`664` y `.env` en `640`, recarga de PHP-FPM y reinicio de Supervisor:
 
 ```bash
 chmod +x deploy.sh
 ./deploy.sh
 ```
-*(Si ya hiciste el respaldo manual en el Paso 0 y no quieres duplicar el `mysqldump`, puedes correr `SKIP_DB_BACKUP=1 ./deploy.sh`.)*
+Variables opcionales de ajuste según el servidor:
+- `SKIP_DB_BACKUP=1 ./deploy.sh` — si ya realizaste `mysqldump` manual en el Paso 0.
+- `PHP_FPM_SERVICE=php8.4-fpm ./deploy.sh` (o `PHP_FPM_SERVICE=apache2` si el servidor usa Apache con `mod_php`).
+- `SUPERVISOR_PROGRAMS="mi-reverb mi-worker:*" ./deploy.sh` — confirmar los nombres reales con `sudo supervisorctl status`.
+- `WEB_GROUP=apache` / `BACKUP_RETENTION_DAYS=30` — si el grupo web o la retención difieren.
 
 ### Opción B — Secuencia manual paso a paso
 *(Envuelta en `set -e` para que cualquier error detenga la ejecución y el `trap` saque el sitio de mantenimiento automáticamente.)*
@@ -77,39 +89,42 @@ composer install --no-dev --optimize-autoloader --no-interaction
 # 3. Revisar .env (LDAP_ENABLED, LDAP_DOMAIN=ASAMBLEA, LDAP_HOSTS, CORS_ALLOWED_ORIGINS, APP_ENV, APP_DEBUG=false)
 nano .env
 
-# 4. Base de datos — ELEGIR SOLO UNA OPCIÓN:
+# 4. Limpiar cachés viejos ANTES de migrar (evita que migraciones lean config cacheada)
+php artisan optimize:clear
+
+# 5. Base de datos — ELEGIR SOLO UNA OPCIÓN:
 #    - Producción o datos reales (NO borra nada):
 php artisan migrate --force
 #    - SOLO en QA de diciembre para base limpia de pruebas (BORRA TODO — NUNCA usar con datos reales):
 #      php artisan migrate:fresh --seed
 
-# 5. Eliminar posibles copias antiguas no trackeadas de manuales confidenciales en public/docs/
+# 6. Eliminar posibles copias antiguas no trackeadas de manuales confidenciales en public/docs/
 rm -f public/docs/manual_super_admin.html public/docs/manual_mantenimiento.html
 
-# 6. Limpiar y reconstruir cachés (NO usar route:cache porque existen rutas con closure)
-php artisan optimize:clear
+# 7. Reconstruir cachés (NO usar route:cache porque existen rutas con closure)
 php artisan config:cache
 php artisan view:cache
 [ -L public/storage ] || php artisan storage:link
 
-# 7. Señalar colas y levantar el sitio ANTES de cambiar dueño a www-data
-#    (evita que php artisan up falle al intentar borrar storage/framework/down)
+# 8. Señalar colas y levantar el sitio ANTES de ajustar permisos
 php artisan queue:restart
 php artisan up
 trap - ERR
 set +e
 
-# 8. Ajustar permisos (después de php artisan up)
-sudo chown -R www-data:www-data storage bootstrap/cache
-sudo find storage bootstrap/cache -type d -exec chmod 775 {} \;
+# 9. Ajustar permisos (dueño = usuario de despliegue, grupo = www-data con setgid 2775
+#    para que el segundo despliegue nunca falle al crear/borrar storage/framework/down)
+sudo chown -R "$(whoami):www-data" storage bootstrap/cache
+sudo find storage bootstrap/cache -type d -exec chmod 2775 {} \;
 sudo find storage bootstrap/cache -type f -exec chmod 664 {} \;
 
 # .env con 640 y grupo www-data (para que PHP-FPM pueda leerlo incluso si alguien corre config:clear)
-sudo chown "$(whoami)":www-data .env
+sudo chown "$(whoami):www-data" .env
 sudo chmod 640 .env
 
-# 9. Recargar PHP-FPM (limpia OPcache para que sirva el código nuevo) y reiniciar Supervisor
-sudo systemctl reload php8.3-fpm        # o php-fpm / apache2, según el servidor
+# 10. Recargar PHP-FPM/Apache (limpia OPcache para servir el código nuevo) y reiniciar Supervisor
+sudo systemctl reload php8.3-fpm        # o apache2 si usa mod_php
+sudo supervisorctl status               # confirmar nombres reales antes de reiniciar
 sudo supervisorctl restart transporte-reverb
 sudo supervisorctl restart transporte-worker:*
 ```
@@ -165,12 +180,15 @@ mysql -u root -p -e "CREATE DATABASE IF NOT EXISTS transporte_testing CHARACTER 
 cp .env.testing.example .env.testing
 nano .env.testing
 
-# 4. Migrar la base de pruebas y ejecutar la suite de autenticación/seguridad (16 pruebas)
+# 4. Migrar la base de pruebas y ejecutar la suite OBLIGATORIA de autenticación/seguridad (16 pruebas)
 php artisan migrate --env=testing
 php artisan test --compact tests/Feature/AuthSecurityAndLdapTest.php
 
-# (Opcional) Ejecutar todas las pruebas del sistema:
-# php artisan test --compact
+# (Opcional) Si desea correr la suite completa, algunos tests antiguos (DashboardTest,
+# SolicitudTransporteTest, etc.) esperan catálogos sembrados; ejecutar sobre transporte_testing con:
+#   php artisan migrate:fresh --seed --env=testing
+#   php artisan test --compact
+# Nota: la validación obligatoria para el cutover es AuthSecurityAndLdapTest.php (16/16 OK).
 
 # 5. Restaurar caché de producción y recargar PHP-FPM al terminar (OBLIGATORIO)
 php artisan config:cache
@@ -210,7 +228,7 @@ sudo systemctl reload php8.3-fpm
 cd /ruta/del/proyecto/transporte-asamblea01
 php artisan down --retry=60
 
-# Volver al commit previo al despliegue (ajustar hash si corresponde; ej. b9b65dd7 o e34c43fd)
+# Volver al commit previo al despliegue (ver ~/backups/commit-YYYY-MM-DD-HHMM.txt)
 git checkout <COMMIT_ANTERIOR>
 composer install --no-dev --optimize-autoloader --no-interaction
 
@@ -223,8 +241,14 @@ php artisan view:cache
 php artisan queue:restart
 php artisan up
 
-sudo chown -R www-data:www-data storage bootstrap/cache
-sudo systemctl reload php8.3-fpm
+sudo chown -R "$(whoami):www-data" storage bootstrap/cache
+sudo find storage bootstrap/cache -type d -exec chmod 2775 {} \;
+sudo find storage bootstrap/cache -type f -exec chmod 664 {} \;
+sudo systemctl reload php8.3-fpm        # o apache2 si usa mod_php
 sudo supervisorctl restart transporte-reverb
 sudo supervisorctl restart transporte-worker:*
+
+# Nota: `git checkout <COMMIT_ANTERIOR>` deja el repositorio en estado "detached HEAD".
+# Cuando se resuelva el incidente y vuelva a desplegar la rama oficial, ejecutar:
+#   git checkout transporte-backend && git pull origin transporte-backend
 ```

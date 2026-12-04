@@ -3,10 +3,12 @@
 set -euo pipefail
 
 BRANCH="${DEPLOY_BRANCH:-transporte-backend}"
-WEB_USER="${WEB_USER:-www-data}"
+DEPLOY_USER="${DEPLOY_USER:-$(whoami)}"
 WEB_GROUP="${WEB_GROUP:-www-data}"
 PHP_FPM_SERVICE="${PHP_FPM_SERVICE:-php8.3-fpm}"
+SUPERVISOR_PROGRAMS="${SUPERVISOR_PROGRAMS:-transporte-reverb transporte-worker:*}"
 BACKUP_DIR="${BACKUP_DIR:-$HOME/backups}"
+BACKUP_RETENTION_DAYS="${BACKUP_RETENTION_DAYS:-30}"
 TIMESTAMP="$(date +%F-%H%M)"
 
 RED='\033[0;31m'
@@ -24,6 +26,17 @@ log_success() {
 
 log_error() {
     echo -e "${RED}✘ $1${NC}"
+}
+
+read_env() {
+    local key="$1"
+    local line
+    line="$(grep -E "^${key}=" .env 2>/dev/null | tail -n 1 || true)"
+    if [ -z "${line}" ]; then
+        printf ''
+        return 0
+    fi
+    printf '%s' "${line#*=}" | tr -d '\r' | sed -e 's/^"//' -e 's/"$//' -e "s/^'//" -e "s/'$//"
 }
 
 run_privileged() {
@@ -53,6 +66,7 @@ done
 
 log_step "Creando respaldos previos en ${BACKUP_DIR}..."
 mkdir -p "${BACKUP_DIR}"
+git rev-parse HEAD > "${BACKUP_DIR}/commit-${TIMESTAMP}.txt"
 if [ -f .env ]; then
     cp .env "${BACKUP_DIR}/env-${TIMESTAMP}.bak"
     chmod 600 "${BACKUP_DIR}/env-${TIMESTAMP}.bak"
@@ -63,11 +77,11 @@ fi
 
 if [ "${SKIP_DB_BACKUP:-0}" != "1" ]; then
     if command -v mysqldump >/dev/null 2>&1 && [ -f .env ]; then
-        DB_HOST_VAL="$(grep -E '^DB_HOST=' .env | tail -n 1 | cut -d '=' -f2- | tr -d '"\r')"
-        DB_PORT_VAL="$(grep -E '^DB_PORT=' .env | tail -n 1 | cut -d '=' -f2- | tr -d '"\r')"
-        DB_DATABASE_VAL="$(grep -E '^DB_DATABASE=' .env | tail -n 1 | cut -d '=' -f2- | tr -d '"\r')"
-        DB_USERNAME_VAL="$(grep -E '^DB_USERNAME=' .env | tail -n 1 | cut -d '=' -f2- | tr -d '"\r')"
-        DB_PASSWORD_VAL="$(grep -E '^DB_PASSWORD=' .env | tail -n 1 | cut -d '=' -f2- | tr -d '"\r')"
+        DB_HOST_VAL="$(read_env DB_HOST)"
+        DB_PORT_VAL="$(read_env DB_PORT)"
+        DB_DATABASE_VAL="$(read_env DB_DATABASE)"
+        DB_USERNAME_VAL="$(read_env DB_USERNAME)"
+        DB_PASSWORD_VAL="$(read_env DB_PASSWORD)"
 
         if [ -n "${DB_DATABASE_VAL}" ] && [ -n "${DB_USERNAME_VAL}" ]; then
             MYSQL_PWD="${DB_PASSWORD_VAL}" mysqldump --single-transaction \
@@ -89,6 +103,9 @@ else
     log_step "SKIP_DB_BACKUP=1: se omite mysqldump automático (asegúrese de tener respaldo manual)."
 fi
 
+# Limpiar respaldos con más de BACKUP_RETENTION_DAYS días para evitar llenar el disco
+find "${BACKUP_DIR}" -maxdepth 1 -type f -mtime "+${BACKUP_RETENTION_DAYS}" -delete 2>/dev/null || true
+
 log_step "Entrando en modo mantenimiento..."
 php artisan down --retry=60
 
@@ -100,14 +117,16 @@ git pull origin "${BRANCH}"
 log_step "Instalando dependencias de Composer (producción, sin dev)..."
 composer install --no-dev --optimize-autoloader --no-interaction
 
+log_step "Limpiando cachés anteriores antes de migrar..."
+php artisan optimize:clear
+
 log_step "Ejecutando migraciones pendientes (sin borrar datos)..."
 php artisan migrate --force
 
 log_step "Eliminando posibles copias antiguas de manuales confidenciales en public/docs/..."
 rm -f public/docs/manual_super_admin.html public/docs/manual_mantenimiento.html
 
-log_step "Limpiando y regenerando cachés (sin route:cache por rutas con closure)..."
-php artisan optimize:clear
+log_step "Regenerando cachés (sin route:cache por rutas con closure)..."
 php artisan config:cache
 php artisan view:cache
 
@@ -117,41 +136,42 @@ log_step "Verificando enlace simbólico public/storage..."
 log_step "Verificando configuración LDAP cacheada (sin exponer contraseñas)..."
 php artisan config:show ldap | grep -E 'enabled|domain|hosts|port|use_tls|use_starttls' || true
 
-log_step "Señalando colas y saliendo de modo mantenimiento (antes de ajustar dueño a ${WEB_USER})..."
+log_step "Señalando colas y saliendo de modo mantenimiento..."
 php artisan queue:restart
 php artisan up
 trap - EXIT
 
-log_step "Ajustando permisos de storage, bootstrap/cache y .env (640 con grupo ${WEB_GROUP})..."
-if run_privileged chown -R "${WEB_USER}:${WEB_GROUP}" storage bootstrap/cache; then
-    run_privileged find storage bootstrap/cache -type d -exec chmod 775 {} \;
+log_step "Ajustando permisos (${DEPLOY_USER}:${WEB_GROUP}, setgid en directorios y .env 640)..."
+if run_privileged chown -R "${DEPLOY_USER}:${WEB_GROUP}" storage bootstrap/cache; then
+    run_privileged find storage bootstrap/cache -type d -exec chmod 2775 {} \;
     run_privileged find storage bootstrap/cache -type f -exec chmod 664 {} \;
     if [ -f .env ]; then
-        run_privileged chown "$(whoami):${WEB_GROUP}" .env || true
+        run_privileged chown "${DEPLOY_USER}:${WEB_GROUP}" .env || true
         run_privileged chmod 640 .env || true
     fi
 else
     echo -e "${YELLOW}Aviso:${NC} sin sudo no-interactivo; ejecute manualmente:"
-    echo "  sudo chown -R ${WEB_USER}:${WEB_GROUP} storage bootstrap/cache"
-    echo "  sudo find storage bootstrap/cache -type d -exec chmod 775 {} \;"
+    echo "  sudo chown -R ${DEPLOY_USER}:${WEB_GROUP} storage bootstrap/cache"
+    echo "  sudo find storage bootstrap/cache -type d -exec chmod 2775 {} \;"
     echo "  sudo find storage bootstrap/cache -type f -exec chmod 664 {} \;"
-    echo "  sudo chown $(whoami):${WEB_GROUP} .env && sudo chmod 640 .env"
+    echo "  sudo chown ${DEPLOY_USER}:${WEB_GROUP} .env && sudo chmod 640 .env"
 fi
 
-log_step "Recargando PHP-FPM (${PHP_FPM_SERVICE}) para limpiar OPcache..."
+log_step "Recargando PHP-FPM / servidor web (${PHP_FPM_SERVICE}) para limpiar OPcache..."
 if command -v systemctl >/dev/null 2>&1 && systemctl list-unit-files | grep -q "^${PHP_FPM_SERVICE}"; then
     if ! run_privileged systemctl reload "${PHP_FPM_SERVICE}"; then
         echo -e "${YELLOW}Aviso:${NC} ejecute manualmente: sudo systemctl reload ${PHP_FPM_SERVICE}"
     fi
 else
-    echo -e "${YELLOW}Aviso:${NC} recargue manualmente su servicio PHP-FPM/Apache para limpiar OPcache."
+    echo -e "${YELLOW}Aviso:${NC} servicio ${PHP_FPM_SERVICE} no detectado; recargue manualmente su servicio PHP-FPM o Apache (ej. sudo systemctl reload apache2)."
 fi
 
-log_step "Reiniciando procesos de Supervisor (Reverb y workers) si están configurados..."
+log_step "Reiniciando procesos de Supervisor (${SUPERVISOR_PROGRAMS}) si están configurados..."
 if command -v supervisorctl >/dev/null 2>&1; then
-    if ! run_privileged supervisorctl restart transporte-reverb transporte-worker:* 2>/dev/null; then
-        echo -e "${YELLOW}Aviso:${NC} reinicie manualmente sus procesos en Supervisor (ej. sudo supervisorctl restart transporte-reverb transporte-worker:*)."
+    # shellcheck disable=SC2086
+    if ! run_privileged supervisorctl restart ${SUPERVISOR_PROGRAMS} 2>/dev/null; then
+        echo -e "${YELLOW}Aviso:${NC} confirme los nombres reales con 'sudo supervisorctl status' y reinicie Reverb/workers manualmente."
     fi
 fi
 
-log_success "Despliegue completado exitosamente en rama ${BRANCH}."
+log_success "Despliegue completado exitosamente en rama ${BRANCH}. Commit previo guardado en ${BACKUP_DIR}/commit-${TIMESTAMP}.txt"
