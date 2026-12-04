@@ -12,10 +12,11 @@ Esta es la guía única para ubicar los documentos **vigentes** del sistema. Los
 | Documento | Para quién | Qué contiene |
 |---|---|---|
 | [../README.md](../README.md) | TI / Desarrollo | Descripción del proyecto, instalación local, variables `.env`, pruebas con `.env.testing` y despliegue. |
+| [DESPLIEGUE-SERVIDOR.md](DESPLIEGUE-SERVIDOR.md) | **Administrador del Servidor** | **Runbook paso a paso:** respaldo, `deploy.sh`, permisos (`640`/`www-data`), recarga PHP-FPM/OPcache, Supervisor/Reverb, pruebas aisladas, cutover del 4 de enero y rollback. |
 | [BRIEF_SISTEMAS.md](BRIEF_SISTEMAS.md) | Jefatura TI / Arquitectura | Resumen ejecutivo de arquitectura, roles, API, integraciones y seguridad. |
-| [CAMBIOS-AUTENTICACION-LDAP.md](CAMBIOS-AUTENTICACION-LDAP.md) | TI / Soporte / QA | Guía paso a paso del modelo LDAP/AD, motoristas con teléfono+PIN, puesta en marcha, contingencia y rollback. |
-| [qa/Matriz-Casos-Prueba-Transporte.md](qa/Matriz-Casos-Prueba-Transporte.md) | QA (Guillermo) / TI | Matriz completa de 178 casos de prueba (formato Markdown). |
-| [qa/Matriz-Casos-Prueba-Transporte.xlsx](qa/Matriz-Casos-Prueba-Transporte.xlsx) | QA (Guillermo) | Hoja de cálculo ejecutable sincronizada con los 178 casos, fórmulas de avance y registro de defectos. |
+| [CAMBIOS-AUTENTICACION-LDAP.md](CAMBIOS-AUTENTICACION-LDAP.md) | TI / Soporte | Guía paso a paso del modelo LDAP/AD, motoristas con teléfono+PIN, verificación y contingencia. |
+| [qa/Matriz-Casos-Prueba-Transporte.md](qa/Matriz-Casos-Prueba-Transporte.md) | **Guillermo (QA)** | Matriz completa de 178 casos de prueba (formato Markdown). *(Exclusivo QA)* |
+| [qa/Matriz-Casos-Prueba-Transporte.xlsx](qa/Matriz-Casos-Prueba-Transporte.xlsx) | **Guillermo (QA)** | Hoja de cálculo ejecutable sincronizada con los 178 casos, fórmulas de avance y registro de defectos. *(Exclusivo QA)* |
 | `diagramas/` | TI / Desarrollo | Diagrama ER (`er-base-datos.html`, `er-db.schema.json`) y flujos del panel (`super-admin-hub-flujo.html`, `rol-operativo-flujo.html`). |
 
 ---

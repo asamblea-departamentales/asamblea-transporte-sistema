@@ -119,7 +119,7 @@ Siga estos pasos en orden el día de la puesta en marcha (2–3 de enero):
 
 ### Paso 2. Verificar DocumentRoot, cachear y comprobar la configuración
 1. Confirmar en Apache/Nginx que el **DocumentRoot apunta estrictamente a la carpeta `public/`** (nunca a la raíz del proyecto), para que `.env` y `docs/internos/` nunca queden expuestos por HTTP.
-2. Confirmar que las extensiones PHP estén instaladas (`php -m | grep -E 'ldap|pdo_mysql|mbstring|xml|zip|gd'`) y proteger `.env` (`chmod 600 .env`).
+2. Confirmar que las extensiones PHP estén instaladas (`php -m | grep -E 'ldap|pdo_mysql|mbstring|xml|zip|gd'`) y proteger `.env` con permisos `640` y grupo del servidor web (`sudo chown USUARIO_DEPLOY:www-data .env && sudo chmod 640 .env`). *(Para el runbook completo de servidor, permisos, recarga de PHP-FPM/OPcache, Supervisor/Reverb y rollback, ver [DESPLIEGUE-SERVIDOR.md](DESPLIEGUE-SERVIDOR.md).)*
 3. Ejecutar en el servidor (filtrando la salida para **no imprimir `LDAP_PASSWORD` en pantalla**):
 ```bash
 php artisan config:cache

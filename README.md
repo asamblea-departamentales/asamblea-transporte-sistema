@@ -88,8 +88,11 @@ php artisan test --compact tests/Feature/AuthSecurityAndLdapTest.php
 
 ## 4. Despliegue en producción
 
-1. Copiar `.env.production.example` a `.env` y completar base de datos, URLs, SMTP, CORS (`CORS_ALLOWED_ORIGINS` / `FRONTEND_URL` / `FRONTEND_MOTORISTAS_URL`) y bloque `LDAP_*` (`LDAP_ENABLED=true`, `LDAP_DOMAIN=ASAMBLEA`, `LDAP_HOSTS=...`, `LDAP_PORT`, `LDAP_TLS` / `LDAP_STARTTLS`).
-2. Hacer respaldo previo (`mysqldump`, `.env`, `storage/app`) y ejecutar `./deploy.sh` (rama `transporte-backend`; ya omite `route:cache` y protege el enlace `public/storage`).
+Seguir el runbook oficial paso a paso en **[docs/DESPLIEGUE-SERVIDOR.md](docs/DESPLIEGUE-SERVIDOR.md)** (respaldo previo, `./deploy.sh`, permisos `www-data`, `.env` en `640`, recarga de PHP-FPM/OPcache, Supervisor/Reverb, checklist del cutover y rollback).
+
+Resumen rápido:
+1. Copiar `.env.production.example` a `.env` y completar base de datos, URLs, SMTP, CORS y bloque `LDAP_*`.
+2. Ejecutar `./deploy.sh` (hace respaldo previo, despliega rama `transporte-backend` sin `route:cache`, levanta el sitio antes de `chown`, ajusta `.env` a `640`, recarga PHP-FPM y reinicia Supervisor).
 3. Verificar la configuración cacheada **sin exponer contraseñas en pantalla**:
    ```bash
    php artisan config:show ldap | grep -E 'enabled|domain|hosts|port|use_tls|use_starttls'
@@ -102,6 +105,7 @@ php artisan test --compact tests/Feature/AuthSecurityAndLdapTest.php
 ## 5. Documentación del proyecto
 
 Consulta el índice completo en [docs/README.md](docs/README.md):
+- [docs/DESPLIEGUE-SERVIDOR.md](docs/DESPLIEGUE-SERVIDOR.md) — **Runbook oficial para el Administrador del Servidor** (respaldo, `deploy.sh`, permisos, PHP-FPM/Reverb, cutover y rollback).
 - [docs/CAMBIOS-AUTENTICACION-LDAP.md](docs/CAMBIOS-AUTENTICACION-LDAP.md) — Guía paso a paso de LDAP, motoristas, despliegue y contingencia.
 - [docs/BRIEF_SISTEMAS.md](docs/BRIEF_SISTEMAS.md) — Resumen de arquitectura, roles, API e integraciones.
-- [docs/qa/Matriz-Casos-Prueba-Transporte.md](docs/qa/Matriz-Casos-Prueba-Transporte.md) y `.xlsx` — Matriz QA (178 casos).
+- [docs/qa/Matriz-Casos-Prueba-Transporte.md](docs/qa/Matriz-Casos-Prueba-Transporte.md) y `.xlsx` — Matriz QA para Guillermo (178 casos).
