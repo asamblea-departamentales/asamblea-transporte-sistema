@@ -67,9 +67,16 @@ Las pruebas usan `DatabaseTransactions`, pero deben ejecutarse contra una base d
 # 2. Copiar la plantilla de entorno de pruebas (.env.testing NO se versiona en Git)
 cp .env.testing.example .env.testing
 
-# 3. Migrar la base de pruebas y ejecutar PHPUnit
+# 3. OBLIGATORIO limpiar caché de config antes de usar --env=testing
+#    (si existe bootstrap/cache/config.php, Laravel ignora .env.testing y usaría la BD real)
+php artisan config:clear
+
+# 4. Migrar la base de pruebas y ejecutar PHPUnit
 php artisan migrate --env=testing
 php artisan test --compact
+
+# 5. Al terminar en un servidor, volver a cachear la configuración de producción:
+php artisan config:cache
 ```
 
 Para correr únicamente la suite de autenticación, LDAP y seguridad:
@@ -82,10 +89,10 @@ php artisan test --compact tests/Feature/AuthSecurityAndLdapTest.php
 ## 4. Despliegue en producción
 
 1. Copiar `.env.production.example` a `.env` y completar base de datos, URLs, SMTP, CORS (`CORS_ALLOWED_ORIGINS` / `FRONTEND_URL` / `FRONTEND_MOTORISTAS_URL`) y bloque `LDAP_*` (`LDAP_ENABLED=true`, `LDAP_DOMAIN=ASAMBLEA`, `LDAP_HOSTS=...`, `LDAP_PORT`, `LDAP_TLS` / `LDAP_STARTTLS`).
-2. Ejecutar `./deploy.sh` (o `php artisan migrate --force`, `php artisan config:cache`, `php artisan view:cache`, `php artisan storage:link`).
-3. Verificar la configuración cacheada con:
+2. Hacer respaldo previo (`mysqldump`, `.env`, `storage/app`) y ejecutar `./deploy.sh` (rama `transporte-backend`; ya omite `route:cache` y protege el enlace `public/storage`).
+3. Verificar la configuración cacheada **sin exponer contraseñas en pantalla**:
    ```bash
-   php artisan config:show ldap
+   php artisan config:show ldap | grep -E 'enabled|domain|hosts|port|use_tls|use_starttls'
    php artisan config:show cors
    ```
 4. Cambiar la contraseña de la cuenta de contingencia `admin` (`super_admin`) antes de abrir acceso a usuarios.

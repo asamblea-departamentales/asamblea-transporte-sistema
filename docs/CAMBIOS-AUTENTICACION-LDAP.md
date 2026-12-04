@@ -119,11 +119,13 @@ Siga estos pasos en orden el día de la puesta en marcha (2–3 de enero):
 
 ### Paso 2. Verificar DocumentRoot, cachear y comprobar la configuración
 1. Confirmar en Apache/Nginx que el **DocumentRoot apunta estrictamente a la carpeta `public/`** (nunca a la raíz del proyecto), para que `.env` y `docs/internos/` nunca queden expuestos por HTTP.
-2. Ejecutar en el servidor:
+2. Confirmar que las extensiones PHP estén instaladas (`php -m | grep -E 'ldap|pdo_mysql|mbstring|xml|zip|gd'`) y proteger `.env` (`chmod 600 .env`).
+3. Ejecutar en el servidor (filtrando la salida para **no imprimir `LDAP_PASSWORD` en pantalla**):
 ```bash
 php artisan config:cache
-php artisan config:show ldap
+php artisan config:show ldap | grep -E 'enabled|domain|hosts|port|use_tls|use_starttls'
 ```
+> **Importante si corre pruebas PHPUnit en este servidor:** ejecute siempre `php artisan config:clear` antes de `php artisan migrate --env=testing` / `php artisan test` (de lo contrario la caché ignora `.env.testing` y apuntaría a la BD real), y vuelva a correr `php artisan config:cache` al terminar.
 **Qué debe ver en pantalla:**
 - `enabled` en `true`
 - `domain` en `ASAMBLEA`
