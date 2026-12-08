@@ -171,14 +171,16 @@ class SolicitudTransporteService
                 throw new \DomainException("El motorista {$m->nombre} seleccionado ya no está disponible.");
             }
 
+            $fechaRetornoEfectiva = $this->fechaRetornoEfectiva($solicitud);
+
             $this->validarSolapamiento(
                 $solicitud->id,
                 Carbon::parse($solicitud->fecha_salida),
-                Carbon::parse($solicitud->fecha_retorno),
+                $fechaRetornoEfectiva,
                 $v,
                 $m,
             );
-            $this->validarLicencia($m, $solicitud->fecha_retorno);
+            $this->validarLicencia($m, $fechaRetornoEfectiva);
 
             $sugerencia = $solicitud->sugerencia;
             if (! $sugerencia) {
@@ -277,14 +279,16 @@ class SolicitudTransporteService
                 if ($m && ! $m->esta_disponible) {
                     throw new \DomainException("El motorista {$m->nombre} seleccionado ya no está disponible.");
                 }
+                $fechaRetornoEfectiva = $this->fechaRetornoEfectiva($solicitud);
+
                 $this->validarSolapamiento(
                     $solicitud->id,
                     Carbon::parse($solicitud->fecha_salida),
-                    Carbon::parse($solicitud->fecha_retorno),
+                    $fechaRetornoEfectiva,
                     $v,
                     $m,
                 );
-                $this->validarLicencia($m, $solicitud->fecha_retorno);
+                $this->validarLicencia($m, $fechaRetornoEfectiva);
                 $solicitud->vehiculo_id = $vehiculoId;
                 $solicitud->motorista_id = $motoristaId;
             } elseif ($decisionFinal === 'operativo') {
@@ -304,14 +308,16 @@ class SolicitudTransporteService
                         "El motorista {$mOp->nombre} asignado por el operativo ya no está disponible. Solicite una re-asignación."
                     );
                 }
+                $fechaRetornoEfectiva = $this->fechaRetornoEfectiva($solicitud);
+
                 $this->validarSolapamiento(
                     $solicitud->id,
                     Carbon::parse($solicitud->fecha_salida),
-                    Carbon::parse($solicitud->fecha_retorno),
+                    $fechaRetornoEfectiva,
                     $vOp,
                     $mOp,
                 );
-                $this->validarLicencia($mOp, $solicitud->fecha_retorno);
+                $this->validarLicencia($mOp, $fechaRetornoEfectiva);
                 $solicitud->vehiculo_id = $decision->vehiculo_final_id;
                 $solicitud->motorista_id = $decision->motorista_final_id;
             } else {
@@ -339,14 +345,16 @@ class SolicitudTransporteService
                         .'Solicite al operativo una re-asignación.'
                     );
                 }
+                $fechaRetornoEfectiva = $this->fechaRetornoEfectiva($solicitud);
+
                 $this->validarSolapamiento(
                     $solicitud->id,
                     Carbon::parse($solicitud->fecha_salida),
-                    Carbon::parse($solicitud->fecha_retorno),
+                    $fechaRetornoEfectiva,
                     $vehiculoSugerido,
                     $motoristaSugerido,
                 );
-                $this->validarLicencia($motoristaSugerido, $solicitud->fecha_retorno);
+                $this->validarLicencia($motoristaSugerido, $fechaRetornoEfectiva);
             }
 
             if ($vehiculoAnteriorId) {
@@ -364,7 +372,7 @@ class SolicitudTransporteService
 
             if ($solicitud->fecha_salida && $solicitud->fecha_retorno) {
                 $solicitud->horas_estimadas = round(
-                    $solicitud->fecha_retorno->diffInMinutes($solicitud->fecha_salida) / 60, 2
+                    $solicitud->fecha_salida->diffInMinutes($solicitud->fecha_retorno, true) / 60, 2
                 );
             }
 
@@ -471,14 +479,16 @@ class SolicitudTransporteService
                 throw new \DomainException("El motorista {$m->nombre} seleccionado no está disponible.");
             }
 
+            $fechaRetornoEfectiva = $this->fechaRetornoEfectiva($solicitud);
+
             $this->validarSolapamiento(
                 $solicitud->id,
                 Carbon::parse($solicitud->fecha_salida),
-                Carbon::parse($solicitud->fecha_retorno),
+                $fechaRetornoEfectiva,
                 $v,
                 $m,
             );
-            $this->validarLicencia($m, $solicitud->fecha_retorno);
+            $this->validarLicencia($m, $fechaRetornoEfectiva);
 
             $vehiculoAnteriorId = $solicitud->vehiculo_id;
             $motoristaAnteriorId = $solicitud->motorista_id;
@@ -714,7 +724,13 @@ class SolicitudTransporteService
             ])
             ->where(function ($query) use ($fechaSalida, $fechaRetorno) {
                 $query->where('fecha_salida', '<=', $fechaRetorno)
-                    ->where('fecha_retorno', '>=', $fechaSalida);
+                    ->where(function ($q) use ($fechaSalida) {
+                        $q->where('fecha_retorno', '>=', $fechaSalida)
+                            ->orWhere(function ($q2) use ($fechaSalida) {
+                                $q2->whereNull('fecha_retorno')
+                                    ->whereDate('fecha_salida', '>=', $fechaSalida->toDateString());
+                            });
+                    });
             });
 
         if ($excluirSolicitudId) {
@@ -740,9 +756,18 @@ class SolicitudTransporteService
         }
     }
 
+    private function fechaRetornoEfectiva(SolicitudTransporte $solicitud): Carbon
+    {
+        if ($solicitud->fecha_retorno) {
+            return Carbon::parse($solicitud->fecha_retorno);
+        }
+
+        return Carbon::parse($solicitud->fecha_salida)->endOfDay();
+    }
+
     private function validarLicencia(?Motorista $motorista, $fechaRetorno): void
     {
-        if ($motorista && $motorista->fecha_vencimiento_licencia
+        if ($motorista && $fechaRetorno && $motorista->fecha_vencimiento_licencia
             && Carbon::parse($motorista->fecha_vencimiento_licencia)->lt(Carbon::parse($fechaRetorno))) {
             throw new \DomainException("La licencia del motorista {$motorista->nombre} vence antes de la fecha de retorno del viaje.");
         }

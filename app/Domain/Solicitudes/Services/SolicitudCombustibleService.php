@@ -353,6 +353,8 @@ class SolicitudCombustibleService
                 'vehiculo' => $solicitud->vehiculo?->vehModelo?->nombre ?? 'Vehículo',
                 'placa' => $solicitud->vehiculo?->placa ?? '—',
                 'fecha_solicitud' => $solicitud->created_at?->toIso8601String(),
+                'prioridad' => $solicitud->prioridad?->value,
+                'prioridad_grupo' => $solicitud->prioridad_grupo?->value,
                 'motivo' => $solicitud->observaciones ?? $solicitud->destino_actividad ?? 'Sin motivo registrado',
                 'estado' => $solicitud->estado->value,
                 'decision_final' => $solicitud->decision_final ?? null,

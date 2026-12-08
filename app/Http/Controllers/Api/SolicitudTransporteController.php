@@ -494,11 +494,14 @@ class SolicitudTransporteController extends BaseSolicitudController
 
         $data = $request->validate([
             'fecha_salida' => ['required', 'date'],
-            'fecha_retorno' => ['required', 'date', 'after_or_equal:fecha_salida'],
+            'fecha_retorno' => ['nullable', 'date', 'after_or_equal:fecha_salida'],
         ]);
 
+        $fechaRetorno = $data['fecha_retorno']
+            ?? Carbon::parse($data['fecha_salida'])->endOfDay()->toIso8601String();
+
         return response()->json(
-            $this->service->recursosDisponibles($data['fecha_salida'], $data['fecha_retorno'])
+            $this->service->recursosDisponibles($data['fecha_salida'], $fechaRetorno)
         );
     }
 

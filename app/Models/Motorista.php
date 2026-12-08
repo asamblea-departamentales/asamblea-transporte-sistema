@@ -125,29 +125,58 @@ class Motorista extends Model
     {
         $desde = now()->subDays($dias)->startOfDay();
 
-        return (float) SolicitudTransporte::where('motorista_id', $this->id)
-            ->where('fecha_salida', '>=', $desde)
+        return round((float) SolicitudTransporte::where('motorista_id', $this->id)
+            ->where(function ($q) use ($desde) {
+                $q->where('fecha_salida_real', '>=', $desde)
+                    ->orWhere(function ($q2) use ($desde) {
+                        $q2->whereNull('fecha_salida_real')
+                            ->where('fecha_salida', '>=', $desde);
+                    });
+            })
             ->whereIn('estado', [
                 EstadoSolicitudEnum::COMPLETADA,
                 EstadoSolicitudEnum::EN_EJECUCION,
-                EstadoSolicitudEnum::PROGRAMADA,
-                EstadoSolicitudEnum::ASIGNADA,
-                EstadoSolicitudEnum::APROBADA,
             ])
             ->get()
-            ->sum(function ($viaje) {
+            ->sum(function (SolicitudTransporte $viaje): float {
                 if ($viaje->horas_reales !== null) {
-                    return (float) $viaje->horas_reales;
-                }
-                if ($viaje->horas_estimadas !== null) {
-                    return (float) $viaje->horas_estimadas;
-                }
-                if ($viaje->fecha_salida && $viaje->fecha_retorno) {
-                    return round($viaje->fecha_retorno->diffInMinutes($viaje->fecha_salida) / 60, 2);
+                    return max(0.0, (float) $viaje->horas_reales);
                 }
 
-                return 0;
-            });
+                if ($viaje->fecha_salida_real && $viaje->fecha_retorno_real) {
+                    if ($viaje->fecha_llegada_destino && $viaje->fecha_inicio_retorno) {
+                        $ida = $viaje->fecha_salida_real->diffInMinutes($viaje->fecha_llegada_destino, true) / 60;
+                        $vuelta = $viaje->fecha_inicio_retorno->diffInMinutes($viaje->fecha_retorno_real, true) / 60;
+
+                        return round($ida + $vuelta, 2);
+                    }
+
+                    return round($viaje->fecha_salida_real->diffInMinutes($viaje->fecha_retorno_real, true) / 60, 2);
+                }
+
+                if ($viaje->estado === EstadoSolicitudEnum::EN_EJECUCION && $viaje->fecha_salida_real) {
+                    $ahora = now();
+
+                    if ($viaje->fecha_llegada_destino && $viaje->fecha_inicio_retorno) {
+                        $ida = $viaje->fecha_salida_real->diffInMinutes($viaje->fecha_llegada_destino, true) / 60;
+                        $vueltaEnCurso = $viaje->fecha_inicio_retorno->lte($ahora)
+                            ? $viaje->fecha_inicio_retorno->diffInMinutes($ahora, true) / 60
+                            : 0.0;
+
+                        return round($ida + $vueltaEnCurso, 2);
+                    }
+
+                    if ($viaje->fecha_llegada_destino) {
+                        return round($viaje->fecha_salida_real->diffInMinutes($viaje->fecha_llegada_destino, true) / 60, 2);
+                    }
+
+                    return $viaje->fecha_salida_real->lte($ahora)
+                        ? round($viaje->fecha_salida_real->diffInMinutes($ahora, true) / 60, 2)
+                        : 0.0;
+                }
+
+                return 0.0;
+            }), 2);
     }
 
     // Filtra motoristas con estado inactivo (o con estado activo pero que no es el último)

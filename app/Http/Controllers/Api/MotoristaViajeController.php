@@ -17,6 +17,7 @@ use App\Domain\Solicitudes\Services\SolicitudTransporteService;
 use App\Http\Controllers\Controller;
 use App\Models\BitacoraEvento;
 use App\Models\SolicitudTransporte;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
@@ -34,6 +35,16 @@ class MotoristaViajeController extends Controller
         if (! $motorista || $solicitud->motorista_id !== $motorista->id) {
             abort(Response::HTTP_FORBIDDEN, 'Este viaje no te está asignado.');
         }
+    }
+
+    private function resolverTimestampReal(Request $request): Carbon
+    {
+        $raw = $request->input('timestamp_real');
+        if (empty($raw)) {
+            return now();
+        }
+
+        return Carbon::parse($raw)->timezone(config('app.timezone'));
     }
 
     public function iniciar(Request $request, SolicitudTransporte $solicitud)
@@ -59,7 +70,7 @@ class MotoristaViajeController extends Controller
 
             $anterior = $solicitud->estado;
             $solicitud->estado = EstadoSolicitudEnum::EN_EJECUCION;
-            $solicitud->fecha_salida_real = $request->input('timestamp_real', now());
+            $solicitud->fecha_salida_real = $this->resolverTimestampReal($request);
             $solicitud->save();
 
             app(EstadoFlotaService::class)->aplicarPorEstado($solicitud);
@@ -98,7 +109,7 @@ class MotoristaViajeController extends Controller
             'timestamp_real' => 'nullable|date_format:Y-m-d\TH:i:s.v\Z,Y-m-d H:i:s',
         ]);
 
-        $solicitud->fecha_llegada_destino = $request->input('timestamp_real', now());
+        $solicitud->fecha_llegada_destino = $this->resolverTimestampReal($request);
         $solicitud->save();
 
         return response()->json([
@@ -121,7 +132,7 @@ class MotoristaViajeController extends Controller
             'timestamp_real' => 'nullable|date_format:Y-m-d\TH:i:s.v\Z,Y-m-d H:i:s',
         ]);
 
-        $solicitud->fecha_inicio_retorno = $request->input('timestamp_real', now());
+        $solicitud->fecha_inicio_retorno = $this->resolverTimestampReal($request);
         $solicitud->save();
 
         return response()->json([
@@ -145,7 +156,7 @@ class MotoristaViajeController extends Controller
         ]);
 
         if ($solicitud->fecha_salida_real && ! $solicitud->fecha_retorno_real) {
-            $solicitud->fecha_retorno_real = $request->input('timestamp_real', now());
+            $solicitud->fecha_retorno_real = $this->resolverTimestampReal($request);
             $solicitud->save();
         }
 
