@@ -391,6 +391,8 @@ class SolicitudTransporteController extends BaseSolicitudController
             'solicitud' => [
                 'id' => $solicitud->codigo,
                 'solicitante' => ($solicitud->solicitante?->name ?? '').' ('.($solicitud->unidad?->nombre ?? '').')',
+                'solicitado_por' => $solicitud->solicitante?->name,
+                'solicitada_para' => $solicitud->solicitada_para,
                 'destino' => $solicitud->destino,
                 'prioridad' => $solicitud->prioridad?->value,
                 'prioridad_grupo' => $solicitud->prioridad_grupo?->value,

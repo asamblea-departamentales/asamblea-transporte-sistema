@@ -88,10 +88,27 @@ class UserResource extends Resource
 
                         Forms\Components\TextInput::make('email')
                             ->label('Correo institucional')
-                            ->required()
                             ->email()
                             ->maxLength(150)
-                            ->unique(ignoreRecord: true),
+                            ->unique(ignoreRecord: true)
+                            ->required(function (Forms\Get $get, ?User $record): bool {
+                                $roles = (array) ($get('roles') ?? []);
+
+                                if (in_array('motorista', $roles, true)) {
+                                    return false;
+                                }
+
+                                return ! ($record?->motorista()->exists() ?? false);
+                            })
+                            ->hidden(function (Forms\Get $get, ?User $record): bool {
+                                $roles = (array) ($get('roles') ?? []);
+
+                                if (in_array('motorista', $roles, true)) {
+                                    return true;
+                                }
+
+                                return $record?->motorista()->exists() ?? false;
+                            }),
                         // Selección de la unidad a la que pertenece el usuario
                         Forms\Components\Select::make('unidad_solicitante_id')
                             ->label('Unidad solicitante')
@@ -194,7 +211,10 @@ class UserResource extends Resource
                 Tables\Columns\TextColumn::make('email')
                     ->label('Correo')
                     ->searchable()
-                    ->sortable(),
+                    ->sortable()
+                    ->formatStateUsing(fn (?string $state, User $record): string => ($record->hasRole('motorista') || $record->motorista()->exists())
+                        ? '— (sin correo)'
+                        : ($state ?: '—')),
 
                 Tables\Columns\IconColumn::make('activo')
                     ->label('Activo')

@@ -44,8 +44,6 @@ class MotoristasSeeder extends Seeder
         );
 
         foreach ($motoristas as $m) {
-            $correo = "motorista_{$m['expediente']}@asamblea.gob.sv";
-
             Motorista::updateOrCreate(
                 ['numero_empleado' => $m['expediente']],
                 [
@@ -54,7 +52,7 @@ class MotoristasSeeder extends Seeder
                     'dui' => null,
                     'numero_licencia' => null,
                     'telefono' => $m['telefono'],
-                    'correo' => $correo,
+                    'correo' => null,
                     'radio' => null,
                     'fecha_vencimiento_licencia' => null,
                     'activo' => true,

@@ -93,6 +93,15 @@ class PanelLiquidaciones extends Page
     {
         $this->fecha_desde = now()->startOfMonth()->format('Y-m-d');
         $this->fecha_hasta = now()->format('Y-m-d');
+
+        $user = auth()->user();
+        $esLiquidador = $user !== null && $user->getRoleNames()
+            ->map(static fn (string $role): string => strtolower(trim($role)))
+            ->contains('liquidador');
+
+        if ($esLiquidador && ! request()->query('modo')) {
+            $this->modo = 'liquidacion';
+        }
     }
 
     #[Url]
@@ -431,7 +440,17 @@ class PanelLiquidaciones extends Page
     public static function canAccess(): bool
     {
         if (auth()->check()) {
-            return auth()->user()->hasAnyRole(['liquidador', 'jefe', 'operativo', 'admin', 'super_admin', 'super-admin', 'superadmin']);
+            $roles = auth()->user()->getRoleNames()
+                ->map(static fn (string $role): string => strtolower(trim($role)));
+
+            return $roles->contains(static fn (string $role): bool => in_array($role, [
+                'liquidador',
+                'operativo',
+                'admin',
+                'super_admin',
+                'super-admin',
+                'superadmin',
+            ], true));
         }
 
         return false;

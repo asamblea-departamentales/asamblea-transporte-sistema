@@ -129,11 +129,6 @@ class ViewMotorista extends ViewRecord
                         ->copyMessage('PIN copiado')
                         ->placeholder('Sin PIN registrado'),
 
-                    TextEntry::make('correo')
-                        ->label('Correo')
-                        ->icon('heroicon-o-envelope')
-                        ->placeholder('Sin correo registrado'),
-
                     TextEntry::make('radio')
                         ->label('Radio / Nextel')
                         ->icon('heroicon-o-signal')

@@ -5,6 +5,9 @@ namespace App\Domain\Solicitudes\Services;
 use App\Domain\Solicitudes\Enums\AccionBitacoraEnum;
 use App\Domain\Solicitudes\Enums\EstadoSolicitudEnum;
 use App\Domain\Solicitudes\Events\SolicitudEstadoCambiado;
+use App\Jobs\RecordatorioLiquidacionJob;
+use App\Models\AsignacionCombustibleLoteDetalle;
+use App\Models\AsignacionVehiculoMotorista;
 use App\Models\BitacoraEvento;
 use App\Models\ContratoCombustible;
 use App\Models\DecisionOperativa;
@@ -25,10 +28,10 @@ class SolicitudCombustibleService
     public function crear(array $data, int $userId): SolicitudCombustible
     {
         return DB::transaction(function () use ($data, $userId) {
-            $user = \App\Models\User::with('grupo')->findOrFail($userId);
+            $user = User::with('grupo')->findOrFail($userId);
 
             if (! isset($data['motorista_id'])) {
-                $asignacion = \App\Models\AsignacionVehiculoMotorista::where(
+                $asignacion = AsignacionVehiculoMotorista::where(
                     'vehiculo_id',
                     $data['vehiculo_id']
                 )
@@ -313,7 +316,7 @@ class SolicitudCombustibleService
                 'valor_total' => $data['valor_total'] ?? null,
             ]);
 
-            \App\Jobs\RecordatorioLiquidacionJob::dispatch($solicitud, 'combustible')
+            RecordatorioLiquidacionJob::dispatch($solicitud, 'combustible')
                 ->delay(now()->addHours(2));
 
             return $solicitud;
@@ -345,6 +348,8 @@ class SolicitudCombustibleService
                 'id' => $solicitud->id,
                 'codigo' => $solicitud->codigo,
                 'solicitante' => $solicitud->solicitante?->name ?? 'Desconocido',
+                'solicitado_por' => $solicitud->solicitante?->name,
+                'solicitada_para' => $solicitud->solicitada_para,
                 'vehiculo' => $solicitud->vehiculo?->vehModelo?->nombre ?? 'Vehículo',
                 'placa' => $solicitud->vehiculo?->placa ?? '—',
                 'fecha_solicitud' => $solicitud->created_at?->toIso8601String(),
@@ -432,7 +437,7 @@ class SolicitudCombustibleService
             if ($decisionFinal === 'jefe' && $montoOriginal !== null && $montoOriginal != $montoAprobado) {
                 $solicitud->decisionOperativa->update(['monto_aprobado' => $montoAprobado]);
 
-                $detalle = \App\Models\AsignacionCombustibleLoteDetalle::where('solicitud_combustible_id', $solicitud->id)->first();
+                $detalle = AsignacionCombustibleLoteDetalle::where('solicitud_combustible_id', $solicitud->id)->first();
                 if ($detalle) {
                     $detalle->update(['monto_asignado' => $montoAprobado]);
                     $obs = trim(($detalle->observaciones_operativas ?? '')."\nEl jefe reasignó el monto de \${$montoOriginal} a \${$montoAprobado}.");

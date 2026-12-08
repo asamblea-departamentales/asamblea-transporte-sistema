@@ -16,18 +16,20 @@ class EditUser extends EditRecord
         $roles = $this->data['roles'] ?? [];
         $this->record->syncRoles($roles);
 
-        if (in_array('motorista', $roles)) {
+        $esMotorista = in_array('motorista', $roles, true);
+
+        if ($esMotorista) {
             Motorista::firstOrCreate(
                 ['user_id' => $this->record->id],
                 [
                     'nombre' => $this->record->name,
-                    'correo' => $this->record->email,
+                    'correo' => null,
                     'activo' => true,
                 ]
             );
         }
 
-        if (! $this->record->username && $this->record->email) {
+        if (! $esMotorista && ! $this->record->username && $this->record->email) {
             $this->record->username = str($this->record->email)->before('@')->value();
             $this->record->save();
         }

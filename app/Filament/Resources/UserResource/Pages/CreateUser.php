@@ -18,6 +18,11 @@ class CreateUser extends CreateRecord
             $data['password'] = Hash::make(Str::random(32));
         }
 
+        if (empty($data['email'])) {
+            $slug = Str::slug((string) ($data['name'] ?? 'motorista'), '_');
+            $data['email'] = "motorista_{$slug}_".Str::lower(Str::random(6)).'@sin-correo.local';
+        }
+
         return $data;
     }
 
@@ -29,18 +34,20 @@ class CreateUser extends CreateRecord
             $this->record->syncRoles($roles);
         }
 
-        if (in_array('motorista', $roles)) {
+        $esMotorista = in_array('motorista', $roles, true);
+
+        if ($esMotorista) {
             Motorista::firstOrCreate(
                 ['user_id' => $this->record->id],
                 [
                     'nombre' => $this->record->name,
-                    'correo' => $this->record->email,
+                    'correo' => null,
                     'activo' => true,
                 ]
             );
         }
 
-        if (! $this->record->username && $this->record->email) {
+        if (! $esMotorista && ! $this->record->username && $this->record->email) {
             $this->record->username = str($this->record->email)->before('@')->value();
             $this->record->save();
         }

@@ -90,12 +90,6 @@ class MotoristaResource extends Resource
                         ->placeholder('Sin PIN registrado')
                         ->helperText('Se actualiza automáticamente al activar la cuenta, cambiar el PIN o generar uno temporal.'),
 
-                    Forms\Components\TextInput::make('correo')
-                        ->label('Correo Electrónico')
-                        ->email()
-                        ->maxLength(255)
-                        ->placeholder('ejemplo@asamblea.gob.sv'),
-
                     Forms\Components\TextInput::make('radio')
                         ->label('Radio / Nexte;')
                         ->maxLength(100)
