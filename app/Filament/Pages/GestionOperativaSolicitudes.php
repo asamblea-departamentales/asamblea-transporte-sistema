@@ -9,11 +9,15 @@ use App\Domain\Solicitudes\Services\Lotes\LoteCombustibleService;
 use App\Domain\Solicitudes\Services\Operativo\AprobacionesService;
 use App\Domain\Solicitudes\Services\Operativo\BandejaOperativaService;
 use App\Domain\Solicitudes\Services\Operativo\RevisionOperativaService;
+use App\Domain\Solicitudes\Services\SolicitudMantenimientoService;
 use App\Domain\Solicitudes\Services\SolicitudTransporteService;
+use App\Filament\Resources\AsignacionCombustibleLoteResource;
+use App\Filament\Resources\SolicitudTransporteResource;
 use App\Models\AsignacionCombustibleLote;
 use App\Models\AsignacionCombustibleLoteDetalle;
 use App\Models\BitacoraEvento;
 use App\Models\ContratoMantenimiento;
+use App\Models\Motorista;
 use App\Models\SolicitudCombustible;
 use App\Models\SolicitudMantenimiento;
 use App\Models\SolicitudTransporte;
@@ -23,8 +27,10 @@ use App\Models\Vehiculo;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Form;
+use Filament\Notifications\Actions\Action;
 use Filament\Notifications\Notification;
 use Filament\Pages\Page;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 use Livewire\WithPagination;
 
@@ -239,7 +245,7 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
         $perPage = 8;
         $page = $this->getPage();
 
-        return new \Illuminate\Pagination\LengthAwarePaginator(
+        return new LengthAwarePaginator(
             $this->rows->forPage($page, $perPage)->values(),
             $this->rows->count(),
             $perPage,
@@ -327,9 +333,9 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
             return;
         }
 
-        if (empty($data['datos_completos']) || empty($data['reglas_minimas'])) {
+        if (! $this->checklistValidacionCompleto($data)) {
             Notification::make()
-                ->title('Debe marcar al menos "Datos completos" y "Reglas mínimas"')
+                ->title('Debe marcar todos los puntos del checklist de validación (Datos completos, Fechas válidas, Recursos disponibles y Reglas mínimas)')
                 ->danger()
                 ->send();
 
@@ -388,14 +394,14 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
 
         // Notificación enriquecida para transporte
         if ($tipo === 'transporte') {
-            $urlAsignacion = \App\Filament\Resources\SolicitudTransporteResource::getUrl('view', ['record' => $id]);
+            $urlAsignacion = SolicitudTransporteResource::getUrl('view', ['record' => $id]);
 
             Notification::make()
                 ->title('Solicitud de transporte aprobada')
                 ->body('El vehículo y motorista pueden asignarse desde el detalle de la solicitud.')
                 ->success()
                 ->actions([
-                    \Filament\Notifications\Actions\Action::make('ir_a_asignacion')
+                    Action::make('ir_a_asignacion')
                         ->label('Asignar transporte ahora →')
                         ->url($urlAsignacion)
                         ->button()
@@ -409,14 +415,14 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
 
         // Notificación enriquecida para combustible
         if ($tipo === 'combustible') {
-            $urlLotes = \App\Filament\Resources\AsignacionCombustibleLoteResource::getUrl('dashboard');
+            $urlLotes = AsignacionCombustibleLoteResource::getUrl('dashboard');
 
             Notification::make()
                 ->title('Solicitud de combustible aprobada')
                 ->body('La asignación física se realiza desde el módulo de Lotes de Combustible.')
                 ->success()
                 ->actions([
-                    \Filament\Notifications\Actions\Action::make('ir_a_lotes')
+                    Action::make('ir_a_lotes')
                         ->label('Ir a Lotes de Combustible →')
                         ->url($urlLotes)
                         ->button()
@@ -437,7 +443,7 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
                 ->body('La orden de trabajo puede generarse desde el detalle de la solicitud.')
                 ->success()
                 ->actions([
-                    \Filament\Notifications\Actions\Action::make('ir_orden')
+                    Action::make('ir_orden')
                         ->label('Generar orden de trabajo →')
                         ->url($urlOrden)
                         ->openUrlInNewTab()
@@ -582,9 +588,9 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
             return;
         }
 
-        if (empty($data['datos_completos']) || empty($data['reglas_minimas'])) {
+        if (! $this->checklistValidacionCompleto($data)) {
             Notification::make()
-                ->title('Debe marcar al menos "Datos completos" y "Reglas mínimas"')
+                ->title('Debe marcar todos los puntos del checklist de validación (Datos completos, Fechas válidas, Recursos disponibles y Reglas mínimas)')
                 ->danger()
                 ->send();
 
@@ -634,8 +640,8 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
             $this->refreshKpis();
             $this->resetPage();
 
-            $vehiculo = \App\Models\Vehiculo::find($data['vehiculo_id']);
-            $motorista = \App\Models\Motorista::find($data['motorista_id']);
+            $vehiculo = Vehiculo::find($data['vehiculo_id']);
+            $motorista = Motorista::find($data['motorista_id']);
 
             $checks = collect($this->armarValidaciones($data))
                 ->filter(fn ($v) => is_bool($v) && $v)
@@ -713,7 +719,7 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
 
     public function vehiculosDisponibles(): array
     {
-        return \App\Models\Vehiculo::disponibles()
+        return Vehiculo::disponibles()
             ->orderBy('placa')
             ->get()
             ->pluck('placa', 'id')
@@ -722,7 +728,7 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
 
     public function motoristasDisponibles(): array
     {
-        return \App\Models\Motorista::disponibles()
+        return Motorista::disponibles()
             ->orderBy('nombre')
             ->get()
             ->pluck('nombre', 'id')
@@ -876,9 +882,9 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
             return;
         }
 
-        if (empty($data['datos_completos']) || empty($data['reglas_minimas'])) {
+        if (! $this->checklistValidacionCompleto($data)) {
             Notification::make()
-                ->title('Debe marcar al menos "Datos completos" y "Reglas mínimas"')
+                ->title('Debe marcar todos los puntos del checklist de validación (Datos completos, Fechas válidas, Recursos disponibles y Reglas mínimas)')
                 ->danger()
                 ->send();
 
@@ -1116,7 +1122,7 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
             return null;
         }
 
-        $sugerido = app(\App\Domain\Solicitudes\Services\SolicitudMantenimientoService::class)
+        $sugerido = app(SolicitudMantenimientoService::class)
             ->generarSugerencia($solicitud);
 
         if (! $sugerido) {
@@ -1146,9 +1152,9 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
             return;
         }
 
-        if (empty($data['datos_completos']) || empty($data['reglas_minimas'])) {
+        if (! $this->checklistValidacionCompleto($data)) {
             Notification::make()
-                ->title('Debe marcar al menos "Datos completos" y "Reglas mínimas"')
+                ->title('Debe marcar todos los puntos del checklist de validación (Datos completos, Fechas válidas, Recursos disponibles y Reglas mínimas)')
                 ->danger()
                 ->send();
 
@@ -1178,7 +1184,7 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
                 ],
             ]);
 
-            app(\App\Domain\Solicitudes\Services\SolicitudMantenimientoService::class)->asignarRecursos(
+            app(SolicitudMantenimientoService::class)->asignarRecursos(
                 $solicitud,
                 auth()->id(),
                 $data['contrato_id'],
@@ -1258,6 +1264,14 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
         $this->kpi_a_label = 'Transporte';
         $this->kpi_b_label = 'Combustible';
         $this->kpi_c_label = 'Mantenimiento';
+    }
+
+    private function checklistValidacionCompleto(array $data): bool
+    {
+        return ! empty($data['datos_completos'])
+            && ! empty($data['fechas_validas'])
+            && ! empty($data['recursos_disponibles'])
+            && ! empty($data['reglas_minimas']);
     }
 
     private function armarValidaciones(array $data): array

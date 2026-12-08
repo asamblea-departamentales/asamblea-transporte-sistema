@@ -59,6 +59,7 @@ class AdminPanelProvider extends PanelProvider
             // Definición de Grupos de Navegación
             ->navigationGroups([
                 'Procesos',
+                'Liquidaciones',
                 'Listado de Solicitudes',
                 'Operatividad Diaria',
                 'Gestión Operativa',

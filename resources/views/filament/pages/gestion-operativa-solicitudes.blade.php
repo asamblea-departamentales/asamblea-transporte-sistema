@@ -411,6 +411,8 @@
                                 this.errores = [];
                                 if (!this.comentario.trim()) this.errores.push('Debe escribir un comentario de validación.');
                                 if (!this.datos_completos) this.errores.push('Debe marcar &quot;Datos completos&quot; en el checklist.');
+                                if (!this.fechas_validas) this.errores.push('Debe marcar &quot;Fechas válidas&quot; en el checklist.');
+                                if (!this.recursos_disponibles) this.errores.push('Debe marcar &quot;Recursos disponibles&quot; en el checklist.');
                                 if (!this.reglas_minimas) this.errores.push('Debe marcar &quot;Reglas mínimas&quot; en el checklist.');
                                 if (this.errores.length === 0) this.step = 2;
                             },
@@ -450,7 +452,7 @@
                                             Validar solicitud — <span class="font-mono text-gray-400 text-sm">{{ $row['codigo'] }}</span>
                                         </h2>
                                         <div class="space-y-4 pt-2">
-                                            <div><div class="modal-label">Checklist de validación</div>
+                                            <div><div class="modal-label">Checklist de validación <span class="text-red-400">*</span></div>
                                             <div class="modal-check-grid">
                                                 <label class="check-item"><input type="checkbox" x-model="datos_completos"> Datos completos</label>
                                                 <label class="check-item"><input type="checkbox" x-model="fechas_validas"> Fechas válidas</label>
@@ -559,6 +561,8 @@
                                     this.errores = [];
                                     if (!this.comentario.trim()) this.errores.push('Debe escribir un comentario de validación.');
                                     if (!this.datos_completos) this.errores.push('Debe marcar &quot;Datos completos&quot; en el checklist.');
+                                    if (!this.fechas_validas) this.errores.push('Debe marcar &quot;Fechas válidas&quot; en el checklist.');
+                                    if (!this.recursos_disponibles) this.errores.push('Debe marcar &quot;Recursos disponibles&quot; en el checklist.');
                                     if (!this.reglas_minimas) this.errores.push('Debe marcar &quot;Reglas mínimas&quot; en el checklist.');
                                     if (this.errores.length === 0) this.step = 2;
                                 },
@@ -614,7 +618,7 @@
                                                 Validar solicitud — <span class="font-mono text-gray-400 text-sm">{{ $row['codigo'] }}</span>
                                             </h2>
                                             <div class="space-y-4 pt-2">
-                                                <div><div class="modal-label">Checklist de validación</div>
+                                                <div><div class="modal-label">Checklist de validación <span class="text-red-400">*</span></div>
                                                 <div class="modal-check-grid">
                                                     <label class="check-item"><input type="checkbox" x-model="datos_completos"> Datos completos</label>
                                                     <label class="check-item"><input type="checkbox" x-model="fechas_validas"> Fechas válidas</label>
@@ -784,7 +788,7 @@
                                                             open = false;
                                                             step = 1;
                                                         "
-                                                        x-bind:disabled="!comentario.trim() || !datos_completos || !reglas_minimas || !cubrir_con_reserva_sin_lote">
+                                                        x-bind:disabled="!comentario.trim() || !datos_completos || !fechas_validas || !recursos_disponibles || !reglas_minimas || !cubrir_con_reserva_sin_lote">
                                                         Validar y Cubrir con Reserva
                                                     </button>
                                                 </div>
@@ -889,6 +893,10 @@
                             irPaso2() {
                                 this.errores = [];
                                 if (!this.comentario.trim()) this.errores.push('Debe escribir un comentario de validación.');
+                                if (!this.datos_completos) this.errores.push('Debe marcar &quot;Datos completos&quot; en el checklist.');
+                                if (!this.fechas_validas) this.errores.push('Debe marcar &quot;Fechas válidas&quot; en el checklist.');
+                                if (!this.recursos_disponibles) this.errores.push('Debe marcar &quot;Recursos disponibles&quot; en el checklist.');
+                                if (!this.reglas_minimas) this.errores.push('Debe marcar &quot;Reglas mínimas&quot; en el checklist.');
                                 if (this.errores.length === 0) this.step = 2;
                             },
                             submit() {
@@ -929,7 +937,7 @@
                                             Validar solicitud — <span class="font-mono text-gray-400 text-sm">{{ $row['codigo'] }}</span>
                                         </h2>
                                         <div class="space-y-4 pt-2">
-                                            <div><div class="modal-label">Checklist de validación</div>
+                                            <div><div class="modal-label">Checklist de validación <span class="text-red-400">*</span></div>
                                             <div class="modal-check-grid">
                                                 <label class="check-item"><input type="checkbox" x-model="datos_completos"> Datos completos</label>
                                                 <label class="check-item"><input type="checkbox" x-model="fechas_validas"> Fechas válidas</label>

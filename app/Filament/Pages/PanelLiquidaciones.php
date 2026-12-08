@@ -82,6 +82,38 @@ class PanelLiquidaciones extends Page
 
     public $evidencia = [];
 
+    private static function esUsuarioLiquidador(): bool
+    {
+        $user = auth()->user();
+
+        if (! $user) {
+            return false;
+        }
+
+        return $user->getRoleNames()
+            ->map(static fn (string $role): string => strtolower(trim($role)))
+            ->contains('liquidador');
+    }
+
+    public static function getNavigationGroup(): ?string
+    {
+        return static::esUsuarioLiquidador()
+            ? 'Liquidaciones'
+            : 'Listado de Solicitudes';
+    }
+
+    public static function getNavigationLabel(): string
+    {
+        return static::esUsuarioLiquidador()
+            ? 'Panel de Liquidaciones'
+            : 'Listado de Solicitudes';
+    }
+
+    public function getTitle(): string
+    {
+        return $this->getHeading();
+    }
+
     public function getHeading(): string
     {
         return $this->modo === 'listado'
@@ -94,12 +126,7 @@ class PanelLiquidaciones extends Page
         $this->fecha_desde = now()->startOfMonth()->format('Y-m-d');
         $this->fecha_hasta = now()->format('Y-m-d');
 
-        $user = auth()->user();
-        $esLiquidador = $user !== null && $user->getRoleNames()
-            ->map(static fn (string $role): string => strtolower(trim($role)))
-            ->contains('liquidador');
-
-        if ($esLiquidador && ! request()->query('modo')) {
+        if (static::esUsuarioLiquidador() && ! request()->query('modo')) {
             $this->modo = 'liquidacion';
         }
     }
