@@ -26,6 +26,32 @@ const getIcon = (tipo: DocumentoTipo) => {
   return ClipboardCheck;
 };
 
+const getFilename = (tipo: DocumentoTipo, codigo: string): string => {
+  const safeCodigo = codigo.replace(/[^a-zA-Z0-9_-]/g, '_');
+  switch (tipo) {
+    case 'transporte-documento-oficial':
+    case 'combustible-documento-oficial':
+      return `documento_autorizacion_${safeCodigo}.pdf`;
+    case 'transporte-mision-oficial':
+      return `mision_oficial_${safeCodigo}.pdf`;
+    case 'mantenimiento-orden-trabajo':
+      return `orden_trabajo_${safeCodigo}.pdf`;
+    default:
+      return `documento_${safeCodigo}.pdf`;
+  }
+};
+
+const triggerDirectDownload = (objectUrl: string, filename: string): void => {
+  const link = document.createElement('a');
+  link.href = objectUrl;
+  link.download = filename;
+  link.rel = 'noopener noreferrer';
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+
 export const DocumentosActions = ({
   codigo,
   modulo,
@@ -51,18 +77,25 @@ export const DocumentosActions = ({
   const handleOpen = async (tipo: DocumentoTipo) => {
     if (!codigo || loadingTipo) return;
 
-    // Abrir una sola pestaña durante el click evita el bloqueo de la navegación asíncrona.
-    const popup = typeof window !== 'undefined'
-      ? window.open('about:blank', '_blank')
-      : null;
-
-    if (!popup) {
-      toast.error('Permite las ventanas emergentes para abrir el PDF.');
-      return;
+    // Intenta abrir pestaña previa para previsualizar el PDF; si el navegador o PWA la bloquea,
+    // continúa y descarga el PDF automáticamente sin mostrar error.
+    let popup: Window | null = null;
+    if (typeof window !== 'undefined') {
+      try {
+        popup = window.open('', '_blank');
+      } catch {
+        popup = null;
+      }
     }
 
-    popup.document.title = 'Generando PDF...';
-    popup.document.body.innerHTML = '<p style="font-family: sans-serif; padding: 2rem;">Generando documento...</p>';
+    if (popup) {
+      try {
+        popup.document.title = 'Generando PDF...';
+        popup.document.body.innerHTML = '<p style="font-family: sans-serif; padding: 2rem;">Generando documento...</p>';
+      } catch {
+        // Algunos navegadores restringen el acceso al documento del popup; continuamos igual.
+      }
+    }
 
     setLoadingTipo(tipo);
     try {
@@ -72,15 +105,21 @@ export const DocumentosActions = ({
         tipo,
         combustibleId,
       });
-      const objectUrl = URL.createObjectURL(blob);
+      const pdfBlob = blob.type === 'application/pdf' ? blob : new Blob([blob], { type: 'application/pdf' });
+      const objectUrl = URL.createObjectURL(pdfBlob);
 
-      if (!popup.closed) {
+      if (popup && !popup.closed) {
         popup.location.href = objectUrl;
+      } else {
+        triggerDirectDownload(objectUrl, getFilename(tipo, codigo));
+        toast.success('PDF descargado correctamente.');
       }
 
       window.setTimeout(() => URL.revokeObjectURL(objectUrl), 60_000);
     } catch (error: unknown) {
-      popup?.close();
+      if (popup && !popup.closed) {
+        popup.close();
+      }
       const message = error instanceof Error ? error.message : 'No se pudo abrir el documento.';
       toast.error(message);
     } finally {
