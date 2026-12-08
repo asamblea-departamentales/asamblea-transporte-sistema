@@ -18,10 +18,11 @@ export interface SolicitudDetalle {
   destino: string;
   destino_lat?: number | null;
   destino_lng?: number | null;
-  prioridad: string;
+  prioridad?: string | null;
+  prioridad_grupo?: string | null;
   fechas: {
     salida: string;
-    retorno: string;
+    retorno?: string | null;
   };
   motivo: string;
   decision_final?: 'operativo' | 'sistema' | null;
@@ -84,6 +85,8 @@ export interface SolicitudCombustibleDetalle {
   placa: string;
   motivo: string;
   fecha_solicitud: string;
+  prioridad?: string | null;
+  prioridad_grupo?: string | null;
   estado?: EstadoType;
   decision_final?: 'mantener' | 'manual' | null;
   comentario_jefe?: string | null;

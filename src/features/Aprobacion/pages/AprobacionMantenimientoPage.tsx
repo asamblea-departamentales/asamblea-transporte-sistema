@@ -2,6 +2,7 @@ import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, CheckCircle, Info, Wrench, Calendar, Car, User } from 'lucide-react';
 import { useAprobacionMantenimiento } from '../hooks/useAprobacionMantenimiento';
 import { getEstadoString } from '../types';
+import { formatDateTimeSV } from '@/shared/lib/formatDate';
 
 export default function AprobacionMantenimientoPage() {
   const { codigo } = useParams();
@@ -107,11 +108,7 @@ export default function AprobacionMantenimientoPage() {
             <div>
               <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Fecha Sugerida</p>
               <p className="font-semibold text-slate-800">
-                {data.fecha_sugerida 
-                  ? new Date(data.fecha_sugerida).toLocaleDateString('es-ES', { 
-                      day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute:'2-digit' 
-                    }) 
-                  : 'No especificada'}
+                {formatDateTimeSV(data.fecha_sugerida, 'No especificada')}
               </p>
             </div>
           </div>

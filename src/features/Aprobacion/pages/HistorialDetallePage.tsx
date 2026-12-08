@@ -194,7 +194,6 @@ export default function HistorialDetallePage() {
   const solicitanteName = raw.solicitado_por || raw.solicitante?.name || raw.solicitante?.nombre || (typeof raw.solicitante === 'string' ? raw.solicitante : '') || comp.solicitado_por || comp.solicitante || 'N/A';
   const solicitadaPara = raw.solicitada_para || comp.solicitada_para || null;
   const destino = raw.destino || comp.destino || raw.destino_actividad || 'N/A';
-  const horasEstimadas = Math.abs(raw.horas_estimadas || comp.horas_estimadas || 0);
   const motivo = raw.motivo || comp.motivo || raw.observaciones || 'Sin motivo';
   const decisionFinal = raw.decision_final || comp.decision_final || status;
   
@@ -239,8 +238,6 @@ export default function HistorialDetallePage() {
           prioridad={prioridad}
           destino={destino}
           fechaSalidaVal={fechaSalidaVal}
-          fechaRetornoVal={fechaRetornoVal}
-          horasEstimadas={horasEstimadas}
           motivo={motivo}
           rawCreatedAt={raw.created_at}
           compFechaSolicitud={comp.fecha_solicitud}

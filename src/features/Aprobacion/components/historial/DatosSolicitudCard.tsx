@@ -1,4 +1,5 @@
-import { FileText, MapPin, Calendar, Clock, Car, Wrench } from 'lucide-react';
+import { FileText, MapPin, Calendar, Car, Wrench } from 'lucide-react';
+import { formatDateTimeSV, getPrioridadDisplay } from '@/shared/lib/formatDate';
 
 interface DatosSolicitudCardProps {
   isTransporteView: boolean;
@@ -10,8 +11,6 @@ interface DatosSolicitudCardProps {
   prioridad: string;
   destino: string;
   fechaSalidaVal: string | undefined;
-  fechaRetornoVal: string | undefined;
-  horasEstimadas: number;
   motivo: string;
   // Combustible
   rawCreatedAt?: string;
@@ -34,8 +33,6 @@ export const DatosSolicitudCard = ({
   prioridad,
   destino,
   fechaSalidaVal,
-  fechaRetornoVal,
-  horasEstimadas,
   motivo,
   rawCreatedAt,
   compFechaSolicitud,
@@ -45,12 +42,7 @@ export const DatosSolicitudCard = ({
   kilometrajeVal,
   rawFechaSugerida,
 }: DatosSolicitudCardProps) => {
-  const getPrioridadColor = (p: string) => {
-    if (p.includes('alta') || p.includes('urgente')) return 'bg-red-50 text-red-700 border-red-200';
-    if (p.includes('media')) return 'bg-amber-50 text-amber-700 border-amber-200';
-    if (p === 'n/a') return 'bg-slate-50 text-slate-700 border-slate-200';
-    return 'bg-blue-50 text-blue-700 border-blue-200';
-  };
+  const prioridadInfo = getPrioridadDisplay(prioridadRaw || prioridad);
 
   return (
     <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200">
@@ -74,8 +66,8 @@ export const DatosSolicitudCard = ({
           </div>
           <div className="text-right">
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Prioridad</p>
-            <span className={`inline-block px-2.5 py-0.5 rounded text-xs font-bold capitalize border ${getPrioridadColor(prioridad)}`}>
-              {prioridadRaw}
+            <span className={`inline-block px-2.5 py-0.5 rounded text-xs font-bold border ${prioridadInfo.badgeClass}`}>
+              {prioridadInfo.label}
             </span>
           </div>
         </div>
@@ -88,29 +80,13 @@ export const DatosSolicitudCard = ({
               </p>
               <p className="text-sm text-slate-800 font-medium">{destino}</p>
             </div>
-            <div className="grid grid-cols-2 gap-px bg-slate-200 border border-slate-200 overflow-hidden rounded-lg">
-              <div className="bg-slate-50 p-3">
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
-                  <Calendar size={12} /> Salida
-                </p>
-                <p className="text-xs text-slate-800 font-medium">
-                  {fechaSalidaVal ? new Date(fechaSalidaVal).toLocaleString() : 'N/A'}
-                </p>
-              </div>
-              <div className="bg-slate-50 p-3">
-                <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
-                  <Calendar size={12} /> Retorno
-                </p>
-                <p className="text-xs text-slate-800 font-medium">
-                  {fechaRetornoVal ? new Date(fechaRetornoVal).toLocaleString() : 'N/A'}
-                </p>
-              </div>
-            </div>
-            <div>
+            <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
               <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
-                <Clock size={12} /> Horas Estimadas
+                <Calendar size={12} /> Fecha y Hora de Salida
               </p>
-              <p className="text-sm text-slate-800 font-medium">{horasEstimadas} hrs</p>
+              <p className="text-sm text-slate-800 font-semibold">
+                {formatDateTimeSV(fechaSalidaVal)}
+              </p>
             </div>
           </>
         )}
@@ -121,7 +97,7 @@ export const DatosSolicitudCard = ({
               <Calendar size={12} /> Fecha de Solicitud
             </p>
             <p className="text-sm text-slate-800 font-medium">
-              {rawCreatedAt ? new Date(rawCreatedAt).toLocaleString() : (compFechaSolicitud ? new Date(compFechaSolicitud).toLocaleString() : 'N/A')}
+              {formatDateTimeSV(rawCreatedAt || compFechaSolicitud)}
             </p>
           </div>
         )}
@@ -158,7 +134,7 @@ export const DatosSolicitudCard = ({
                 <Calendar size={12} /> Fecha Sugerida
               </p>
               <p className="text-sm text-slate-800 font-medium">
-                {rawFechaSugerida ? new Date(rawFechaSugerida).toLocaleString() : 'N/A'}
+                {formatDateTimeSV(rawFechaSugerida)}
               </p>
             </div>
           </>
