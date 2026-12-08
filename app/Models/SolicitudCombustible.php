@@ -11,6 +11,7 @@ use App\Domain\Solicitudes\Services\TicketService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
@@ -30,6 +31,7 @@ class SolicitudCombustible extends Model implements Workflowable
         'solicitud_transporte_id',
         'destino_actividad',
         'solicitante_id',
+        'solicitada_para',
         'cantidad_combustible',
         'valor_unitario',
         'valor_total',
@@ -78,6 +80,17 @@ class SolicitudCombustible extends Model implements Workflowable
         // Casts para el grupo y prioridad (si se agregan)
         'prioridad_grupo' => NivelPrioridadEnum::class,
     ];
+
+    protected $appends = [
+        'solicitado_por',
+    ];
+
+    public function getSolicitadoPorAttribute(): ?string
+    {
+        return $this->relationLoaded('solicitante')
+            ? $this->solicitante?->name
+            : null;
+    }
 
     // ── Booted ──────────────────────────────────────────────
 
@@ -150,7 +163,7 @@ class SolicitudCombustible extends Model implements Workflowable
         return $this->belongsTo(User::class, 'asignado_por');
     }
 
-    public function liquidacion(): \Illuminate\Database\Eloquent\Relations\MorphOne
+    public function liquidacion(): MorphOne
     {
         return $this->morphOne(Liquidacion::class, 'liquidable');
     }
@@ -163,7 +176,7 @@ class SolicitudCombustible extends Model implements Workflowable
 
     // ── Relación polimórfica con DecisionOperativa ────────────
 
-    public function decisionOperativa(): \Illuminate\Database\Eloquent\Relations\MorphOne
+    public function decisionOperativa(): MorphOne
     {
         return $this->morphOne(DecisionOperativa::class, 'decidable');
     }

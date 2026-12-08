@@ -71,6 +71,10 @@ class ViewMotorista extends ViewRecord
                         'debe_cambiar_password' => true,
                     ]);
 
+                    $record->update([
+                        'pin_acceso' => $pin,
+                    ]);
+
                     // Invalidar sesiones previas del motorista para forzar ingreso con el nuevo PIN.
                     $user->tokens()->delete();
 
@@ -114,6 +118,16 @@ class ViewMotorista extends ViewRecord
                         ->label('Teléfono')
                         ->icon('heroicon-o-phone')
                         ->placeholder('Sin teléfono registrado'),
+
+                    TextEntry::make('pin_acceso')
+                        ->label('PIN de acceso')
+                        ->icon('heroicon-o-key')
+                        ->fontFamily('mono')
+                        ->badge()
+                        ->color('success')
+                        ->copyable()
+                        ->copyMessage('PIN copiado')
+                        ->placeholder('Sin PIN registrado'),
 
                     TextEntry::make('correo')
                         ->label('Correo')

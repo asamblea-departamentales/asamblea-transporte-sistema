@@ -16,7 +16,8 @@ class MotoristaAuthController extends Controller
      * Activar cuenta de motorista.
      *
      * Recibe celular + expediente. Valida que el expediente exista, esté activo
-     * y que el teléfono ingresado coincida con el registrado en el perfil del motorista.
+     * y que la cuenta no haya sido activada previamente. Guarda el teléfono
+     * ingresado y el PIN temporal generado en el catálogo de motoristas.
      * El celular (sin guiones) se usa como identificador técnico de login (sin LDAP).
      */
     public function activarCuenta(Request $request): JsonResponse
@@ -26,7 +27,15 @@ class MotoristaAuthController extends Controller
             'telefono' => ['required', 'string', 'max:20'],
         ]);
 
-        $telefonoLimpio = preg_replace('/\D/', '', $data['telefono']);
+        $telefonoIngresado = trim($data['telefono']);
+        $telefonoLimpio = preg_replace('/\D/', '', $telefonoIngresado);
+
+        if ($telefonoLimpio === '') {
+            return response()->json([
+                'status' => false,
+                'message' => 'Ingresa un número de teléfono válido.',
+            ], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
 
         $motorista = Motorista::where('numero_empleado', $data['numero_expediente'])->first();
 
@@ -41,22 +50,6 @@ class MotoristaAuthController extends Controller
             return response()->json([
                 'status' => false,
                 'message' => 'Tu cuenta de motorista no está activa. Contacta al administrador.',
-            ], Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        $telefonoRegistrado = preg_replace('/\D/', '', (string) ($motorista->telefono ?? ''));
-
-        if ($telefonoRegistrado === '') {
-            return response()->json([
-                'status' => false,
-                'message' => 'Tu perfil de motorista no tiene teléfono registrado. Contacte al administrador.',
-            ], Response::HTTP_UNPROCESSABLE_ENTITY);
-        }
-
-        if ($telefonoLimpio === '' || $telefonoLimpio !== $telefonoRegistrado) {
-            return response()->json([
-                'status' => false,
-                'message' => 'El teléfono no coincide con nuestros registros. Contacte al administrador.',
             ], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
@@ -83,6 +76,7 @@ class MotoristaAuthController extends Controller
 
             $motorista->update([
                 'user_id' => $user->id,
+                'telefono' => $telefonoIngresado,
             ]);
         } else {
             $user = $motorista->user;
@@ -111,13 +105,21 @@ class MotoristaAuthController extends Controller
                 }
                 $user->update(['username' => $usernameFinal]);
             }
+
+            $motorista->update([
+                'telefono' => $telefonoIngresado,
+            ]);
         }
 
-        $pin = str_pad(random_int(1000, 9999), 4, '0', STR_PAD_LEFT);
+        $pin = str_pad((string) random_int(1000, 9999), 4, '0', STR_PAD_LEFT);
 
         $user->update([
             'password' => Hash::make($pin),
             'debe_cambiar_password' => true,
+        ]);
+
+        $motorista->update([
+            'pin_acceso' => $pin,
         ]);
 
         return response()->json([
@@ -153,6 +155,10 @@ class MotoristaAuthController extends Controller
         $user->update([
             'password' => Hash::make($data['pin']),
             'debe_cambiar_password' => false,
+        ]);
+
+        $user->motorista?->update([
+            'pin_acceso' => $data['pin'],
         ]);
 
         return response()->json([

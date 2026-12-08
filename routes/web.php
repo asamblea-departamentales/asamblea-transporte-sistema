@@ -28,7 +28,7 @@ Route::get('/', function () {
 
 Route::middleware([
     'auth',
-    'role:super_admin|superadmin|SuperAdmin|super-admin|admin|jefe|operativo|liquidador|ti',
+    'role:super_admin|superadmin|SuperAdmin|super-admin|admin|operativo|liquidador|ti',
 ])->group(function () {
     // Para los reportes PDF de Transporte
     Route::get('/reportes/solicitudes-transporte/pdf', [ReporteWebController::class, 'solicitudesTransportePdf'])

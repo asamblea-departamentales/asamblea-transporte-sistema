@@ -15,14 +15,18 @@ namespace App\Filament\Resources;
 
 use App\Domain\Solicitudes\Enums\EstadoSolicitudEnum;
 use App\Domain\Solicitudes\Enums\PrioridadSolicitudEnum;
+use App\Domain\Solicitudes\Services\SolicitudMantenimientoService;
 use App\Filament\Resources\SolicitudMantenimientoResource\Pages;
+use App\Models\HistorialEstado;
 use App\Models\SolicitudMantenimiento;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
+use Filament\Tables\Actions\Action;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 // Esta clase representa el "recurso" de Solicitudes de Mantenimiento.
 // Un recurso es una pantalla o módulo donde se pueden ver y gestionar solicitudes de mantenimiento.
@@ -186,7 +190,7 @@ class SolicitudMantenimientoResource extends Resource
                                 return "<a href='{$url}' target='_blank' class='text-primary-600 underline'>{$name}</a>";
                             })->join('<br>');
 
-                            return new \Illuminate\Support\HtmlString($links);
+                            return new HtmlString($links);
                         }),
                 ])
                 ->collapsible()
@@ -201,24 +205,24 @@ class SolicitudMantenimientoResource extends Resource
                         ->content(function ($record) {
 
                             if (! $record->tieneAdjuntos()) {
-                                return new \Illuminate\Support\HtmlString(
+                                return new HtmlString(
                                     "<div style='color:red;font-weight:bold'>⚠ SIN COMPROBANTES</div>"
                                 );
                             }
 
                             if (! $record->evaluacion) {
-                                return new \Illuminate\Support\HtmlString(
+                                return new HtmlString(
                                     "<div style='color:orange;font-weight:bold'>⏳ PENDIENTE DE EVALUACIÓN</div>"
                                 );
                             }
 
                             if (! $record->evaluacion->coincide) {
-                                return new \Illuminate\Support\HtmlString(
+                                return new HtmlString(
                                     "<div style='color:red;font-weight:bold'>❌ DISCREPANCIA</div>"
                                 );
                             }
 
-                            return new \Illuminate\Support\HtmlString(
+                            return new HtmlString(
                                 "<div style='color:green;font-weight:bold'>✔ VALIDADO</div>"
                             );
                         }),
@@ -244,7 +248,7 @@ class SolicitudMantenimientoResource extends Resource
 
                             $color = $diff > 0 ? 'red' : 'green';
 
-                            return new \Illuminate\Support\HtmlString(
+                            return new HtmlString(
                                 "<span style='color:{$color};font-weight:bold'>$".number_format($diff, 2).'</span>'
                             );
                         }),
@@ -261,7 +265,7 @@ class SolicitudMantenimientoResource extends Resource
                                 return 'Sin comprobantes.';
                             }
 
-                            return new \Illuminate\Support\HtmlString(
+                            return new HtmlString(
                                 collect($record->adjuntos)->map(function ($path) {
 
                                     $url = asset('storage/'.$path);
@@ -374,7 +378,7 @@ class SolicitudMantenimientoResource extends Resource
                         ->label('Historial de estados')
                         ->content(function (SolicitudMantenimiento $record) {
 
-                            $historial = \App\Models\HistorialEstado::query()
+                            $historial = HistorialEstado::query()
                                 ->where('entidad_tipo', 'solicitud_mantenimiento')
                                 ->where('entidad_id', $record->id)
                                 ->orderBy('created_at')
@@ -437,7 +441,7 @@ class SolicitudMantenimientoResource extends Resource
 
                             $html .= '</div>';
 
-                            return new \Illuminate\Support\HtmlString($html);
+                            return new HtmlString($html);
                         })
                         ->columnSpanFull(),
                 ])
@@ -555,9 +559,17 @@ class SolicitudMantenimientoResource extends Resource
                     ->visibleFrom('md'),
 
                 Tables\Columns\TextColumn::make('solicitante.name')
-                    ->label('Solicitante')
+                    ->label('Solicitado por')
                     ->searchable()
                     ->limit(28)
+                    ->visibleFrom('lg'),
+
+                Tables\Columns\TextColumn::make('solicitada_para')
+                    ->label('Solicitada para')
+                    ->searchable()
+                    ->placeholder('—')
+                    ->limit(28)
+                    ->toggleable()
                     ->visibleFrom('lg'),
 
                 Tables\Columns\TextColumn::make('costo_estimado')
@@ -635,7 +647,7 @@ class SolicitudMantenimientoResource extends Resource
                 Tables\Actions\ViewAction::make(),
 
                 Tables\Actions\ActionGroup::make([
-                    Tables\Actions\Action::make('orden_trabajo')
+                    Action::make('orden_trabajo')
                         ->label('Orden de trabajo')
                         ->icon('heroicon-o-document-text')
                         ->color('info')
@@ -649,7 +661,7 @@ class SolicitudMantenimientoResource extends Resource
                             ]) && ! empty($record->vehiculo_id)
                         ),
 
-                    Tables\Actions\Action::make('enviar_liquidador')
+                    Action::make('enviar_liquidador')
                         ->label('Enviar a liquidador')
                         ->color('primary')
                         ->icon('heroicon-o-arrow-right')
@@ -661,9 +673,9 @@ class SolicitudMantenimientoResource extends Resource
                             ? 'Debe cargar adjuntos antes de enviar'
                             : 'Enviar a revisión'
                         )
-                        ->action(function (SolicitudMantenimiento $record, \Filament\Tables\Actions\Action $action) {
+                        ->action(function (SolicitudMantenimiento $record, Action $action) {
                             try {
-                                app(\App\Domain\Solicitudes\Services\SolicitudMantenimientoService::class)
+                                app(SolicitudMantenimientoService::class)
                                     ->enviarALiquidador($record, auth()->id());
 
                                 Notification::make()

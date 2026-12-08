@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class Login extends BaseLogin
 {
@@ -126,14 +127,18 @@ class Login extends BaseLogin
             }
         }
 
-        Auth::login($user, $data['remember'] ?? false);
-
         if (! $user->canAccessPanel(filament()->getCurrentPanel())) {
-            Auth::logout();
-            request()->session()->invalidate();
-            request()->session()->regenerateToken();
-            abort(403);
+            $message = ! $user->activo
+                ? 'Tu cuenta está desactivada. Contacta al administrador.'
+                : 'No tienes permisos para acceder al panel administrativo.';
+
+            throw ValidationException::withMessages([
+                'data.username' => $message,
+            ]);
         }
+
+        Auth::login($user, $data['remember'] ?? false);
+        session()->regenerate();
 
         return app(LoginResponse::class);
     }

@@ -22,6 +22,7 @@ class StoreSolicitudCombustibleRequest extends FormRequest
             'fecha_inicio_periodo' => ['nullable', 'date'],
             'fecha_fin_periodo' => ['nullable', 'date', 'after_or_equal:fecha_inicio_periodo'],
             'cantidad_combustible' => ['required', 'numeric', 'min:0'],
+            'solicitada_para' => ['nullable', 'string', 'max:255'],
             'observaciones' => ['nullable', 'string', 'max:2000'],
         ];
     }

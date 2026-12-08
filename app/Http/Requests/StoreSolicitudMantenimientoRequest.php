@@ -20,6 +20,7 @@ class StoreSolicitudMantenimientoRequest extends FormRequest
             'detalle' => ['required', 'string'],
             'fecha_sugerida' => ['required', 'date'],
             'costo_estimado' => ['nullable', 'numeric', 'min:0'],
+            'solicitada_para' => ['nullable', 'string', 'max:255'],
             'observaciones' => ['nullable', 'string', 'max:2000'],
         ];
     }

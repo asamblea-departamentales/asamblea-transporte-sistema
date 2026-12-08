@@ -5,6 +5,7 @@ namespace App\Domain\Solicitudes\Services\Operativo;
 use App\Domain\Solicitudes\Enums\EstadoSolicitudEnum;
 use App\Domain\Solicitudes\Events\SolicitudEstadoCambiado;
 use App\Models\BitacoraEvento;
+use App\Models\DecisionOperativa;
 use App\Models\SolicitudCombustible;
 use App\Models\SolicitudMantenimiento;
 use App\Models\SolicitudTransporte;
@@ -123,8 +124,8 @@ class RevisionOperativaService
         $this->guardarComentario($record, $comentario);
         $record->save();
 
-        if ($record instanceof \App\Models\SolicitudCombustible && $montoAprobado !== null && $montoAprobado > 0) {
-            \App\Models\DecisionOperativa::updateOrCreate(
+        if ($record instanceof SolicitudCombustible && $montoAprobado !== null && $montoAprobado > 0) {
+            DecisionOperativa::updateOrCreate(
                 [
                     'decidable_id' => $record->id,
                     'decidable_type' => get_class($record),
@@ -190,6 +191,8 @@ class RevisionOperativaService
                 'codigo' => $r->codigo,
                 'fecha_ingreso' => optional($r->updated_at)?->format('Y-m-d H:i:s'),
                 'solicitante' => $r->solicitante?->name ?? '—',
+                'solicitado_por' => $r->solicitante?->name ?? '—',
+                'solicitada_para' => $r->solicitada_para,
                 'unidad' => $r->unidad?->nombre ?? $r->solicitante?->unidadSolicitante?->nombre ?? '—',
                 'tipo_vehiculo_nombre' => $r->tipo_vehiculo_nombre,
                 'fecha_solicitud' => optional($r->fecha_solicitud)?->format('Y-m-d'),
@@ -223,6 +226,8 @@ class RevisionOperativaService
                 'codigo' => $r->codigo,
                 'fecha_ingreso' => optional($r->updated_at)?->format('Y-m-d H:i:s'),
                 'solicitante' => $r->solicitante?->name ?? '—',
+                'solicitado_por' => $r->solicitante?->name ?? '—',
+                'solicitada_para' => $r->solicitada_para,
                 'unidad' => $r->solicitante?->unidadSolicitante?->nombre ?? '—',
                 'detalle' => $r->destino_actividad ?? 'Solicitud de combustible',
                 'prioridad' => $this->enumValue($r->prioridad),
@@ -259,6 +264,8 @@ class RevisionOperativaService
                 'codigo' => $r->codigo,
                 'fecha_ingreso' => optional($r->updated_at)?->format('Y-m-d H:i:s'),
                 'solicitante' => $r->solicitante?->name ?? '—',
+                'solicitado_por' => $r->solicitante?->name ?? '—',
+                'solicitada_para' => $r->solicitada_para,
                 'unidad' => $r->solicitante?->unidadSolicitante?->nombre ?? '—',
                 'detalle' => $r->tipoMantenimiento?->nombre
                     ? $r->tipoMantenimiento->nombre.' - '.$r->detalle

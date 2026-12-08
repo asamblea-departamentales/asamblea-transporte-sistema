@@ -20,6 +20,7 @@ use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\HtmlString;
 
 class MotoristaResource extends Resource
 {
@@ -81,6 +82,13 @@ class MotoristaResource extends Resource
                         ->maxLength(20)
                         ->mask('9999-9999') // También añadimos máscara al teléfono
                         ->placeholder('0000-0000'),
+
+                    Forms\Components\TextInput::make('pin_acceso')
+                        ->label('PIN de acceso')
+                        ->disabled()
+                        ->dehydrated(false)
+                        ->placeholder('Sin PIN registrado')
+                        ->helperText('Se actualiza automáticamente al activar la cuenta, cambiar el PIN o generar uno temporal.'),
 
                     Forms\Components\TextInput::make('correo')
                         ->label('Correo Electrónico')
@@ -148,7 +156,7 @@ class MotoristaResource extends Resource
 
                                     $url = Storage::disk('public')->url($archivo);
 
-                                    return new \Illuminate\Support\HtmlString(
+                                    return new HtmlString(
                                         "<a href='{$url}' target='_blank' style='color: #2563; font-weight: bold;'>📎 Ver Archivo</a>"
                                     );
                                 }),
@@ -212,6 +220,15 @@ class MotoristaResource extends Resource
                         ->placeholder('Sin teléfono')
                         ->icon('heroicon-m-phone')
                         ->color('gray'),
+
+                    Tables\Columns\TextColumn::make('pin_acceso')
+                        ->label('PIN de acceso')
+                        ->placeholder('Sin PIN')
+                        ->icon('heroicon-m-key')
+                        ->fontFamily('mono')
+                        ->badge()
+                        ->color('success')
+                        ->grow(false),
 
                     Tables\Columns\TextColumn::make('asignacionVigenteVehiculo.vehiculo.placa')
                         ->label('Vehículo Asignado')

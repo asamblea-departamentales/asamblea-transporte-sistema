@@ -122,6 +122,16 @@
                 <td>COLOR</td>
                 <td>{{ $service->resolverColor($r) }}</td>
             </tr>
+            <tr>
+                <td>SOLICITADO POR</td>
+                <td>{{ $r->solicitante?->name ?? '—' }}</td>
+            </tr>
+            @if(!empty($r->solicitada_para))
+            <tr>
+                <td>SOLICITADA PARA</td>
+                <td>{{ $r->solicitada_para }}</td>
+            </tr>
+            @endif
         </table>
 
         <div class="bloque-texto" style="text-align: justify;">

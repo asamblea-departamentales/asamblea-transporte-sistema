@@ -27,6 +27,7 @@ class StoreSolicitudTransporteRequest extends FormRequest
             'tipo_vehiculo' => ['required', 'string'],
             'encargado' => ['required', 'string'],
             'subencargado' => ['nullable', 'string'],
+            'solicitada_para' => ['nullable', 'string', 'max:255'],
             'hora_retorno' => ['nullable'],
             'origen_lat' => ['nullable', 'numeric'],
             'origen_lng' => ['nullable', 'numeric'],

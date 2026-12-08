@@ -151,9 +151,15 @@ class UserResource extends Resource
                             ->live()
                             ->searchable()
                             ->preload()
-                            ->options(
-                                Role::where('guard_name', 'web')
-                                    ->pluck('name', 'name') // clave = nombre, valor = nombre
+                            ->options(fn (): array => Role::where('guard_name', 'web')
+                                ->orderBy('name')
+                                ->pluck('name', 'name')
+                                ->map(fn (string $name): string => match ($name) {
+                                    'propietario_vehiculo' => 'Propietario de Vehículo (propietario_vehiculo)',
+                                    'bancada' => 'Bancada (bancada)',
+                                    default => $name,
+                                })
+                                ->toArray()
                             )
                             ->afterStateHydrated(function ($component, $record) {
                                 if ($record) {

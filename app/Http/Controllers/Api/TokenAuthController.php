@@ -98,6 +98,11 @@ class TokenAuthController extends Controller
             $user->id,
         );
 
+        $accesoTres = $user->tieneAccesoTresSolicitudes();
+        $puedeTransporte = $accesoTres || (bool) $user->unidadSolicitante?->puede_solicitar_transporte;
+        $puedeMantenimiento = $accesoTres || (bool) $user->unidadSolicitante?->puede_solicitar_mantenimiento;
+        $puedeCombustible = $accesoTres || (bool) $user->unidadSolicitante?->puede_solicitar_combustible;
+
         return response()->json([
             'message' => 'Login exitoso',
             'token' => $token,
@@ -110,12 +115,18 @@ class TokenAuthController extends Controller
                 'username' => $user->username,
                 'roles' => method_exists($user, 'getRoleNames') ? $user->getRoleNames() : [],
                 'permissions' => method_exists($user, 'getAllPermissions') ? $user->getAllPermissions()->pluck('name') : [],
+                'permisos_solicitud' => [
+                    'transporte' => $puedeTransporte,
+                    'mantenimiento' => $puedeMantenimiento,
+                    'combustible' => $puedeCombustible,
+                    'puede_indicar_solicitada_para' => $user->puedeIndicarSolicitadaPara(),
+                ],
                 'unidad' => $user->unidadSolicitante ? [
                     'id' => $user->unidadSolicitante->id,
                     'nombre' => $user->unidadSolicitante->nombre,
-                    'transporte' => (bool) $user->unidadSolicitante->puede_solicitar_transporte,
-                    'mantenimiento' => (bool) $user->unidadSolicitante->puede_solicitar_mantenimiento,
-                    'combustible' => (bool) $user->unidadSolicitante->puede_solicitar_combustible,
+                    'transporte' => $puedeTransporte,
+                    'mantenimiento' => $puedeMantenimiento,
+                    'combustible' => $puedeCombustible,
                 ] : null,
             ],
         ]);
@@ -170,6 +181,11 @@ class TokenAuthController extends Controller
     {
         $user = $request->user();
 
+        $accesoTres = $user->tieneAccesoTresSolicitudes();
+        $puedeTransporte = $accesoTres || (bool) $user->unidadSolicitante?->puede_solicitar_transporte;
+        $puedeMantenimiento = $accesoTres || (bool) $user->unidadSolicitante?->puede_solicitar_mantenimiento;
+        $puedeCombustible = $accesoTres || (bool) $user->unidadSolicitante?->puede_solicitar_combustible;
+
         return response()->json([
             'id' => $user->id,
             'name' => $user->name,
@@ -178,12 +194,18 @@ class TokenAuthController extends Controller
             'motorista_id' => $user->motorista?->id,
             'roles' => method_exists($user, 'getRoleNames') ? $user->getRoleNames() : [],
             'permissions' => method_exists($user, 'getAllPermissions') ? $user->getAllPermissions()->pluck('name') : [],
+            'permisos_solicitud' => [
+                'transporte' => $puedeTransporte,
+                'mantenimiento' => $puedeMantenimiento,
+                'combustible' => $puedeCombustible,
+                'puede_indicar_solicitada_para' => $user->puedeIndicarSolicitadaPara(),
+            ],
             'unidad' => $user->unidadSolicitante ? [
                 'id' => $user->unidadSolicitante->id,
                 'nombre' => $user->unidadSolicitante->nombre,
-                'transporte' => (bool) $user->unidadSolicitante->puede_solicitar_transporte,
-                'mantenimiento' => (bool) $user->unidadSolicitante->puede_solicitar_mantenimiento,
-                'combustible' => (bool) $user->unidadSolicitante->puede_solicitar_combustible,
+                'transporte' => $puedeTransporte,
+                'mantenimiento' => $puedeMantenimiento,
+                'combustible' => $puedeCombustible,
             ] : null,
         ]);
     }

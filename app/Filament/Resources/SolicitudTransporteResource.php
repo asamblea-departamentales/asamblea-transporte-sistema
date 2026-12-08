@@ -9,16 +9,20 @@ namespace App\Filament\Resources;
 use App\Domain\Solicitudes\Enums\EstadoSolicitudEnum;
 use App\Domain\Solicitudes\Enums\PrioridadSolicitudEnum;
 use App\Filament\Resources\SolicitudTransporteResource\Pages;
+use App\Models\HistorialEstado;
 use App\Models\Motorista;
+use App\Models\MotoristaEstado;
 use App\Models\SolicitudTransporte;
 use App\Models\Vehiculo;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
+use Filament\Support\Exceptions\Halt;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 class SolicitudTransporteResource extends Resource
 {
@@ -62,7 +66,7 @@ class SolicitudTransporteResource extends Resource
         $motoristaTitular = $vehiculo?->asignacionVigenteMotorista?->motorista;
 
         if ($motoristaTitular) {
-            $ultimoEstado = \App\Models\MotoristaEstado::where('motorista_id', $motoristaTitular->id)
+            $ultimoEstado = MotoristaEstado::where('motorista_id', $motoristaTitular->id)
                 ->orderByDesc('fecha_inicio')
                 ->orderByDesc('id')
                 ->first();
@@ -80,10 +84,10 @@ class SolicitudTransporteResource extends Resource
             $motivoBloqueo = $ultimoEstado?->motivo ?? 'No disponible';
         }
 
-        $ultimosEstados = \App\Models\MotoristaEstado::selectRaw('motorista_id, MAX(fecha_inicio) as ultima_fecha')
+        $ultimosEstados = MotoristaEstado::selectRaw('motorista_id, MAX(fecha_inicio) as ultima_fecha')
             ->groupBy('motorista_id');
 
-        $motoristasInactivos = \App\Models\MotoristaEstado::fromSub($ultimosEstados, 'ultimos')
+        $motoristasInactivos = MotoristaEstado::fromSub($ultimosEstados, 'ultimos')
             ->join('motorista_estados as me', function ($join) {
                 $join->on('me.motorista_id', '=', 'ultimos.motorista_id')
                     ->on('me.fecha_inicio', '=', 'ultimos.ultima_fecha');
@@ -145,7 +149,7 @@ class SolicitudTransporteResource extends Resource
             return;
         }
 
-        $ultimoEstado = \App\Models\MotoristaEstado::where('motorista_id', $data['motorista_id'])
+        $ultimoEstado = MotoristaEstado::where('motorista_id', $data['motorista_id'])
             ->orderByDesc('fecha_inicio')
             ->orderByDesc('id')
             ->first();
@@ -157,7 +161,7 @@ class SolicitudTransporteResource extends Resource
                 ->danger()
                 ->send();
 
-            \Filament\Support\Exceptions\Halt::throw();
+            Halt::throw();
         }
     }
 
@@ -252,7 +256,7 @@ class SolicitudTransporteResource extends Resource
                                     return 'Sin destinos adicionales';
                                 }
 
-                                return new \Illuminate\Support\HtmlString($html);
+                                return new HtmlString($html);
                             }),
                     ])
                     ->columns(['default' => 1, 'md' => 2, 'xl' => 3])
@@ -327,7 +331,7 @@ class SolicitudTransporteResource extends Resource
                             ->label('Historial de estados')
                             ->content(function (SolicitudTransporte $record) {
 
-                                $historial = \App\Models\HistorialEstado::query()
+                                $historial = HistorialEstado::query()
                                     ->where('entidad_tipo', 'solicitud_transporte')
                                     ->where('entidad_id', $record->id)
                                     ->orderBy('created_at')
@@ -391,7 +395,7 @@ class SolicitudTransporteResource extends Resource
 
                                 $html .= '</div>';
 
-                                return new \Illuminate\Support\HtmlString($html);
+                                return new HtmlString($html);
                             })
                             ->columnSpanFull(),
                     ])
@@ -434,9 +438,15 @@ class SolicitudTransporteResource extends Resource
                     ->wrap(),
 
                 Tables\Columns\TextColumn::make('solicitante.name')
-                    ->label('Solicitante')
+                    ->label('Solicitado por')
                     ->searchable()
                     ->sortable()
+                    ->toggleable(isToggledHiddenByDefault: true),
+
+                Tables\Columns\TextColumn::make('solicitada_para')
+                    ->label('Solicitada para')
+                    ->searchable()
+                    ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('prioridad')

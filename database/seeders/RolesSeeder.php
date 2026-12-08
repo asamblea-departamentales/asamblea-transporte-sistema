@@ -21,6 +21,8 @@ class RolesSeeder extends Seeder
         Role::firstOrCreate(['name' => 'operativo', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'liquidador', 'guard_name' => 'web']);
         Role::firstOrCreate(['name' => 'motorista', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'propietario_vehiculo', 'guard_name' => 'web']);
+        Role::firstOrCreate(['name' => 'bancada', 'guard_name' => 'web']);
 
         // ── 2. Asegurar permisos generados por Shield ──
         try {
@@ -57,8 +59,11 @@ class RolesSeeder extends Seeder
             'view_veh::modelo',
             'view_vehiculo',
         ];
-        $role = Role::findByName('solicitante');
-        $role->syncPermissions(Permission::whereIn('name', $solicitantePermisos)->get());
+        $solicitantePermissionModels = Permission::whereIn('name', $solicitantePermisos)->get();
+        foreach (['solicitante', 'propietario_vehiculo', 'bancada'] as $roleName) {
+            $role = Role::findByName($roleName);
+            $role->syncPermissions($solicitantePermissionModels);
+        }
 
         // Permisos completos para jefe, operativo, liquidador, ti
         $fullPermisos = [

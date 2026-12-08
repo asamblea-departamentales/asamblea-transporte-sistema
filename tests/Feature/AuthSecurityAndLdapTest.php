@@ -3,13 +3,17 @@
 namespace Tests\Feature;
 
 use App\Domain\Solicitudes\Services\LdapAuthenticator;
+use App\Filament\Pages\Auth\Login as FilamentLoginPage;
 use App\Models\Motorista;
 use App\Models\TipoLicencia;
+use App\Models\UnidadSolicitante;
 use App\Models\User;
+use Filament\Facades\Filament;
 use Filament\Panel;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\RateLimiter;
+use Livewire\Livewire;
 use Mockery;
 use Spatie\Permission\Models\Role;
 use Tests\TestCase;
@@ -20,7 +24,18 @@ class AuthSecurityAndLdapTest extends TestCase
 
     private function ensureRoles(): void
     {
-        foreach (['super_admin', 'admin', 'jefe', 'operativo', 'liquidador', 'ti', 'solicitante', 'motorista'] as $role) {
+        foreach ([
+            'super_admin',
+            'admin',
+            'jefe',
+            'operativo',
+            'liquidador',
+            'ti',
+            'solicitante',
+            'motorista',
+            'propietario_vehiculo',
+            'bancada',
+        ] as $role) {
             Role::firstOrCreate(['name' => $role, 'guard_name' => 'web']);
         }
     }
@@ -33,12 +48,12 @@ class AuthSecurityAndLdapTest extends TestCase
         $this->assertSame('jefe.transporte', LdapAuthenticator::normalizeUsername('  JEFE.TRANSPORTE '));
     }
 
-    public function test_can_access_panel_allows_staff_including_ti_and_liquidador_and_blocks_solicitante_motorista_and_inactive(): void
+    public function test_can_access_panel_allows_staff_including_ti_and_liquidador_and_blocks_jefe_solicitante_motorista_and_inactive(): void
     {
         $this->ensureRoles();
         $panel = Mockery::mock(Panel::class);
 
-        foreach (['super_admin', 'admin', 'jefe', 'operativo', 'liquidador', 'ti'] as $allowedRole) {
+        foreach (['super_admin', 'admin', 'operativo', 'liquidador', 'ti'] as $allowedRole) {
             $user = User::factory()->create(['activo' => true]);
             $user->assignRole($allowedRole);
 
@@ -48,7 +63,7 @@ class AuthSecurityAndLdapTest extends TestCase
             );
         }
 
-        foreach (['solicitante', 'motorista'] as $blockedRole) {
+        foreach (['jefe', 'solicitante', 'motorista', 'propietario_vehiculo', 'bancada'] as $blockedRole) {
             $user = User::factory()->create(['activo' => true]);
             $user->assignRole($blockedRole);
 
@@ -61,6 +76,92 @@ class AuthSecurityAndLdapTest extends TestCase
         $inactiveAdmin = User::factory()->create(['activo' => false]);
         $inactiveAdmin->assignRole('admin');
         $this->assertFalse($inactiveAdmin->canAccessPanel($panel));
+    }
+
+    public function test_jefe_gets_403_when_accessing_admin_panel_and_web_reports_but_can_login_via_api(): void
+    {
+        $this->ensureRoles();
+        config(['ldap.enabled' => false]);
+
+        $jefe = User::factory()->create([
+            'username' => 'jefe.bloqueo.test',
+            'password' => Hash::make('ClaveJefe123'),
+            'activo' => true,
+        ]);
+        $jefe->assignRole('jefe');
+
+        $this->actingAs($jefe)
+            ->get('/admin')
+            ->assertStatus(403);
+
+        $this->actingAs($jefe)
+            ->get('/reportes/flota-vehicular/pdf')
+            ->assertStatus(403);
+
+        $this->postJson('/api/auth/login', [
+            'username' => 'jefe.bloqueo.test',
+            'password' => 'ClaveJefe123',
+        ])->assertStatus(200)
+            ->assertJsonStructure(['token', 'user']);
+    }
+
+    public function test_propietario_vehiculo_and_bancada_receive_all_three_solicitud_flags_in_auth_endpoints(): void
+    {
+        $this->ensureRoles();
+        config(['ldap.enabled' => false]);
+
+        $unidadRestringida = UnidadSolicitante::create([
+            'codigo' => 'UNI-REST-01',
+            'nombre' => 'Unidad Solo Transporte',
+            'siglas' => 'UST',
+            'estado' => true,
+            'puede_solicitar_transporte' => true,
+            'puede_solicitar_mantenimiento' => false,
+            'puede_solicitar_combustible' => false,
+        ]);
+
+        $propietario = User::factory()->create([
+            'username' => 'prop.vehiculo.test',
+            'password' => Hash::make('ClaveProp123'),
+            'unidad_solicitante_id' => $unidadRestringida->id,
+            'activo' => true,
+        ]);
+        $propietario->assignRole('propietario_vehiculo');
+
+        $loginProp = $this->postJson('/api/auth/login', [
+            'username' => 'prop.vehiculo.test',
+            'password' => 'ClaveProp123',
+        ])->assertStatus(200)
+            ->assertJsonPath('user.unidad.transporte', true)
+            ->assertJsonPath('user.unidad.mantenimiento', true)
+            ->assertJsonPath('user.unidad.combustible', true)
+            ->assertJsonPath('user.permisos_solicitud.transporte', true)
+            ->assertJsonPath('user.permisos_solicitud.mantenimiento', true)
+            ->assertJsonPath('user.permisos_solicitud.combustible', true)
+            ->assertJsonPath('user.permisos_solicitud.puede_indicar_solicitada_para', false);
+
+        $this->withHeader('Authorization', 'Bearer '.$loginProp->json('token'))
+            ->getJson('/api/auth/me')
+            ->assertStatus(200)
+            ->assertJsonPath('permisos_solicitud.combustible', true)
+            ->assertJsonPath('permisos_solicitud.puede_indicar_solicitada_para', false);
+
+        $bancada = User::factory()->create([
+            'username' => 'asistente.bancada.test',
+            'password' => Hash::make('ClaveBanc123'),
+            'unidad_solicitante_id' => $unidadRestringida->id,
+            'activo' => true,
+        ]);
+        $bancada->assignRole('bancada');
+
+        $this->postJson('/api/auth/login', [
+            'username' => 'asistente.bancada.test',
+            'password' => 'ClaveBanc123',
+        ])->assertStatus(200)
+            ->assertJsonPath('user.unidad.transporte', true)
+            ->assertJsonPath('user.unidad.mantenimiento', true)
+            ->assertJsonPath('user.unidad.combustible', true)
+            ->assertJsonPath('user.permisos_solicitud.puede_indicar_solicitada_para', true);
     }
 
     public function test_can_access_panel_has_no_local_environment_bypass(): void
@@ -342,40 +443,66 @@ class AuthSecurityAndLdapTest extends TestCase
             ->assertJson(['message' => 'Resource not found']);
     }
 
-    public function test_motorista_activation_rejects_mismatched_phone_without_revealing_registered_phone(): void
+    public function test_motorista_activation_saves_phone_and_temporary_pin_in_motoristas_catalog(): void
     {
         $this->ensureRoles();
         $tipoLicencia = TipoLicencia::firstOrCreate(['nombre' => 'LIVIANA'], ['activo' => true]);
 
         $motorista = Motorista::create([
             'tipo_licencia_id' => $tipoLicencia->id,
-            'nombre' => 'MOTORISTA ACTIVACION',
+            'nombre' => 'MOTORISTA AUTO REGISTRO',
             'numero_empleado' => 888001,
-            'telefono' => '7700-8801',
+            'telefono' => null,
             'activo' => true,
         ]);
 
         $response = $this->postJson('/api/auth/motorista/activar-cuenta', [
             'numero_expediente' => '888001',
+            'telefono' => '7700-8801',
+        ])->assertStatus(200)
+            ->assertJsonPath('status', true)
+            ->assertJsonPath('data.username', '77008801');
+
+        $pinTemporal = $response->json('data.pin_temporal');
+        $motorista->refresh();
+
+        $this->assertNotNull($motorista->user_id);
+        $this->assertSame('7700-8801', $motorista->telefono);
+        $this->assertSame($pinTemporal, $motorista->pin_acceso);
+
+        // Al cambiar a su PIN definitivo, también se actualiza pin_acceso en el catálogo.
+        $token = $motorista->user->createToken('app')->plainTextToken;
+        $this->withHeader('Authorization', "Bearer {$token}")
+            ->postJson('/api/auth/motorista/cambiar-pin-inicial', [
+                'pin' => '4589',
+                'pin_confirmation' => '4589',
+            ])->assertStatus(200)
+            ->assertJsonPath('status', true);
+
+        $motorista->refresh();
+        $this->assertSame('4589', $motorista->pin_acceso);
+        $this->assertFalse((bool) $motorista->user->fresh()->debe_cambiar_password);
+
+        // Una vez activado, no permite volver a activar ni sobrescribir teléfono/PIN.
+        $this->postJson('/api/auth/motorista/activar-cuenta', [
+            'numero_expediente' => '888001',
             'telefono' => '7999-9999',
         ])->assertStatus(422)
-            ->assertJson([
-                'status' => false,
-                'message' => 'El teléfono no coincide con nuestros registros. Contacte al administrador.',
-            ]);
+            ->assertJsonPath('status', false);
 
-        $this->assertStringNotContainsString('7700', (string) $response->getContent());
-        $this->assertNull($motorista->fresh()->user_id);
+        $motorista->refresh();
+        $this->assertSame('7700-8801', $motorista->telefono);
+        $this->assertSame('4589', $motorista->pin_acceso);
     }
 
-    public function test_motorista_activation_rejects_when_driver_has_no_phone_in_database(): void
+    public function test_motorista_activation_rejects_phone_without_digits(): void
     {
         $this->ensureRoles();
         $tipoLicencia = TipoLicencia::firstOrCreate(['nombre' => 'LIVIANA'], ['activo' => true]);
 
         Motorista::create([
             'tipo_licencia_id' => $tipoLicencia->id,
-            'nombre' => 'MOTORISTA SIN TELEFONO',
+            'nombre' => 'MOTORISTA TELEFONO INVALIDO',
             'numero_empleado' => 888002,
             'telefono' => null,
             'activo' => true,
@@ -383,32 +510,9 @@ class AuthSecurityAndLdapTest extends TestCase
 
         $this->postJson('/api/auth/motorista/activar-cuenta', [
             'numero_expediente' => '888002',
-            'telefono' => '7700-8802',
+            'telefono' => '---',
         ])->assertStatus(422)
             ->assertJson(['status' => false]);
-    }
-
-    public function test_motorista_activation_accepts_matching_phone_with_or_without_hyphens(): void
-    {
-        $this->ensureRoles();
-        $tipoLicencia = TipoLicencia::firstOrCreate(['nombre' => 'LIVIANA'], ['activo' => true]);
-
-        $motorista = Motorista::create([
-            'tipo_licencia_id' => $tipoLicencia->id,
-            'nombre' => 'MOTORISTA VALIDO',
-            'numero_empleado' => 888003,
-            'telefono' => '7700-8803',
-            'activo' => true,
-        ]);
-
-        $this->postJson('/api/auth/motorista/activar-cuenta', [
-            'numero_expediente' => '888003',
-            'telefono' => '7700 8803',
-        ])->assertStatus(200)
-            ->assertJsonPath('status', true)
-            ->assertJsonPath('data.username', '77008803');
-
-        $this->assertNotNull($motorista->fresh()->user_id);
     }
 
     public function test_internal_manuals_route_requires_super_admin_or_ti_role(): void
@@ -435,5 +539,39 @@ class AuthSecurityAndLdapTest extends TestCase
         $this->actingAs($ti)
             ->get('/manuales-internos/no-existe')
             ->assertStatus(404);
+    }
+
+    public function test_can_access_panel_matches_role_names_case_insensitively(): void
+    {
+        Role::firstOrCreate(['name' => 'Liquidador', 'guard_name' => 'web']);
+        $panel = Mockery::mock(Panel::class);
+
+        $user = User::factory()->create(['activo' => true]);
+        $user->assignRole('Liquidador');
+
+        $this->assertTrue($user->canAccessPanel($panel));
+    }
+
+    public function test_filament_login_returns_validation_error_instead_of_403_or_419_when_user_cannot_access_panel(): void
+    {
+        $this->ensureRoles();
+        config(['ldap.enabled' => false]);
+
+        $solicitante = User::factory()->create([
+            'username' => 'solicitante.panel.test',
+            'password' => Hash::make('Clave12345'),
+            'activo' => true,
+        ]);
+        $solicitante->assignRole('solicitante');
+
+        Filament::setCurrentPanel(Filament::getPanel('admin'));
+
+        Livewire::test(FilamentLoginPage::class)
+            ->set('data.username', 'solicitante.panel.test')
+            ->set('data.password', 'Clave12345')
+            ->call('authenticate')
+            ->assertHasErrors(['data.username']);
+
+        $this->assertGuest();
     }
 }

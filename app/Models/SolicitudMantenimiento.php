@@ -9,6 +9,7 @@ use App\Domain\Solicitudes\Services\TicketService;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\DB;
 
@@ -27,6 +28,7 @@ class SolicitudMantenimiento extends Model implements Workflowable
         'fecha_sugerida',
         'fecha_realizada',
         'solicitante_id',
+        'solicitada_para',
         'prioridad',
         'costo_estimado',
         'costo_real',
@@ -59,6 +61,17 @@ class SolicitudMantenimiento extends Model implements Workflowable
         'fecha_finalizacion' => 'datetime',
         'fecha_evaluacion' => 'datetime',
     ];
+
+    protected $appends = [
+        'solicitado_por',
+    ];
+
+    public function getSolicitadoPorAttribute(): ?string
+    {
+        return $this->relationLoaded('solicitante')
+            ? $this->solicitante?->name
+            : null;
+    }
 
     // ── Booted ──────────────────────────────────────────────
 
@@ -131,12 +144,12 @@ class SolicitudMantenimiento extends Model implements Workflowable
         return $this->morphMany(HistorialEstado::class, 'entidad', 'entidad_tipo', 'entidad_id');
     }
 
-    public function liquidacion(): \Illuminate\Database\Eloquent\Relations\MorphOne
+    public function liquidacion(): MorphOne
     {
         return $this->morphOne(Liquidacion::class, 'liquidable');
     }
 
-    public function decisionOperativa(): \Illuminate\Database\Eloquent\Relations\MorphOne
+    public function decisionOperativa(): MorphOne
     {
         return $this->morphOne(DecisionOperativa::class, 'decidable');
     }

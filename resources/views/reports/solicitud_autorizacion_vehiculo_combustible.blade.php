@@ -185,12 +185,21 @@
 <table class="formulario">
 
     <tr>
-        <td class="label">Unidad o persona solicitante:</td>
+        <td class="label">Solicitado por / Unidad:</td>
         <td class="valor">
-            {{ $datos['solicitante'] }} ,
+            {{ $datos['solicitado_por'] ?? $datos['solicitante'] }} ,
             {{ $datos['unidad'] }}
         </td>
     </tr>
+
+    @if(!empty($datos['solicitada_para']))
+    <tr>
+        <td class="label">Solicitada para:</td>
+        <td class="valor">
+            {{ $datos['solicitada_para'] }}
+        </td>
+    </tr>
+    @endif
 
     <tr>
         <td class="label">Hora y fecha de salida:</td>

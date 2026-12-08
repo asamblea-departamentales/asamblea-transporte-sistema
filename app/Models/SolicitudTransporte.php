@@ -14,6 +14,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\DB;
 
 class SolicitudTransporte extends Model implements Workflowable
 {
@@ -25,6 +26,7 @@ class SolicitudTransporte extends Model implements Workflowable
         'codigo',
         'unidad_solicitante_id',
         'solicitante_id',
+        'solicitada_para',
         'motivo_actividad',
         'origen',
         'destino',
@@ -87,6 +89,17 @@ class SolicitudTransporte extends Model implements Workflowable
         'fecha_inicio_retorno' => 'datetime',
     ];
 
+    protected $appends = [
+        'solicitado_por',
+    ];
+
+    public function getSolicitadoPorAttribute(): ?string
+    {
+        return $this->relationLoaded('solicitante')
+            ? $this->solicitante?->name
+            : null;
+    }
+
     /**
      * Generar código único automáticamente antes de crear
      */
@@ -98,7 +111,7 @@ class SolicitudTransporte extends Model implements Workflowable
         static::creating(function ($solicitud) {
             $year = now()->year;
 
-            $codigo = \Illuminate\Support\Facades\DB::transaction(function () use ($year) {
+            $codigo = DB::transaction(function () use ($year) {
                 $ultima = static::where('codigo', 'like', "TR-{$year}-%")
                     ->latest('id')
                     ->lockForUpdate()

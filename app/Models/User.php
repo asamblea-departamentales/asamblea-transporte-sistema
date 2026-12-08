@@ -75,10 +75,9 @@ class User extends Authenticatable implements FilamentUser
      */
     public function isSuperAdmin(): bool
     {
-        return $this->hasAnyRole([
+        return $this->hasAnyNormalizedRole([
             'super_admin',
             'superadmin',
-            'SuperAdmin',
             'super-admin',
         ]);
     }
@@ -100,13 +99,50 @@ class User extends Authenticatable implements FilamentUser
             return true;
         }
 
-        return $this->hasAnyRole([
+        return $this->hasAnyNormalizedRole([
             'admin',
-            'jefe',
             'operativo',
             'liquidador',
             'ti',
         ]);
+    }
+
+    /**
+     * Indica si el rol del usuario habilita siempre los 3 tipos de solicitudes.
+     */
+    public function tieneAccesoTresSolicitudes(): bool
+    {
+        return $this->hasAnyNormalizedRole([
+            'propietario_vehiculo',
+            'bancada',
+        ]);
+    }
+
+    /**
+     * Indica si el usuario pertenece al rol bancada (puede indicar "Solicitada para").
+     */
+    public function puedeIndicarSolicitadaPara(): bool
+    {
+        return $this->hasAnyNormalizedRole([
+            'bancada',
+        ]);
+    }
+
+    /**
+     * Compara los roles del usuario sin distinguir mayúsculas/minúsculas ni espacios.
+     *
+     * @param  list<string>  $allowedRoles
+     */
+    private function hasAnyNormalizedRole(array $allowedRoles): bool
+    {
+        $normalizedAllowed = array_map(
+            static fn (string $role): string => strtolower(trim($role)),
+            $allowedRoles
+        );
+
+        return $this->getRoleNames()
+            ->map(static fn (string $role): string => strtolower(trim($role)))
+            ->contains(static fn (string $role): bool => in_array($role, $normalizedAllowed, true));
     }
 
     // Relaciones

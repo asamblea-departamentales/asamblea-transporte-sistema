@@ -89,9 +89,9 @@ class DashboardService
     {
         $user = $request->user();
 
-        $qTransporte = SolicitudTransporte::query();
-        $qMantenimiento = SolicitudMantenimiento::query();
-        $qCombustible = SolicitudCombustible::query();
+        $qTransporte = SolicitudTransporte::with('solicitante');
+        $qMantenimiento = SolicitudMantenimiento::with('solicitante');
+        $qCombustible = SolicitudCombustible::with('solicitante');
 
         if (! $user->hasAnyRole(['jefe', 'admin', 'ti', 'super_admin'])) {
             $qTransporte->where('solicitante_id', $user->id);
@@ -107,6 +107,8 @@ class DashboardService
                 'date' => optional($s->fecha_salida ?? $s->created_at)->format('Y-m-d H:i'),
                 'type' => 'Transporte',
                 'status' => $s->estado?->value ?? (string) $s->estado,
+                'solicitado_por' => $s->solicitante?->name,
+                'solicitada_para' => $s->solicitada_para,
             ]);
 
         $mantenimiento = $qMantenimiento->latest('created_at')->take(5)->get()
@@ -117,6 +119,8 @@ class DashboardService
                 'date' => optional($s->fecha_sugerida ?? $s->created_at)->format('Y-m-d H:i'),
                 'type' => 'Mantenimiento',
                 'status' => $s->estado?->value ?? (string) $s->estado,
+                'solicitado_por' => $s->solicitante?->name,
+                'solicitada_para' => $s->solicitada_para,
             ]);
 
         $combustible = $qCombustible->latest('created_at')->take(5)->get()
@@ -127,6 +131,8 @@ class DashboardService
                 'date' => optional($s->fecha_solicitud ?? $s->created_at)->format('Y-m-d H:i'),
                 'type' => 'Combustible',
                 'status' => $s->estado?->value ?? (string) $s->estado,
+                'solicitado_por' => $s->solicitante?->name,
+                'solicitada_para' => $s->solicitada_para,
             ]);
 
         $rows = $transporte
@@ -146,18 +152,21 @@ class DashboardService
         $estadosTransporte = [EstadoSolicitudEnum::APROBADA->value, EstadoSolicitudEnum::PROGRAMADA->value, EstadoSolicitudEnum::COMPLETADA->value, EstadoSolicitudEnum::RECHAZADA->value, EstadoSolicitudEnum::EN_EJECUCION->value];
         $estadosOtros = [EstadoSolicitudEnum::APROBADA->value, EstadoSolicitudEnum::COMPLETADA->value, EstadoSolicitudEnum::RECHAZADA->value, EstadoSolicitudEnum::EN_EJECUCION->value];
 
-        $first = DB::table('solicitud_transportes')
-            ->select('id', 'codigo', 'ticket', 'updated_at', DB::raw("'Transporte' as type"), 'estado')
-            ->whereIn('estado', $estadosTransporte);
+        $first = DB::table('solicitud_transportes as st')
+            ->leftJoin('users as u', 'u.id', '=', 'st.solicitante_id')
+            ->select('st.id', 'st.codigo', 'st.ticket', 'st.updated_at', DB::raw("'Transporte' as type"), 'st.estado', 'u.name as solicitado_por', 'st.solicitada_para')
+            ->whereIn('st.estado', $estadosTransporte);
 
-        $union = DB::table('solicitudes_mantenimiento')
-            ->select('id', 'codigo', DB::raw('NULL as ticket'), 'updated_at', DB::raw("'Mantenimiento' as type"), 'estado')
-            ->whereIn('estado', $estadosOtros)
+        $union = DB::table('solicitudes_mantenimiento as sm')
+            ->leftJoin('users as u', 'u.id', '=', 'sm.solicitante_id')
+            ->select('sm.id', 'sm.codigo', DB::raw('NULL as ticket'), 'sm.updated_at', DB::raw("'Mantenimiento' as type"), 'sm.estado', 'u.name as solicitado_por', 'sm.solicitada_para')
+            ->whereIn('sm.estado', $estadosOtros)
             ->unionAll($first);
 
-        $union = DB::table('solicitudes_combustible')
-            ->select('id', 'codigo', 'numero_vale_ticket as ticket', 'updated_at', DB::raw("'Combustible' as type"), 'estado')
-            ->whereIn('estado', $estadosOtros)
+        $union = DB::table('solicitudes_combustible as sc')
+            ->leftJoin('users as u', 'u.id', '=', 'sc.solicitante_id')
+            ->select('sc.id', 'sc.codigo', 'sc.numero_vale_ticket as ticket', 'sc.updated_at', DB::raw("'Combustible' as type"), 'sc.estado', 'u.name as solicitado_por', 'sc.solicitada_para')
+            ->whereIn('sc.estado', $estadosOtros)
             ->unionAll($union);
 
         $total = DB::query()->fromSub($union, 'u')->count();
@@ -170,6 +179,8 @@ class DashboardService
                 'id' => $s->id, 'code' => $s->codigo, 'ticket' => $s->ticket,
                 'date' => Carbon::parse($s->updated_at)->format('Y-m-d H:i'),
                 'type' => $s->type, 'status' => $s->estado,
+                'solicitado_por' => $s->solicitado_por,
+                'solicitada_para' => $s->solicitada_para,
             ]);
 
         return new LengthAwarePaginator(
@@ -185,24 +196,27 @@ class DashboardService
 
         $estadoPre = EstadoSolicitudEnum::PRE_APROBADA->value;
 
-        $first = DB::table('solicitud_transportes')
-            ->select('id', 'codigo', 'ticket', 'updated_at',
-                DB::raw("'Transporte' as type"), 'estado',
-                'fecha_salida as fecha_ejecucion')
-            ->where('estado', $estadoPre);
+        $first = DB::table('solicitud_transportes as st')
+            ->leftJoin('users as u', 'u.id', '=', 'st.solicitante_id')
+            ->select('st.id', 'st.codigo', 'st.ticket', 'st.updated_at',
+                DB::raw("'Transporte' as type"), 'st.estado',
+                'st.fecha_salida as fecha_ejecucion', 'u.name as solicitado_por', 'st.solicitada_para')
+            ->where('st.estado', $estadoPre);
 
-        $union = DB::table('solicitudes_mantenimiento')
-            ->select('id', 'codigo', DB::raw('NULL as ticket'), 'updated_at',
-                DB::raw("'Mantenimiento' as type"), 'estado',
-                'fecha_sugerida as fecha_ejecucion')
-            ->where('estado', $estadoPre)
+        $union = DB::table('solicitudes_mantenimiento as sm')
+            ->leftJoin('users as u', 'u.id', '=', 'sm.solicitante_id')
+            ->select('sm.id', 'sm.codigo', DB::raw('NULL as ticket'), 'sm.updated_at',
+                DB::raw("'Mantenimiento' as type"), 'sm.estado',
+                'sm.fecha_sugerida as fecha_ejecucion', 'u.name as solicitado_por', 'sm.solicitada_para')
+            ->where('sm.estado', $estadoPre)
             ->unionAll($first);
 
-        $union = DB::table('solicitudes_combustible')
-            ->select('id', 'codigo', 'numero_vale_ticket as ticket', 'updated_at',
-                DB::raw("'Combustible' as type"), 'estado',
-                'fecha_solicitud as fecha_ejecucion')
-            ->where('estado', $estadoPre)
+        $union = DB::table('solicitudes_combustible as sc')
+            ->leftJoin('users as u', 'u.id', '=', 'sc.solicitante_id')
+            ->select('sc.id', 'sc.codigo', 'sc.numero_vale_ticket as ticket', 'sc.updated_at',
+                DB::raw("'Combustible' as type"), 'sc.estado',
+                'sc.fecha_solicitud as fecha_ejecucion', 'u.name as solicitado_por', 'sc.solicitada_para')
+            ->where('sc.estado', $estadoPre)
             ->unionAll($union);
 
         $total = DB::query()->fromSub($union, 'u')->count();
@@ -219,6 +233,8 @@ class DashboardService
                 'type' => $s->type,
                 'status' => $s->estado,
                 'fecha_ejecucion' => $s->fecha_ejecucion,
+                'solicitado_por' => $s->solicitado_por,
+                'solicitada_para' => $s->solicitada_para,
             ]);
 
         return new LengthAwarePaginator(

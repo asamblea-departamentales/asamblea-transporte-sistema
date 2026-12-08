@@ -692,7 +692,10 @@
                     @endif
                 </div>
                 <div class="liq-meta">
-                    {{ $item['vehiculo'] ?? '—' }} &middot; {{ $item['solicitante'] ?? '—' }}
+                    {{ $item['vehiculo'] ?? '—' }} &middot; Solicitado por: {{ $item['solicitado_por'] ?? $item['solicitante'] ?? '—' }}
+                    @if(!empty($item['solicitada_para']))
+                        &middot; Para: <strong>{{ $item['solicitada_para'] }}</strong>
+                    @endif
                     @if(!empty($item['motorista']))
                         &middot; 🚕 {{ $item['motorista'] }}
                     @endif
@@ -1130,9 +1133,15 @@
                     <span class="liq-drawer-row-value">{{ $this->detalleItem['vehiculo'] ?? '—' }}</span>
                 </div>
                 <div class="liq-drawer-row">
-                    <span class="liq-drawer-row-label">Solicitante</span>
-                    <span class="liq-drawer-row-value">{{ $this->detalleItem['solicitante'] ?? '—' }}</span>
+                    <span class="liq-drawer-row-label">Solicitado por</span>
+                    <span class="liq-drawer-row-value">{{ $this->detalleItem['solicitado_por'] ?? $this->detalleItem['solicitante'] ?? '—' }}</span>
                 </div>
+                @if(!empty($this->detalleItem['solicitada_para']))
+                <div class="liq-drawer-row">
+                    <span class="liq-drawer-row-label">Solicitada para</span>
+                    <span class="liq-drawer-row-value">{{ $this->detalleItem['solicitada_para'] }}</span>
+                </div>
+                @endif
                 @if($this->detalleItem['tipo'] !== 'mantenimiento')
                 <div class="liq-drawer-row">
                     <span class="liq-drawer-row-label">Motorista</span>

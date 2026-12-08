@@ -137,9 +137,15 @@
                 <td>{{ optional($r->fecha_realizada)->format('d/m/Y') ?? '—' }}</td>
             </tr>
             <tr>
-                <td>Solicitante</td>
+                <td>Solicitado por</td>
                 <td>{{ $r->solicitante?->name ?? '—' }}</td>
             </tr>
+            @if(!empty($r->solicitada_para))
+            <tr>
+                <td>Solicitada para</td>
+                <td>{{ $r->solicitada_para }}</td>
+            </tr>
+            @endif
             <tr>
                 <td>Aprobado por</td>
                 <td>{{ $r->aprobador?->name ?? '—' }}</td>

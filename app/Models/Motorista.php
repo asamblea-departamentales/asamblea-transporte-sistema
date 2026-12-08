@@ -23,6 +23,7 @@ class Motorista extends Model
         'nombre',
         'dui',
         'telefono',
+        'pin_acceso',
         'activo',
         'user_id',
         'correo',

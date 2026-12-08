@@ -12,8 +12,13 @@
 namespace App\Filament\Resources;
 
 use App\Domain\Solicitudes\Enums\EstadoSolicitudEnum;
+use App\Domain\Solicitudes\Services\SolicitudCombustibleService;
 use App\Filament\Resources\SolicitudCombustibleResource\Pages;
+use App\Helpers\AuditoriaHelper;
+use App\Models\HistorialEstado;
 use App\Models\SolicitudCombustible;
+use Carbon\Carbon;
+use Filament\Actions\StaticAction;
 use Filament\Forms;
 use Filament\Forms\Form;
 use Filament\Notifications\Notification;
@@ -21,6 +26,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\HtmlString;
 
 // Esta clase representa el "recurso" de Solicitudes de Combustible.
 // Un recurso es una pantalla o módulo donde se pueden ver y gestionar solicitudes de combustible.
@@ -121,7 +127,7 @@ class SolicitudCombustibleResource extends Resource
                             $info = "📍 Origen: {$transporte->origen} | 🏁 Destino: {$transporte->destino} | 📝 Motivo: {$transporte->motivo_actividad}";
                             $infoEscaped = htmlspecialchars($info, ENT_QUOTES, 'UTF-8');
 
-                            return new \Illuminate\Support\HtmlString("
+                            return new HtmlString("
                                 <span
                                     class='cursor-help border-b border-dotted border-primary-500 text-primary-600 font-bold'
                                     x-tooltip.raw=\"{$infoEscaped}\"
@@ -213,7 +219,7 @@ class SolicitudCombustibleResource extends Resource
                                     </div>";
                             })->join('');
 
-                            return new \Illuminate\Support\HtmlString("<div style='display: flex; flex-wrap: wrap; gap: 15px;'>{$images}</div>");
+                            return new HtmlString("<div style='display: flex; flex-wrap: wrap; gap: 15px;'>{$images}</div>");
                         }),
                 ])
                 ->collapsible()
@@ -226,7 +232,7 @@ class SolicitudCombustibleResource extends Resource
                         ->label('Auditoría del proceso')
                         ->content(function (SolicitudCombustible $record) {
 
-                            $items = \App\Helpers\AuditoriaHelper::timeline(
+                            $items = AuditoriaHelper::timeline(
                                 'solicitud_combustible',
                                 $record->id
                             );
@@ -287,7 +293,7 @@ class SolicitudCombustibleResource extends Resource
 
                             $html .= '</div>';
 
-                            return new \Illuminate\Support\HtmlString($html);
+                            return new HtmlString($html);
                         })
                         ->columnSpanFull(),
                 ])
@@ -322,7 +328,7 @@ class SolicitudCombustibleResource extends Resource
                         ->label('Historial de estados')
                         ->content(function (SolicitudCombustible $record) {
 
-                            $historial = \App\Models\HistorialEstado::query()
+                            $historial = HistorialEstado::query()
                                 ->where('entidad_tipo', 'solicitud_combustible')
                                 ->where('entidad_id', $record->id)
                                 ->orderBy('created_at') // importante: ascendente para flujo
@@ -387,7 +393,7 @@ class SolicitudCombustibleResource extends Resource
 
                             $html .= '</div>';
 
-                            return new \Illuminate\Support\HtmlString($html);
+                            return new HtmlString($html);
                         })
                         ->columnSpanFull(),
                 ])
@@ -425,7 +431,7 @@ class SolicitudCombustibleResource extends Resource
                         $placa = $record->vehiculo?->placa ?? 'Sin vehículo';
                         $solicitante = $record->solicitante?->name ?? 'Sin solicitante';
                         $fecha = $record->fecha_solicitud
-                            ? \Carbon\Carbon::parse($record->fecha_solicitud)->format('d/m/Y')
+                            ? Carbon::parse($record->fecha_solicitud)->format('d/m/Y')
                             : 'Sin fecha';
 
                         return "Vehículo: {$placa} • {$solicitante} • {$fecha}";
@@ -460,10 +466,18 @@ class SolicitudCombustibleResource extends Resource
                     ->visibleFrom('md'),
 
                 Tables\Columns\TextColumn::make('solicitante.name')
-                    ->label('Solicitante')
+                    ->label('Solicitado por')
                     ->icon('heroicon-m-user')
                     ->searchable()
                     ->sortable()
+                    ->limit(30)
+                    ->toggleable()
+                    ->visibleFrom('lg'),
+
+                Tables\Columns\TextColumn::make('solicitada_para')
+                    ->label('Solicitada para')
+                    ->searchable()
+                    ->placeholder('—')
                     ->limit(30)
                     ->toggleable()
                     ->visibleFrom('lg'),
@@ -577,7 +591,7 @@ class SolicitudCombustibleResource extends Resource
                         ])
                         ->action(function (SolicitudCombustible $record, array $data) {
                             // LLAMADA LIMPIA AL SERVICE
-                            app(\App\Domain\Solicitudes\Services\SolicitudCombustibleService::class)
+                            app(SolicitudCombustibleService::class)
                                 ->observar($record, auth()->id(), $data['observaciones']);
 
                             Notification::make()
@@ -612,9 +626,9 @@ class SolicitudCombustibleResource extends Resource
                             ? 'Esta solicitud está siendo procesada en un Lote de combustible activo'
                             : (! $record->tieneComprobantes() ? 'Debe cargar comprobantes antes de enviar' : 'Enviar a revisión')
                         )
-                        ->action(function (SolicitudCombustible $record, \Filament\Actions\StaticAction $action) {
+                        ->action(function (SolicitudCombustible $record, StaticAction $action) {
                             try {
-                                app(\App\Domain\Solicitudes\Services\SolicitudCombustibleService::class)
+                                app(SolicitudCombustibleService::class)
                                     ->enviarALiquidador($record, auth()->id());
 
                                 Notification::make()

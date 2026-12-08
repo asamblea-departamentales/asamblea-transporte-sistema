@@ -324,7 +324,10 @@
 
                 <div class="sol-card-body">
                     <div class="meta-grid">
-                        <div><div class="meta-label">Solicitante</div><div class="meta-value">{{ $row['solicitante'] }}</div></div>
+                        <div><div class="meta-label">Solicitado por</div><div class="meta-value">{{ $row['solicitado_por'] ?? $row['solicitante'] }}</div></div>
+                        @if(!empty($row['solicitada_para']))
+                        <div><div class="meta-label">Solicitada para</div><div class="meta-value font-semibold">{{ $row['solicitada_para'] }}</div></div>
+                        @endif
                         <div><div class="meta-label">Unidad</div><div class="meta-value">{{ $row['unidad'] }}</div></div>
                         @if($row['tipo'] === 'transporte' && !empty($row['tipo_vehiculo_nombre']))
                         <div><div class="meta-label">Vehículo pedido</div><div class="meta-value">{{ $row['tipo_vehiculo_nombre'] }}</div></div>

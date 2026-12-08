@@ -93,6 +93,8 @@ class BandejaOperativaService
                 'codigo' => $r->codigo,
                 'fecha_ingreso' => optional($r->created_at)?->format('Y-m-d H:i:s'),
                 'solicitante' => $r->solicitante?->name ?? '—',
+                'solicitado_por' => $r->solicitante?->name ?? '—',
+                'solicitada_para' => $r->solicitada_para,
                 'unidad' => $r->unidad?->nombre ?? $r->solicitante?->unidadSolicitante?->nombre ?? '—',
                 'tipo_vehiculo_nombre' => $r->tipo_vehiculo_nombre,
                 'fecha_solicitud' => optional($r->fecha_solicitud)?->format('Y-m-d'),
@@ -129,6 +131,8 @@ class BandejaOperativaService
                 'codigo' => $r->codigo,
                 'fecha_ingreso' => optional($r->created_at)?->format('Y-m-d H:i:s'),
                 'solicitante' => $r->solicitante?->name ?? '—',
+                'solicitado_por' => $r->solicitante?->name ?? '—',
+                'solicitada_para' => $r->solicitada_para,
                 'unidad' => $r->solicitante?->unidadSolicitante?->nombre ?? '—',
                 'detalle' => $r->destino_actividad ?? 'Solicitud de combustible',
                 'prioridad' => $this->enumValue($r->prioridad),
@@ -168,6 +172,8 @@ class BandejaOperativaService
                 'codigo' => $r->codigo,
                 'fecha_ingreso' => optional($r->created_at)?->format('Y-m-d H:i:s'),
                 'solicitante' => $r->solicitante?->name ?? '—',
+                'solicitado_por' => $r->solicitante?->name ?? '—',
+                'solicitada_para' => $r->solicitada_para,
                 'unidad' => $r->solicitante?->unidadSolicitante?->nombre ?? '—',
                 'detalle' => $r->tipoMantenimiento?->nombre
                     ? $r->tipoMantenimiento->nombre.' - '.$r->detalle
