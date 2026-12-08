@@ -96,7 +96,7 @@ export default function TransportStep3Page() {
         tipo_vehiculo: wizardData.tipoVehiculo || "sedan",
         fecha_salida: `${fechaStr}T${horaFinal}`,
         hora_salida: horaStr,
-        fecha_retorno: `${fechaStr}T23:59:59`,
+        fecha_retorno: null,
         destino_adicional: destinosValidos.slice(1).map((d) => d.address).join(" | ") || null,
         motivo_actividad: `Soli. Transporte - ${wizardData.encargado}`,
         cantidad_personas: parseInt(wizardData.pasajeros || "1"),
