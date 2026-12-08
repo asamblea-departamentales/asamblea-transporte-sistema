@@ -52,6 +52,8 @@ export type Request = {
   codigo: string;
   unidad_solicitante_id: number;
   solicitante_id: number;
+  solicitado_por?: string | null;
+  solicitada_para?: string | null;
   motivo_actividad: string;
   origen: string;
   destino: string;
@@ -121,6 +123,7 @@ export type CreateRequestPayload = {
   tipo_vehiculo: string;
   encargado: string;
   subencargado?: string | null;
+  solicitada_para?: string | null;
   origen_lat?: number | null;
   origen_lng?: number | null;
   destino_lat?: number | null;

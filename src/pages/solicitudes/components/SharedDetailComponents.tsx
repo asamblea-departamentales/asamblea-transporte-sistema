@@ -9,6 +9,8 @@ export type GenericRequest = {
   codigo: string;
   estado: string;
   solicitante_id?: number | string;
+  solicitado_por?: string | null;
+  solicitada_para?: string | null;
   created_at?: string;
   updated_at?: string;
   solicitante?: { id?: number | string; name?: string; nombre?: string };

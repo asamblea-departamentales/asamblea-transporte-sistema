@@ -2,6 +2,7 @@ import { useState } from "react";
 import { NavLink, useNavigate, useLocation } from "react-router-dom";
 import logo from "../assets/asamble.png";
 import { useAuth } from "../auth/AuthContext";
+import { formatRoleLabel } from "../services/auth.service";
 import { useNotifications } from "../notifications/NotificationContext";
 import { cn } from "../lib/utils";
 import { GlobalLoading } from "../components/GlobalLoading";
@@ -144,7 +145,7 @@ export default function Sidebar({ open, onClose, onOpen }: Props) {
                 <Avatar initial={initial} size="md" />
                 <div className="min-w-0 flex-1">
                   <p className="text-[13px] font-bold text-white truncate leading-tight tracking-wide">{user?.name || "Usuario"}</p>
-                  <p className="text-[11px] font-medium text-[#86a8e7] truncate mt-0.5">{user?.roles?.[0] || "Administrador"}</p>
+                  <p className="text-[11px] font-medium text-[#86a8e7] truncate mt-0.5">{formatRoleLabel(user?.roles?.[0])}</p>
                 </div>
               </div>
               <div className="relative flex-shrink-0">

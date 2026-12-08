@@ -13,6 +13,8 @@ export type CombinedRequest = {
   fecha_salida: string; origen: string; destino: string; modulo: Modulo;
   unidad?: { id: number; nombre: string };
   solicitante?: { id: number; name: string; email: string };
+  solicitado_por?: string | null;
+  solicitada_para?: string | null;
   motorista?: { id: number; nombre: string } | null;
   vehiculo?: { id: number; placa: string } | null;
   _raw: Record<string, unknown>;
@@ -44,6 +46,8 @@ export function normalizeTransporte(value: Request): CombinedRequest {
   return {
     id: value.id, codigo: value.codigo, destino: value.destino, fecha_salida: value.fecha_salida,
     estado: value.estado, origen: value.origen, unidad: value.unidad, solicitante: person(value.solicitante),
+    solicitado_por: value.solicitado_por ?? value.solicitante?.name ?? null,
+    solicitada_para: value.solicitada_para ?? null,
     modulo: "transporte", motorista: value.motorista,
     vehiculo: value.vehiculo ? { id: value.vehiculo.id, placa: value.vehiculo.placa } : null,
     created_at: value.created_at || value.fecha_salida, updated_at: value.updated_at, _raw: toRecord(value),
@@ -54,6 +58,8 @@ export function normalizeMantenimiento(value: MantenimientoItem): CombinedReques
   return {
     id: value.id, codigo: value.codigo, destino: value.destino, fecha_salida: value.fecha_salida,
     estado: value.estado, origen: value.origen, unidad: value.unidad, solicitante: person(value.solicitante),
+    solicitado_por: value.solicitado_por ?? value.solicitante?.name ?? null,
+    solicitada_para: value.solicitada_para ?? null,
     modulo: "mantenimiento", motorista: value.motorista,
     vehiculo: value.vehiculo ? { id: value.vehiculo.id, placa: value.vehiculo.placa } : null,
     created_at: value.created_at || value.fecha_salida, updated_at: value.updated_at, _raw: toRecord(value),
@@ -64,6 +70,8 @@ export function normalizeCombustible(value: SolicitudCombustibleNormalizada): Co
   return {
     id: value.id, codigo: value.codigo, destino: value.destino, fecha_salida: value.fecha_salida,
     estado: value.estado, origen: value.origen, unidad: value.unidad, solicitante: person(value.solicitante ?? undefined),
+    solicitado_por: value.solicitado_por ?? value.solicitante?.name ?? null,
+    solicitada_para: value.solicitada_para ?? null,
     modulo: "combustible", motorista: value.motorista, vehiculo: value.vehiculo,
     created_at: value.created_at || value.fecha_salida, updated_at: value.updated_at, _raw: toRecord(value),
   };

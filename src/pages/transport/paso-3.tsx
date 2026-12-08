@@ -1,6 +1,7 @@
 // src/pages/transport/paso-3.tsx
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
 import { createRequest } from "../../services/requests.service";
 import { geocodeAddress } from "../../lib/geo";
 import SuccessScreen from "../../components/transport/SuccessScreen";
@@ -13,6 +14,7 @@ import { getTodayLocal } from "../../lib/format";
 
 export default function TransportStep3Page() {
   const navigate = useNavigate();
+  const { user } = useAuth();
 
   const submittedRef = useRef(false);
 
@@ -100,7 +102,8 @@ export default function TransportStep3Page() {
         cantidad_personas: parseInt(wizardData.pasajeros || "1"),
         origen: wizardData.origen || "Sin origen",
         subencargado: wizardData.subencargado,
-        unidad_solicitante_id: 1,
+        solicitada_para: wizardData.solicitadaPara?.trim() || null,
+        unidad_solicitante_id: user?.unidad?.id ?? 1,
         prioridad: "media",
         origen_lat: origenCoords?.lat,
         origen_lng: origenCoords?.lng,
@@ -188,6 +191,18 @@ export default function TransportStep3Page() {
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Pasajeros</span>
               <p className="text-[13px] font-bold text-slate-700">{wizardData.pasajeros} personas</p>
             </div>
+            {user?.name && (
+              <div className="space-y-1">
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Solicitado por</span>
+                <p className="text-[13px] font-bold text-slate-700">{user.name}</p>
+              </div>
+            )}
+            {wizardData.solicitadaPara?.trim() && (
+              <div className="space-y-1">
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Solicitada para</span>
+                <p className="text-[13px] font-bold text-blue-700">{wizardData.solicitadaPara.trim()}</p>
+              </div>
+            )}
           </div>
         </div>
 

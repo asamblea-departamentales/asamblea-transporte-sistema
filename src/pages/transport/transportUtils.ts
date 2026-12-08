@@ -23,6 +23,7 @@ export type WizardData = {
   hora?: string;
   encargado?: string;
   subencargado?: string;
+  solicitadaPara?: string;
   pasajeros?: string;
   origen?: string;
   origenLat?: number;

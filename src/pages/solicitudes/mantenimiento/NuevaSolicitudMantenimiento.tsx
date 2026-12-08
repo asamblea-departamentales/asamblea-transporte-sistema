@@ -1,5 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../auth/AuthContext";
+import { puedeIndicarSolicitadaPara } from "../../../services/auth.service";
 import TransportWizard from "../../../components/ui/TransportWizard";
 import { Label, SelectInput, Spinner, SectionTitle, FieldError, inputCls } from "../Combustible/components/FormUI";
 import { api } from "../../../lib/api";
@@ -24,6 +26,7 @@ interface FormData {
   detalle: string;
   fecha_sugerida: string;
   costo_estimado: string;
+  solicitada_para: string;
   observaciones: string;
 }
 
@@ -34,6 +37,7 @@ const INITIAL: FormData = {
   detalle: "",
   fecha_sugerida: "",
   costo_estimado: "",
+  solicitada_para: "",
   observaciones: "",
 };
 
@@ -287,7 +291,7 @@ function Step1({
   );
 }
 
-function Step2({ data, update, errors }: { data: FormData; update: (k: keyof FormData, v: string) => void; errors: Partial<Record<keyof FormData, string>> }) {
+function Step2({ data, update, errors, esBancada = false, solicitanteNombre }: { data: FormData; update: (k: keyof FormData, v: string) => void; errors: Partial<Record<keyof FormData, string>>; esBancada?: boolean; solicitanteNombre?: string }) {
   return (
     <div className="space-y-5">
       <div>
@@ -301,6 +305,26 @@ function Step2({ data, update, errors }: { data: FormData; update: (k: keyof For
         />
         <FieldError msg={errors.detalle} />
       </div>
+
+      {esBancada && (
+        <div>
+          <Label required>Solicitada para</Label>
+          <input
+            type="text"
+            maxLength={255}
+            value={data.solicitada_para}
+            onChange={(e) => update("solicitada_para", e.target.value)}
+            placeholder="Ej: Dip. Nombre y Apellido"
+            className={inputCls(errors.solicitada_para)}
+          />
+          {solicitanteNombre && (
+            <p className="mt-1 text-[11px] text-slate-400">
+              Se registrará como solicitada por {solicitanteNombre} para esta persona.
+            </p>
+          )}
+          <FieldError msg={errors.solicitada_para} />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>
@@ -349,10 +373,11 @@ function Step2({ data, update, errors }: { data: FormData; update: (k: keyof For
   );
 }
 
-function Step3({ data, vehiculos, tiposMantenimiento }: {
+function Step3({ data, vehiculos, tiposMantenimiento, solicitanteNombre }: {
   data: FormData;
   vehiculos: Catalogo[];
   tiposMantenimiento: Catalogo[];
+  solicitanteNombre?: string;
 }) {
   const vehiculo = vehiculos.find((v) => String(v.id) === data.vehiculo_id)?.label ?? "";
   const tipoMant = tiposMantenimiento.find((t) => String(t.id) === data.veh_tipo_mantenimiento_id)?.label ?? "";
@@ -373,6 +398,8 @@ function Step3({ data, vehiculos, tiposMantenimiento }: {
         </div>
 
         <div className="space-y-1">
+          {solicitanteNombre && <ReviewRow label="Solicitado por" value={solicitanteNombre} />}
+          {data.solicitada_para.trim() && <ReviewRow label="Solicitada para" value={data.solicitada_para.trim()} />}
           <ReviewRow label="Vehículo" value={vehiculo} />
           <ReviewRow label="Operación" value={tipoMant} />
           <ReviewRow label="Categoría" value={data.tipo_solicitud === "taller" ? "Mecánica / Taller" : "Llantas / Neumáticos"} />
@@ -407,7 +434,7 @@ function Step3({ data, vehiculos, tiposMantenimiento }: {
 }
 
 // ─── Validation ───────────────────────────────────────────────────────────────
-function validate(step: number, data: FormData): Partial<Record<keyof FormData, string>> {
+function validate(step: number, data: FormData, requireSolicitadaPara = false): Partial<Record<keyof FormData, string>> {
   const e: Partial<Record<keyof FormData, string>> = {};
 
   if (step === 1) {
@@ -418,6 +445,7 @@ function validate(step: number, data: FormData): Partial<Record<keyof FormData, 
 
   if (step === 2) {
     if (!data.detalle.trim()) e.detalle = "Brinde una explicación detallada del servicio.";
+    if (requireSolicitadaPara && !data.solicitada_para.trim()) e.solicitada_para = "Indique para quién se solicita el mantenimiento.";
     if (!data.fecha_sugerida) e.fecha_sugerida = "Defina la fecha requerida.";
   }
 
@@ -427,6 +455,8 @@ function validate(step: number, data: FormData): Partial<Record<keyof FormData, 
 // ─── Main Page ────────────────────────────────────────────────────────────────
 export default function NuevaSolicitudMantenimiento() {
   const navigate  = useNavigate();
+  const { user } = useAuth();
+  const esBancada = puedeIndicarSolicitadaPara(user);
   const [step, setStep]       = useState(1);
   const [data, setData]       = useState<FormData>(INITIAL);
   const [errors, setErrors]   = useState<Partial<Record<keyof FormData, string>>>({});
@@ -496,7 +526,7 @@ export default function NuevaSolicitudMantenimiento() {
   }, []);
 
   const handleNext = () => {
-    const errs = validate(step, data);
+    const errs = validate(step, data, esBancada);
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
     setErrors({});
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -520,6 +550,7 @@ export default function NuevaSolicitudMantenimiento() {
         detalle:                   data.detalle,
         fecha_sugerida:            data.fecha_sugerida,
         costo_estimado:            data.costo_estimado ? parseFloat(data.costo_estimado) : null,
+        solicitada_para:           esBancada && data.solicitada_para.trim() ? data.solicitada_para.trim() : null,
         observaciones:             data.observaciones || null,
       });
 
@@ -621,12 +652,13 @@ export default function NuevaSolicitudMantenimiento() {
               loadingCatalogos={catalogos.loading}
             />
           )}
-          {step === 2 && <Step2 data={data} update={update} errors={errors} />}
+          {step === 2 && <Step2 data={data} update={update} errors={errors} esBancada={esBancada} solicitanteNombre={user?.name} />}
           {step === 3 && (
             <Step3
               data={data}
               vehiculos={catalogos.vehiculos}
               tiposMantenimiento={catalogos.tiposMantenimiento}
+              solicitanteNombre={user?.name}
             />
           )}
         </div>

@@ -91,9 +91,18 @@ export function RequestTable({ requests, expandedId, onToggleExpand, onCancelTar
                         </div>
                         <div className="h-8 w-px bg-slate-200" />
                         <div>
-                          <span className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Usuario</span>
-                          <span className="font-bold text-slate-800">{req.solicitante?.name ?? "—"}</span>
+                          <span className="block text-[10px] font-extrabold uppercase tracking-widest text-slate-400">Solicitado por</span>
+                          <span className="font-bold text-slate-800">{req.solicitado_por ?? req.solicitante?.name ?? "—"}</span>
                         </div>
+                        {req.solicitada_para && (
+                          <>
+                            <div className="h-8 w-px bg-slate-200" />
+                            <div>
+                              <span className="block text-[10px] font-extrabold uppercase tracking-widest text-blue-500">Solicitada para</span>
+                              <span className="font-bold text-blue-700">{req.solicitada_para}</span>
+                            </div>
+                          </>
+                        )}
                       </div>
 
                       <div className="flex gap-2.5">

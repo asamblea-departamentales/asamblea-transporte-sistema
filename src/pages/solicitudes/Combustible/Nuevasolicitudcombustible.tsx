@@ -1,5 +1,7 @@
 import { useState, useCallback, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../../auth/AuthContext";
+import { puedeIndicarSolicitadaPara } from "../../../services/auth.service";
 
 import { getVehiculos, getMotoristas, getSolicitudesTransporteAsociables, crearSolicitudCombustible } from "../../../services/combustible.service";
 import type { CrearSolicitudCombustiblePayload } from "../../../services/combustible.service";
@@ -24,6 +26,8 @@ import { Step3 } from "./components/Step3Revision";
 
 export default function NuevaSolicitudCombustible() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const esBancada = puedeIndicarSolicitadaPara(user);
 
   // ── Estado del stepper ────────────────────────────────────────────────────
   const [step, setStep]           = useState(1);
@@ -102,7 +106,7 @@ export default function NuevaSolicitudCombustible() {
 
   // ── Navegación entre steps ────────────────────────────────────────────────
   const handleNext = () => {
-    const errs = validate(step, data);
+    const errs = validate(step, data, esBancada);
     if (Object.keys(errs).length > 0) { setErrors(errs); return; }
     setErrors({});
     setStep((s) => s + 1);
@@ -130,6 +134,7 @@ export default function NuevaSolicitudCombustible() {
       if (data.motorista_id)            payload.motorista_id = parseInt(data.motorista_id);
       if (data.fecha_inicio_periodo)    payload.fecha_inicio_periodo = data.fecha_inicio_periodo;
       if (data.fecha_fin_periodo)       payload.fecha_fin_periodo = data.fecha_fin_periodo;
+      if (esBancada && data.solicitada_para.trim()) payload.solicitada_para = data.solicitada_para.trim();
       if (data.observaciones.trim())    payload.observaciones = data.observaciones.trim();
 
       const resp = await crearSolicitudCombustible(payload);
@@ -226,8 +231,8 @@ export default function NuevaSolicitudCombustible() {
             {step === 1 && (
               <Step1 data={data} update={update} updateMultiple={updateMultiple} errors={errors} catalogos={catalogos} />
             )}
-            {step === 2 && <Step2 data={data} update={update} errors={errors} />}
-            {step === 3 && <Step3 data={data} catalogos={catalogos} />}
+            {step === 2 && <Step2 data={data} update={update} errors={errors} esBancada={esBancada} solicitanteNombre={user?.name} />}
+            {step === 3 && <Step3 data={data} catalogos={catalogos} solicitanteNombre={user?.name} />}
           </div>
             {/* Navegación inferior */}
             <div className="flex flex-col-reverse gap-2.5 sm:flex-row sm:items-center sm:justify-between px-5 py-4 bg-slate-50/50 border-t border-slate-100">

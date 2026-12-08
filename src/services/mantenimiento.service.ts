@@ -16,6 +16,8 @@ export type SolicitudMantenimiento = {
   codigo: string;
   unidad_solicitante_id: number;
   solicitante_id: number;
+  solicitado_por?: string | null;
+  solicitada_para?: string | null;
   descripcion: string;
   // La API puede devolver el tipo como objeto relacionado o como string
   tipo_mantenimiento?: TipoMantenimiento | string | null;

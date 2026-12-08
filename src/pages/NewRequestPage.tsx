@@ -63,7 +63,7 @@ const MODULE_DEFINITIONS: ModuleCard[] = [
     description: "Solicitudes de transporte institucional, asignación de vehículos y seguimiento en tiempo real.",
     href:        "/solicitudes/transporte/paso-1",
     accent:      "blue",
-    allowedRoles: ["solicitante", "admin", "supervisor", "jefe"],
+    allowedRoles: ["solicitante", "propietario_vehiculo", "bancada", "admin", "supervisor", "jefe"],
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
         <path d="M6.5 15.5h11M7.5 6.5h9l1.6 4.8c.26.78.4 1.6.4 2.42V17a2 2 0 0 1-2 2h-.5a2 2 0 0 1-4 0h-4a2 2 0 0 1-4 0H5a2 2 0 0 1-2-2v-3.28c0-.82.14-1.64.4-2.42L5 6.5h2.5Z" strokeLinejoin="round" />
@@ -77,7 +77,7 @@ const MODULE_DEFINITIONS: ModuleCard[] = [
     description: "Solicitudes de combustible, control de consumo y validación de entregas institucionales.",
     href:        "/solicitudes/combustible/nueva",
     accent:      "amber",
-    allowedRoles: ["admin", "supervisor", "jefe"],
+    allowedRoles: ["propietario_vehiculo", "bancada", "admin", "supervisor", "jefe"],
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
         <path d="M7 3h8v18H7V3Z" strokeLinejoin="round" />
@@ -93,7 +93,7 @@ const MODULE_DEFINITIONS: ModuleCard[] = [
     description: "Registro de mantenimientos preventivos y correctivos, historial completo y control de aprobaciones.",
     href:        "/solicitudes/mantenimiento/nueva",
     accent:      "emerald",
-    allowedRoles: ["admin", "supervisor", "jefe"],
+    allowedRoles: ["propietario_vehiculo", "bancada", "admin", "supervisor", "jefe"],
     icon: (
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
         <path d="M20 7l-7 7-4-4 7-7 4 4Z" strokeLinejoin="round" />
@@ -217,12 +217,16 @@ function EmptyState() {
 export default function NewRequestPage() {
   const navigate    = useNavigate();
   const { user }    = useAuth();
-  const userRoles   = user?.roles ?? [];
+  const userRoles   = (user?.roles ?? []).map((r) => r.trim().toLowerCase());
 
   const visibleModules = MODULE_DEFINITIONS.filter(m => {
       // Si es super admin o admin informático, siempre puede ver todos los módulos
-      if (userRoles.some(r => ["admin", "superadmin", "super_admin"].includes(r.toLowerCase()))) {
+      if (userRoles.some(r => ["admin", "superadmin", "super_admin"].includes(r))) {
         return true;
+      }
+      // Si el backend envía los permisos efectivos de solicitud (incluye propietario_vehiculo y bancada)
+      if (user?.permisos_solicitud) {
+        return user.permisos_solicitud[m.key] === true;
       }
       // Si el usuario tiene unidad asignada, verifica los permisos dinámicos de esa unidad
       if (user?.unidad) {

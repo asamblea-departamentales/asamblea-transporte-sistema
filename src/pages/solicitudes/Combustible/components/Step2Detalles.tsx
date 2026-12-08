@@ -7,11 +7,13 @@ import { cn } from "../../../../lib/utils";
 // ══════════════════════════════════════════════════════════════════════════════
 
 export function Step2({
-  data, update, errors,
+  data, update, errors, esBancada = false, solicitanteNombre,
 }: {
   data: FormData;
   update: (k: keyof FormData, v: string) => void;
   errors: Partial<Record<keyof FormData, string>>;
+  esBancada?: boolean;
+  solicitanteNombre?: string;
 }) {
   return (
     <div className="space-y-6">
@@ -30,6 +32,26 @@ export function Step2({
         />
         <FieldError msg={errors.destino_actividad} />
       </div>
+
+      {esBancada && (
+        <div>
+          <Label required>Solicitada para</Label>
+          <input
+            type="text"
+            maxLength={255}
+            value={data.solicitada_para}
+            onChange={(e) => update("solicitada_para", e.target.value)}
+            placeholder="Ej: Dip. Nombre y Apellido"
+            className={inputCls(errors.solicitada_para)}
+          />
+          {solicitanteNombre && (
+            <p className="mt-1 text-[11px] text-slate-400">
+              Se registrará como solicitada por {solicitanteNombre} para esta persona.
+            </p>
+          )}
+          <FieldError msg={errors.solicitada_para} />
+        </div>
+      )}
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <div>

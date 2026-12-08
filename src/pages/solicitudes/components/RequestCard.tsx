@@ -47,6 +47,14 @@ export function RequestCard({ req, isExpanded, onToggle, onCancel }: {
             <span className="h-1.5 w-1.5 flex-shrink-0 rounded-full bg-slate-900" aria-hidden="true" />
             <span className="truncate">{req.destino}</span>
           </div>
+          {req.solicitada_para && (
+            <div className="pt-1.5 mt-1.5 border-t border-slate-200/70 text-xs text-slate-600">
+              <span className="font-bold text-blue-700">Para: {req.solicitada_para}</span>
+              {(req.solicitado_por ?? req.solicitante?.name) && (
+                <span className="text-slate-400"> · por {req.solicitado_por ?? req.solicitante?.name}</span>
+              )}
+            </div>
+          )}
         </div>
 
         <span className={`mt-4 ml-auto flex w-fit items-center gap-1 text-xs font-bold transition-colors ${isExpanded ? "text-indigo-600" : "text-slate-400"}`}>

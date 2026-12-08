@@ -28,6 +28,7 @@ export interface FormData {
   fecha_inicio_periodo: string;
   fecha_fin_periodo: string;
   cantidad_combustible: string;
+  solicitada_para: string;
   observaciones: string;
 }
 
@@ -44,6 +45,7 @@ export const INITIAL: FormData = {
   fecha_inicio_periodo: "",
   fecha_fin_periodo: "",
   cantidad_combustible: "",
+  solicitada_para: "",
   observaciones: "",
 };
 
@@ -62,7 +64,7 @@ export const estadoTransporteColor: Record<string, string> = {
 // VALIDACIÓN
 // ══════════════════════════════════════════════════════════════════════════════
 
-export function validate(step: number, data: FormData): Partial<Record<keyof FormData, string>> {
+export function validate(step: number, data: FormData, requireSolicitadaPara = false): Partial<Record<keyof FormData, string>> {
   const e: Partial<Record<keyof FormData, string>> = {};
 
   if (step === 1) {
@@ -72,6 +74,8 @@ export function validate(step: number, data: FormData): Partial<Record<keyof For
   if (step === 2) {
     if (!data.destino_actividad.trim())
       e.destino_actividad = "El destino o actividad es requerido.";
+    if (requireSolicitadaPara && !data.solicitada_para.trim())
+      e.solicitada_para = "Indique para quién se solicita el combustible.";
     if (!data.fecha_solicitud)
       e.fecha_solicitud = "La fecha de solicitud es requerida.";
     if (!data.cantidad_combustible || isNaN(Number(data.cantidad_combustible)) || Number(data.cantidad_combustible) <= 0 || !Number.isInteger(Number(data.cantidad_combustible)))

@@ -89,6 +89,8 @@ export type SolicitudCombustible = {
   motorista_id?: number | null;
   solicitud_transporte_id?: number | null;
   solicitante_id: number;
+  solicitado_por?: string | null;
+  solicitada_para?: string | null;
   aprobador_id?: number | null;
   asignado_por?: number | null;
   contrato_id?: number | null;
@@ -171,6 +173,7 @@ export type CrearSolicitudCombustiblePayload = {
   solicitud_transporte_id?: number;
   fecha_inicio_periodo?: string;
   fecha_fin_periodo?: string;
+  solicitada_para?: string;
   observaciones?: string;
 };
 

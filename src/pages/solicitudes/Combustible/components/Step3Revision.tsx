@@ -5,7 +5,7 @@ import { ReviewRow, SectionTitle } from "./FormUI";
 // STEP 3 — Revisión + confirmación
 // ══════════════════════════════════════════════════════════════════════════════
 
-export function Step3({ data, catalogos }: { data: FormData; catalogos: CatalogosState }) {
+export function Step3({ data, catalogos, solicitanteNombre }: { data: FormData; catalogos: CatalogosState; solicitanteNombre?: string }) {
   const vehiculo  = catalogos.vehiculos.find((v) => String(v.id) === data.vehiculo_id);
   const vehiculoLabel = vehiculo?.label ?? "";
 
@@ -30,6 +30,8 @@ export function Step3({ data, catalogos }: { data: FormData; catalogos: Catalogo
 
         <div>
           {solTransporte && <ReviewRow label="Solicitud transporte" value={solTransporte.codigo} />}
+          {solicitanteNombre && <ReviewRow label="Solicitado por" value={solicitanteNombre} />}
+          {data.solicitada_para.trim() && <ReviewRow label="Solicitada para" value={data.solicitada_para.trim()} />}
           <ReviewRow label="Vehículo"       value={vehiculoLabel} />
           <ReviewRow label="Motorista"       value={motoristaNombre} />
           <ReviewRow label="Destino"         value={data.destino_actividad} />

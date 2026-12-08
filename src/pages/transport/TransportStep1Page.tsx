@@ -1,6 +1,8 @@
 // src/pages/transport/TransportStep1Page.tsx
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { useAuth } from "../../auth/AuthContext";
+import { puedeIndicarSolicitadaPara } from "../../services/auth.service";
 import { cn } from "../../lib/utils";
 import { getTodayLocal } from "../../lib/format";
 import { transportDraftStorage } from "./useTransportDraft";
@@ -15,6 +17,7 @@ type FormState = {
   hora: string;
   encargado: string;
   subencargado: string;
+  solicitadaPara: string;
   pasajeros: string;
 };
 
@@ -40,7 +43,7 @@ function calcMinTime(): string {
 
 // ─── Validation ───────────────────────────────────────────────────────────────
 
-function validate(form: FormState): FieldErrors {
+function validate(form: FormState, requireSolicitadaPara: boolean): FieldErrors {
   const errs: FieldErrors = {};
   const today = getTodayLocal();
 
@@ -61,6 +64,9 @@ function validate(form: FormState): FieldErrors {
     errs.encargado = "El nombre del encargado es requerido.";
   else if (form.encargado.trim().length < 3)
     errs.encargado = "Ingrese un nombre válido (mín. 3 caracteres).";
+
+  if (requireSolicitadaPara && !form.solicitadaPara.trim())
+    errs.solicitadaPara = "Indique para quién se solicita el servicio.";
 
   if (!form.pasajeros)
     errs.pasajeros = "Indique el número de pasajeros.";
@@ -118,13 +124,15 @@ const WIZARD_STEPS = [
 
 function getInitialForm(): FormState {
   const fallback: FormState = {
-    tipoVehiculo: "", fecha: "", hora: "", encargado: "", subencargado: "", pasajeros: "",
+    tipoVehiculo: "", fecha: "", hora: "", encargado: "", subencargado: "", solicitadaPara: "", pasajeros: "",
   };
   const saved = transportDraftStorage.read();
   return saved ? { ...fallback, ...saved } : fallback;
 }
 export default function TransportStep1Page() {
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const esBancada = puedeIndicarSolicitadaPara(user);
   const today    = getTodayLocal();
 
   const [form, setForm] = useState<FormState>(getInitialForm);
@@ -135,14 +143,14 @@ export default function TransportStep1Page() {
   const set = <K extends keyof FormState>(k: K, v: FormState[K]) => {
     setForm((previous) => {
       const next = { ...previous, [k]: v };
-      if (submitted) setErrors(validate(next));
+      if (submitted) setErrors(validate(next, esBancada));
       return next;
     });
   };
 
   function handleNext() {
     setSubmitted(true);
-    const errs = validate(form);
+    const errs = validate(form, esBancada);
     setErrors(errs);
     if (Object.keys(errs).length) {
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -151,9 +159,10 @@ export default function TransportStep1Page() {
     transportDraftStorage.write({
       ...transportDraftStorage.read(),
       ...form,
-      encargado:    form.encargado.trim(),
-      subencargado: form.subencargado.trim(),
-      tipoVehiculo: form.tipoVehiculo || undefined,
+      encargado:      form.encargado.trim(),
+      subencargado:   form.subencargado.trim(),
+      solicitadaPara: esBancada ? form.solicitadaPara.trim() : undefined,
+      tipoVehiculo:   form.tipoVehiculo || undefined,
     });
     navigate("/solicitudes/transporte/paso-2");
   }
@@ -372,6 +381,25 @@ export default function TransportStep1Page() {
                 className={inputCls()}
               />
             </div>
+
+            {/* Solicitada para (rol bancada) */}
+            {esBancada && (
+              <div className="sm:col-span-2">
+                <Label required>Solicitada para</Label>
+                <input
+                  type="text"
+                  maxLength={255}
+                  value={form.solicitadaPara}
+                  onChange={e => set("solicitadaPara", e.target.value)}
+                  placeholder="Ej: Dip. Nombre y Apellido"
+                  className={inputCls(submitted ? errors.solicitadaPara : undefined)}
+                />
+                <p className="mt-1 text-[11px] text-slate-400">
+                  La solicitud quedará registrada a nombre tuyo ({user?.name}) e indicará que fue solicitada para esta persona.
+                </p>
+                <FieldError msg={submitted ? errors.solicitadaPara : undefined} />
+              </div>
+            )}
 
             {/* Pasajeros */}
             <div>
