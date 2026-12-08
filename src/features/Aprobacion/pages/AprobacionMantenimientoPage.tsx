@@ -72,10 +72,22 @@ export default function AprobacionMantenimientoPage() {
               <User size={18} className="text-slate-500" />
             </div>
             <div>
-              <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Solicitante</p>
-              <p className="font-semibold text-slate-800">{typeof data.solicitante === 'object' ? (data.solicitante as { name?: string })?.name : data.solicitante || 'No especificado'}</p>
+              <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Solicitado por</p>
+              <p className="font-semibold text-slate-800">{data.solicitado_por || (typeof data.solicitante === 'object' ? (data.solicitante as { name?: string })?.name : data.solicitante) || 'No especificado'}</p>
             </div>
           </div>
+
+          {data.solicitada_para && (
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-full bg-indigo-50 flex items-center justify-center shrink-0">
+                <User size={18} className="text-indigo-600" />
+              </div>
+              <div>
+                <p className="text-xs text-indigo-500 font-bold uppercase tracking-wider mb-1">Solicitada para</p>
+                <p className="font-semibold text-indigo-700">{data.solicitada_para}</p>
+              </div>
+            </div>
+          )}
 
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-full bg-slate-100 flex items-center justify-center shrink-0">

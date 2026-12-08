@@ -16,9 +16,16 @@ export const ColumnaCombustibleSolicitud: React.FC<ColumnaCombustibleSolicitudPr
       
       <div className="space-y-5 flex-1">
         <div>
-          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Solicitante</p>
-          <p className="text-sm text-slate-800 font-medium">{solicitud.solicitante}</p>
+          <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Solicitado por</p>
+          <p className="text-sm text-slate-800 font-medium">{solicitud.solicitado_por || solicitud.solicitante}</p>
         </div>
+
+        {solicitud.solicitada_para && (
+          <div>
+            <p className="text-[11px] font-bold text-indigo-500 uppercase tracking-wider mb-1">Solicitada para</p>
+            <p className="text-sm text-indigo-700 font-semibold">{solicitud.solicitada_para}</p>
+          </div>
+        )}
         
         <div>
           <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">

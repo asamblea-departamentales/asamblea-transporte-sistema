@@ -5,6 +5,7 @@ interface DatosSolicitudCardProps {
   isCombustibleView: boolean;
   isMantenimientoView: boolean;
   solicitanteName: string;
+  solicitadaPara?: string | null;
   prioridadRaw: string;
   prioridad: string;
   destino: string;
@@ -28,6 +29,7 @@ export const DatosSolicitudCard = ({
   isCombustibleView,
   isMantenimientoView,
   solicitanteName,
+  solicitadaPara,
   prioridadRaw,
   prioridad,
   destino,
@@ -61,8 +63,14 @@ export const DatosSolicitudCard = ({
       <div className="space-y-4">
         <div className="flex justify-between items-start gap-4">
           <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Solicitante</p>
+            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Solicitado por</p>
             <p className="text-sm text-slate-800 font-medium">{solicitanteName}</p>
+            {solicitadaPara && (
+              <div className="mt-2">
+                <p className="text-[11px] font-bold text-indigo-500 uppercase tracking-wider mb-0.5">Solicitada para</p>
+                <p className="text-sm text-indigo-700 font-semibold">{solicitadaPara}</p>
+              </div>
+            )}
           </div>
           <div className="text-right">
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Prioridad</p>

@@ -48,7 +48,7 @@ export const HistorialPage: React.FC = () => {
         const status = typeof req.status === 'string' ? req.status : '';
         
         // Expandir búsqueda a más campos para mejor UX
-        const searchStr = `${code} ${type} ${status} ${req.solicitante || ''} ${req.destino || ''}`.toLowerCase();
+        const searchStr = `${code} ${type} ${status} ${req.solicitado_por || req.solicitante || ''} ${req.solicitada_para || ''} ${req.destino || ''}`.toLowerCase();
         return searchStr.includes(lowerSearch);
       });
     }

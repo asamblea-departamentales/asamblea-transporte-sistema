@@ -191,7 +191,8 @@ export default function HistorialDetallePage() {
   const canAddDestino = isTransporteView && status === 'en_ejecucion';
 
   // Valores a mostrar
-  const solicitanteName = raw.solicitante?.name || raw.solicitante?.nombre || (typeof raw.solicitante === 'string' ? raw.solicitante : '') || comp.solicitante || 'N/A';
+  const solicitanteName = raw.solicitado_por || raw.solicitante?.name || raw.solicitante?.nombre || (typeof raw.solicitante === 'string' ? raw.solicitante : '') || comp.solicitado_por || comp.solicitante || 'N/A';
+  const solicitadaPara = raw.solicitada_para || comp.solicitada_para || null;
   const destino = raw.destino || comp.destino || raw.destino_actividad || 'N/A';
   const horasEstimadas = Math.abs(raw.horas_estimadas || comp.horas_estimadas || 0);
   const motivo = raw.motivo || comp.motivo || raw.observaciones || 'Sin motivo';
@@ -233,6 +234,7 @@ export default function HistorialDetallePage() {
           isCombustibleView={isCombustibleView}
           isMantenimientoView={isMantenimientoView}
           solicitanteName={solicitanteName}
+          solicitadaPara={solicitadaPara}
           prioridadRaw={prioridadRaw}
           prioridad={prioridad}
           destino={destino}

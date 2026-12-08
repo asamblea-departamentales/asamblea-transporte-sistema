@@ -10,6 +10,8 @@ export interface SolicitudDetalle {
   id: string;
   horas_estimadas: number | null;
   solicitante: string;
+  solicitado_por?: string | null;
+  solicitada_para?: string | null;
   origen?: string;
   origen_lat?: number | null;
   origen_lng?: number | null;
@@ -76,6 +78,8 @@ export interface SolicitudCombustibleDetalle {
   id: string;
   codigo: string;
   solicitante: string;
+  solicitado_por?: string | null;
+  solicitada_para?: string | null;
   vehiculo: string;
   placa: string;
   motivo: string;
@@ -104,6 +108,8 @@ export interface SolicitudMantenimientoDetalle {
   id: string;
   codigo: string;
   solicitante: string;
+  solicitado_por?: string | null;
+  solicitada_para?: string | null;
   vehiculo: string;
   placa: string;
   motivo: string;

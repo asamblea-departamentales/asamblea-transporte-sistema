@@ -23,6 +23,8 @@ export interface RecentRequest {
   type: string;
   status: string;
   solicitante?: string;
+  solicitado_por?: string | null;
+  solicitada_para?: string | null;
   destino?: string;
 }
 

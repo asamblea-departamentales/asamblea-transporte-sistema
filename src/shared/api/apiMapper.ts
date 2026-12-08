@@ -71,7 +71,7 @@ export const mapToRecentRequest = (item: unknown): RecentRequest | null => {
     typeStr = 'Transporte';
   }
 
-  return {
+  const mapped: RecentRequest = {
     id: isValidId ? String(idVal) : '',
     code: String(codeVal),
     date: parsedDate,
@@ -80,4 +80,17 @@ export const mapToRecentRequest = (item: unknown): RecentRequest | null => {
     type: typeStr,
     status: extractStatusString(item.estado || item.status)
   };
+
+  if (typeof item.solicitado_por === 'string' && item.solicitado_por.trim()) {
+    mapped.solicitado_por = item.solicitado_por;
+    mapped.solicitante = item.solicitado_por;
+  } else if (typeof item.solicitante === 'string' && item.solicitante.trim()) {
+    mapped.solicitante = item.solicitante;
+  }
+
+  if (typeof item.solicitada_para === 'string' && item.solicitada_para.trim()) {
+    mapped.solicitada_para = item.solicitada_para;
+  }
+
+  return mapped;
 };

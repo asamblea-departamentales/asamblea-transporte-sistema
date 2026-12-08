@@ -41,7 +41,7 @@ export const EnEjecucionPage: React.FC = () => {
       result = result.filter(req => {
         const code = typeof req.code === 'string' ? req.code : '';
         const type = typeof req.type === 'string' ? req.type : '';
-        const searchStr = `${code} ${type} ${req.solicitante || ''} ${req.destino || ''}`.toLowerCase();
+        const searchStr = `${code} ${type} ${req.solicitado_por || req.solicitante || ''} ${req.solicitada_para || ''} ${req.destino || ''}`.toLowerCase();
         return searchStr.includes(lowerSearch);
       });
     }
