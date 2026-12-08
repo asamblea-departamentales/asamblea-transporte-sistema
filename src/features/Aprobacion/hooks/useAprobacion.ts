@@ -8,7 +8,7 @@ export function useAprobacion(codigo: string | undefined) {
   const [comentarioOverride, setComentarioOverride] = useState<string | null>(null);
 
   const {
-    data, isLoading, error,
+    data, isLoading, error, submitError, clearSubmitError,
     isSubmitting, executeAction
   } = useAprobacionBase<ComparativaResponse>({
     codigo,
@@ -20,6 +20,10 @@ export function useAprobacion(codigo: string | undefined) {
     ? decisionFromData
     : decision;
   const comentario = comentarioOverride ?? data?.solicitud?.comentario_jefe ?? '';
+  const setDecisionWithReset = useCallback((value: DecisionType) => {
+    setDecision(value);
+    clearSubmitError();
+  }, [clearSubmitError]);
   const setComentario = useCallback((value: string) => {
     setComentarioOverride(value);
   }, []);
@@ -54,8 +58,10 @@ export function useAprobacion(codigo: string | undefined) {
     data,
     isLoading,
     error,
+    submitError,
+    clearSubmitError,
     decision: effectiveDecision,
-    setDecision,
+    setDecision: setDecisionWithReset,
     comentario,
     setComentario,
     confirmarAprobacion,

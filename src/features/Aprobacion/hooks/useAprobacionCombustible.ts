@@ -9,7 +9,7 @@ export function useAprobacionCombustible(codigo: string | undefined) {
   const [montoManual, setMontoManual] = useState<number | ''>('');
 
   const {
-    data, isLoading, error, setError, comentario, setComentario,
+    data, isLoading, error, submitError, setSubmitError, clearSubmitError, comentario, setComentario,
     isSubmitting, executeAction,
   } = useAprobacionBase<ComparativaCombustibleResponse>({
     codigo,
@@ -27,7 +27,7 @@ export function useAprobacionCombustible(codigo: string | undefined) {
     if (!codigo) return;
     if (tipoDecision === 'jefe' && (!montoManual || Number(montoManual) <= 0)) {
       const msg = 'Debe ingresar una cantidad válida de cargas para aprobar manualmente';
-      setError(msg);
+      setSubmitError(msg);
       toast.error(msg);
       return;
     }
@@ -45,7 +45,7 @@ export function useAprobacionCombustible(codigo: string | undefined) {
   const handleObservacion = async () => {
     if (!comentario.trim()) {
       const msg = 'Debe ingresar un comentario para enviar una observación';
-      setError(msg);
+      setSubmitError(msg);
       toast.error(msg);
       return;
     }
@@ -64,7 +64,7 @@ export function useAprobacionCombustible(codigo: string | undefined) {
   const handleRechazar = async () => {
     if (!comentario.trim()) {
       const msg = 'Debe ingresar un comentario para rechazar';
-      setError(msg);
+      setSubmitError(msg);
       toast.error(msg);
       return;
     }
@@ -78,6 +78,8 @@ export function useAprobacionCombustible(codigo: string | undefined) {
     data,
     isLoading,
     error,
+    submitError,
+    clearSubmitError,
     comentario,
     setComentario,
     tipoDecision,

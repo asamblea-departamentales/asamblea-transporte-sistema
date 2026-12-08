@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, Info } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Info, AlertTriangle, X } from 'lucide-react';
 import { useAprobacionCombustible } from '../hooks/useAprobacionCombustible';
 import { ColumnaCombustibleSolicitud } from '../components/ColumnaCombustibleSolicitud';
 import { ColumnaCombustibleOperativo } from '../components/ColumnaCombustibleOperativo';
@@ -8,9 +8,11 @@ import { getEstadoString } from '../types';
 export default function AprobacionCombustiblePage() {
   const { codigo } = useParams();
   const { 
-    data, 
-    isLoading, 
+    data,
+    isLoading,
     error,
+    submitError,
+    clearSubmitError,
     comentario,
     setComentario,
     tipoDecision,
@@ -20,7 +22,7 @@ export default function AprobacionCombustiblePage() {
     confirmarAprobacion,
     handleObservacion,
     handleRechazar,
-    isSubmitting 
+    isSubmitting
   } = useAprobacionCombustible(codigo);
 
   if (isLoading) {
@@ -60,6 +62,25 @@ export default function AprobacionCombustiblePage() {
           </div>
         </div>
       </div>
+
+      {/* Banner de error de acción (sin perder decisión ni comentario) */}
+      {submitError && (
+        <div role="alert" className="mb-6 bg-red-50 border border-red-200 p-4 rounded-xl flex items-start gap-3 shadow-sm">
+          <AlertTriangle className="text-red-600 shrink-0 mt-0.5" size={20} />
+          <div className="flex-1 text-left">
+            <h4 className="font-bold text-red-900 text-sm">No se pudo completar la acción</h4>
+            <p className="text-xs md:text-sm text-red-800 mt-1">{submitError}</p>
+          </div>
+          <button
+            type="button"
+            onClick={clearSubmitError}
+            aria-label="Cerrar mensaje de error"
+            className="text-red-400 hover:text-red-700 p-1 rounded-lg transition-colors"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       {/* Banner de decisión previa */}
       {solicitud.decision_final && (

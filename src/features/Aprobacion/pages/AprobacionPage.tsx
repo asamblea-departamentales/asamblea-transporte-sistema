@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, Info, Map as MapIcon, Users, PenTool, ChevronRight, ChevronLeft } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Info, Map as MapIcon, Users, PenTool, ChevronRight, ChevronLeft, AlertTriangle, X } from 'lucide-react';
 import { useAprobacion } from '../hooks/useAprobacion';
 import { ColumnaViaje } from '../components/ColumnaViaje';
 import { ColumnaOperativo } from '../components/ColumnaOperativo';
@@ -14,9 +14,11 @@ export default function AprobacionPage() {
   const [step, setStep] = useState(1);
   const [isModalDestinoOpen, setIsModalDestinoOpen] = useState(false);
   const { 
-    data, 
-    isLoading, 
+    data,
+    isLoading,
     error,
+    submitError,
+    clearSubmitError,
     decision,
     setDecision,
     comentario,
@@ -25,7 +27,7 @@ export default function AprobacionPage() {
     handleProgramar,
     handleRechazar,
     handleDesbloquear,
-    isSubmitting 
+    isSubmitting
   } = useAprobacion(codigo);
 
   if (isLoading) {
@@ -101,6 +103,34 @@ export default function AprobacionPage() {
           )}
         </div>
       </div>
+
+      {/* Banner de error de acción (sin perder decisión ni comentario) */}
+      {submitError && (
+        <div role="alert" className="mb-6 bg-red-50 border border-red-200 p-4 rounded-xl flex items-start gap-3 shadow-sm">
+          <AlertTriangle className="text-red-600 shrink-0 mt-0.5" size={20} />
+          <div className="flex-1 text-left">
+            <h4 className="font-bold text-red-900 text-sm">No se pudo completar la acción</h4>
+            <p className="text-xs md:text-sm text-red-800 mt-1">{submitError}</p>
+            {!isEnEjecucion && step === 3 && (
+              <button
+                type="button"
+                onClick={() => setStep(2)}
+                className="mt-2.5 inline-flex items-center gap-1.5 text-xs font-bold text-red-800 bg-white border border-red-200 hover:bg-red-100/60 px-3 py-1.5 rounded-lg transition-colors"
+              >
+                <ChevronLeft size={14} /> Revisar o cambiar asignación (Paso 2)
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={clearSubmitError}
+            aria-label="Cerrar mensaje de error"
+            className="text-red-400 hover:text-red-700 p-1 rounded-lg transition-colors"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       {/* Banner de decisión previa */}
       {!isEnEjecucion && solicitud.decision_final && (

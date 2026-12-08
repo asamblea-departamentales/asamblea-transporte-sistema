@@ -1,5 +1,5 @@
 import { useParams, Link } from 'react-router-dom';
-import { ArrowLeft, CheckCircle, Info, Wrench, Calendar, Car, User } from 'lucide-react';
+import { ArrowLeft, CheckCircle, Info, Wrench, Calendar, Car, User, AlertTriangle, X } from 'lucide-react';
 import { useAprobacionMantenimiento } from '../hooks/useAprobacionMantenimiento';
 import { getEstadoString } from '../types';
 import { formatDateTimeSV } from '@/shared/lib/formatDate';
@@ -7,15 +7,17 @@ import { formatDateTimeSV } from '@/shared/lib/formatDate';
 export default function AprobacionMantenimientoPage() {
   const { codigo } = useParams();
   const { 
-    data, 
-    isLoading, 
+    data,
+    isLoading,
     error,
+    submitError,
+    clearSubmitError,
     comentario,
     setComentario,
     handleAprobar,
     handleObservacion,
     handleRechazar,
-    isSubmitting 
+    isSubmitting
   } = useAprobacionMantenimiento(codigo);
 
   if (isLoading) {
@@ -62,6 +64,25 @@ export default function AprobacionMantenimientoPage() {
 
       {/* DEBUG TEMPORAL PARA VER LOS CAMPOS DEL CONTRATO */}
       <div className="hidden" id="debug-mantenimiento-data" data-json={JSON.stringify(data)}></div>
+
+      {/* Banner de error de acción (sin perder comentario) */}
+      {submitError && (
+        <div role="alert" className="mb-6 bg-red-50 border border-red-200 p-4 rounded-xl flex items-start gap-3 shadow-sm">
+          <AlertTriangle className="text-red-600 shrink-0 mt-0.5" size={20} />
+          <div className="flex-1 text-left">
+            <h4 className="font-bold text-red-900 text-sm">No se pudo completar la acción</h4>
+            <p className="text-xs md:text-sm text-red-800 mt-1">{submitError}</p>
+          </div>
+          <button
+            type="button"
+            onClick={clearSubmitError}
+            aria-label="Cerrar mensaje de error"
+            className="text-red-400 hover:text-red-700 p-1 rounded-lg transition-colors"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
 
       {/* Detalle de Solicitud */}
       <div className="bg-white rounded-xl shadow-sm border border-slate-200 p-6 md:p-8 mb-8 animate-in fade-in slide-in-from-bottom-4 duration-500">

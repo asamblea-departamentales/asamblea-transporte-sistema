@@ -5,7 +5,7 @@ import { useAprobacionBase } from './useAprobacionBase';
 
 export function useAprobacionMantenimiento(codigo: string | undefined) {
   const {
-    data, isLoading, error, comentario, setComentario,
+    data, isLoading, error, submitError, setSubmitError, clearSubmitError, comentario, setComentario,
     isSubmitting, executeAction,
   } = useAprobacionBase<SolicitudMantenimientoDetalle>({
     codigo,
@@ -22,7 +22,9 @@ export function useAprobacionMantenimiento(codigo: string | undefined) {
 
   const handleRechazar = async () => {
     if (!comentario.trim()) {
-      toast.error('Debe ingresar un comentario para rechazar');
+      const msg = 'Debe ingresar un comentario para rechazar';
+      setSubmitError(msg);
+      toast.error(msg);
       return;
     }
     return executeAction(
@@ -33,7 +35,9 @@ export function useAprobacionMantenimiento(codigo: string | undefined) {
 
   const handleObservacion = async () => {
     if (!comentario.trim()) {
-      toast.error('Debe ingresar un comentario');
+      const msg = 'Debe ingresar un comentario';
+      setSubmitError(msg);
+      toast.error(msg);
       return;
     }
     return executeAction(
@@ -46,6 +50,8 @@ export function useAprobacionMantenimiento(codigo: string | undefined) {
     data,
     isLoading,
     error,
+    submitError,
+    clearSubmitError,
     comentario,
     setComentario,
     handleAprobar,
