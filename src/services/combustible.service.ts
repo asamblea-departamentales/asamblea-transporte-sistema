@@ -332,10 +332,12 @@ export async function finalizarSolicitud(
 }
 
 export async function cancelarSolicitud(
-  id: string | number
+  id: string | number,
+  motivo?: string
 ): Promise<{ message: string; data: SolicitudCombustible }> {
   const { data } = await api.post<{ message: string; data: SolicitudCombustible }>(
-    `/api/solicitudes-combustible/${id}/cancelar`
+    `/api/solicitudes-combustible/${id}/cancelar`,
+    motivo ? { motivo_cancelacion: motivo } : undefined
   );
   return data;
 }

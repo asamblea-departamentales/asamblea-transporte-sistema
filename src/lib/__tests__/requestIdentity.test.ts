@@ -9,13 +9,14 @@ import {
 describe("request identity", () => {
   it.each([
     ["transporte", "TR-2026-001"],
-    ["combustible", "COM-2026-001"],
+    ["combustible", "CB-2026-001"],
+    ["mantenimiento", "SM-2026-001"],
   ] as const)("uses codigo for %s", (modulo, expected) => {
     expect(getRequestRouteIdentifier({ modulo, id: 15, codigo: expected })).toBe(expected);
   });
 
-  it("uses the numeric id for mantenimiento", () => {
-    expect(getRequestRouteIdentifier({ modulo: "mantenimiento", id: 15, codigo: "MAN-2026-001" })).toBe("15");
+  it("falls back to numeric id if codigo is empty", () => {
+    expect(getRequestRouteIdentifier({ modulo: "mantenimiento", id: 15, codigo: "" })).toBe("15");
   });
 
   it("builds collision-free internal keys", () => {

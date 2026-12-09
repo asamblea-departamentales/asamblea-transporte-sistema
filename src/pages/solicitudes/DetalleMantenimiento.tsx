@@ -42,7 +42,7 @@ export default function DetalleMantenimiento({ data, isOwner, onRefresh }: Props
                 <span className="rounded-lg px-2 py-0.5 text-[10px] font-black uppercase tracking-widest text-white bg-emerald-600">mantenimiento</span>
                 <span className="text-sm font-bold text-slate-400">#{data.codigo}</span>
               </div>
-              <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">{str(data.descripcion)}</h1>
+              <h1 className="text-2xl font-black tracking-tight text-slate-900 md:text-3xl">{str(data.detalle ?? data.descripcion)}</h1>
               <p className="mt-2 text-slate-500">{str(data.tipo_mantenimiento)}</p>
             </div>
 

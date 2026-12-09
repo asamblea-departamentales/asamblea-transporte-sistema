@@ -18,7 +18,8 @@ export type SolicitudMantenimiento = {
   solicitante_id: number;
   solicitado_por?: string | null;
   solicitada_para?: string | null;
-  descripcion: string;
+  detalle?: string | null;
+  descripcion?: string;
   // La API puede devolver el tipo como objeto relacionado o como string
   tipo_mantenimiento?: TipoMantenimiento | string | null;
   vehiculo_id?: number | null;
@@ -57,7 +58,7 @@ export async function getAllMantenimientos(filters?: MantenimientoFilters) {
     data: data.data.map((s) => ({
       ...s,
       modulo:       "mantenimiento" as const,
-      origen:       s.descripcion ?? "—",
+      origen:       s.detalle ?? s.descripcion ?? "—",
       destino:      (typeof s.tipo_mantenimiento === "object" && s.tipo_mantenimiento !== null)
                       ? s.tipo_mantenimiento.nombre
                       : (s.tipo_mantenimiento as string | null | undefined) ?? "Mantenimiento general",
@@ -75,7 +76,7 @@ export async function getMantenimientoById(id: string | number): Promise<Solicit
   return {
     ...data,
     modulo: "mantenimiento",
-    origen: data.descripcion ?? "—",
+    origen: data.detalle ?? data.descripcion ?? "—",
     destino: (typeof data.tipo_mantenimiento === "object" && data.tipo_mantenimiento !== null)
       ? data.tipo_mantenimiento.nombre
       : (data.tipo_mantenimiento as string | null | undefined) ?? "Mantenimiento general",
@@ -111,9 +112,13 @@ export async function finalizarMantenimiento(
   return data;
 }
 
-export async function cancelarMantenimiento(id: string | number): Promise<{ message: string; data: SolicitudMantenimiento }> {
+export async function cancelarMantenimiento(
+  id: string | number,
+  motivo?: string
+): Promise<{ message: string; data: SolicitudMantenimiento }> {
   const { data } = await api.post<{ message: string; data: SolicitudMantenimiento }>(
-    `/api/solicitudes-mantenimiento/${id}/cancelar`
+    `/api/solicitudes-mantenimiento/${id}/cancelar`,
+    motivo ? { motivo_cancelacion: motivo } : undefined
   );
   return data;
 }

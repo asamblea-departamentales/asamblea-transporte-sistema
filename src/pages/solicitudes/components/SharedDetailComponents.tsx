@@ -32,6 +32,7 @@ export type GenericRequest = {
   destino_adicional_lng?: number | null;
   fecha_salida?: string;
   cantidad_personas?: number;
+  detalle?: string | null;
   descripcion?: string;
   tipo_mantenimiento?: string | { id?: number; nombre?: string } | null;
   fecha_sugerida?: string;

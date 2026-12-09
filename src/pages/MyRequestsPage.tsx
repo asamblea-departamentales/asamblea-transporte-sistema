@@ -46,9 +46,9 @@ export default function MyRequestsPage() {
       if (cancelTarget.modulo === "transporte") {
         await cancelTransporte(cancelTarget.codigo, motivoCancelacion.trim());
       } else if (cancelTarget.modulo === "mantenimiento") {
-        await cancelarMantenimiento(cancelTarget.codigo);
+        await cancelarMantenimiento(cancelTarget.codigo, motivoCancelacion.trim());
       } else if (cancelTarget.modulo === "combustible") {
-        await cancelCombustible(cancelTarget.codigo);
+        await cancelCombustible(cancelTarget.codigo, motivoCancelacion.trim());
       }
       setCancelTarget(null);
       setMotivoCancelacion("");
