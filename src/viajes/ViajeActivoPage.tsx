@@ -138,7 +138,9 @@ export default function ViajeActivoPage() {
         <div className="lg:col-span-7 space-y-5 flex flex-col">
           <div className="bg-white border border-slate-100 rounded-[24px] p-6 shadow-sm">
             <div className="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
-              <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.12em]">Toyota Hilux · P-45321</span>
+              <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.12em]">
+                {viaje.vehiculo?.label || viaje.vehiculo?.placa || (viaje.codigo ? `Solicitud ${viaje.codigo}` : "Vehículo Asignado")}
+              </span>
               <span className={`px-2.5 py-1 text-[9px] font-black uppercase tracking-wider rounded-md ${
                 faseActual === 4 
                   ? "bg-emerald-500 text-white" 
@@ -149,12 +151,28 @@ export default function ViajeActivoPage() {
                 {faseActual === 0 ? "Programado" : faseActual === 4 ? "Completado" : "En Ejecución"}
               </span>
             </div>
-            
-            <h2 className="text-[19px] font-black text-slate-800 tracking-tight leading-snug">
-              {viaje.solicitante ? `Misión: ${viaje.solicitante}` : "Comisión Oficial de Transporte"}
-            </h2>
-            <p className="text-[13px] font-bold text-amber-600 mt-1 flex items-center gap-1">
-              <MapPin className="w-4 h-4" /> {viaje.destino}
+
+            {viaje.solicitada_para?.trim() ? (
+              <div>
+                <p className="text-[10.5px] font-bold text-indigo-500 uppercase tracking-widest">Solicitada para</p>
+                <h2 className="text-[19px] font-black text-indigo-700 tracking-tight leading-snug">
+                  {viaje.solicitada_para.trim()}
+                </h2>
+                {(viaje.solicitado_por || viaje.solicitante) && (
+                  <p className="text-[12px] font-medium text-slate-500 mt-0.5">
+                    Solicitado por: <span className="font-bold text-slate-700">{viaje.solicitado_por || viaje.solicitante}</span>
+                  </p>
+                )}
+              </div>
+            ) : (
+              <h2 className="text-[19px] font-black text-slate-800 tracking-tight leading-snug">
+                {(viaje.solicitado_por || viaje.solicitante)
+                  ? `Misión: ${viaje.solicitado_por || viaje.solicitante}`
+                  : "Comisión Oficial de Transporte"}
+              </h2>
+            )}
+            <p className="text-[13px] font-bold text-amber-600 mt-2 flex items-center gap-1">
+              <MapPin className="w-4 h-4 shrink-0" /> {viaje.destino}
             </p>
 
             <div className="grid grid-cols-2 gap-4 mt-5 pt-4 border-t border-slate-100">

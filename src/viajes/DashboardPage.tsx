@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
 
-import { getViajesMes } from "./viajes.service";
+import { getViajesMes, getViajeTimestamp } from "./viajes.service";
 import type { ViajeAsignado } from "./viajes.service";
 
 // ────────────────────────────────────────────────
@@ -102,7 +102,7 @@ export default function DashboardPage() {
   }, [cargarViajes]);
 
   const sortedViajes = useMemo(() => {
-    return [...viajes].sort((a, b) => new Date(`${a.fecha}T${a.hora_salida}`).getTime() - new Date(`${b.fecha}T${b.hora_salida}`).getTime());
+    return [...viajes].sort((a, b) => getViajeTimestamp(a) - getViajeTimestamp(b));
   }, [viajes]);
 
   const todayStr = useMemo(() => {

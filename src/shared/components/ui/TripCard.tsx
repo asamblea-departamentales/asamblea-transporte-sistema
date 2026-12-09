@@ -5,6 +5,7 @@ const ESTADO_COLORS: Record<string, string> = {
   ASIGNADA: "bg-amber-500",
   EN_EJECUCION: "bg-blue-500",
   FINALIZADA: "bg-emerald-500",
+  COMPLETADA: "bg-emerald-500",
   CANCELADA: "bg-red-500",
   PROGRAMADA: "bg-purple-500",
   APROBADA: "bg-indigo-500",
@@ -28,7 +29,11 @@ export function SkeletonCard() {
 export function TripCard({ viaje, isEditable = false }: { viaje: ViajeAsignado; isEditable?: boolean }) {
   const navigate = useNavigate();
   const isPending = ["ASIGNADA", "APROBADA", "PROGRAMADA"].includes(viaje.estado);
-  const isFinalizada = viaje.estado === "FINALIZADA";
+  const isFinalizada = viaje.estado === "FINALIZADA" || viaje.estado === "COMPLETADA";
+  const solicitadoPor = viaje.solicitado_por || viaje.solicitante || null;
+  const solicitadaPara = viaje.solicitada_para?.trim() || null;
+  const pasajeroPrincipal = solicitadaPara || solicitadoPor;
+  const vehiculoLabel = viaje.vehiculo?.label || viaje.vehiculo?.placa || null;
   const dateObj = new Date(viaje.fecha + "T00:00:00");
   const formattedDate = dateObj.toLocaleDateString("es-SV", { weekday: "long", day: "numeric", month: "long" });
 
@@ -55,7 +60,14 @@ export function TripCard({ viaje, isEditable = false }: { viaje: ViajeAsignado; 
        <div className="flex items-center justify-between mb-5 z-10">
           <div className="flex flex-col">
             <span className="text-[11px] font-black text-slate-400 uppercase tracking-[0.15em] mb-0.5">{formattedDate}</span>
-            <span className="text-[18px] font-black tracking-tight text-[#0f172a] leading-none">{viaje.hora_salida}</span>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-[18px] font-black tracking-tight text-[#0f172a] leading-none">{viaje.hora_salida}</span>
+              {vehiculoLabel && (
+                <span className="px-2 py-0.5 text-[10px] font-bold rounded-md bg-slate-100 text-slate-600 border border-slate-200/80">
+                  {vehiculoLabel}
+                </span>
+              )}
+            </div>
           </div>
           <div className="flex items-center gap-2">
             {!isEditable && (
@@ -87,19 +99,37 @@ export function TripCard({ viaje, isEditable = false }: { viaje: ViajeAsignado; 
              </div>
           </div>
        </div>
-       {(viaje.solicitante || isEditable) && (
-         <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between z-10 bg-slate-50/50 -mx-5 -mb-5 px-5 md:-mx-6 md:-mb-6 md:px-6 pb-5 rounded-b-[20px]">
-           <div className="flex items-center gap-3">
-             <div className="w-8 h-8 rounded-full bg-[#0f172a] flex items-center justify-center text-white text-[12px] font-black shadow-sm shrink-0">
-               {viaje.solicitante ? viaje.solicitante.charAt(0) : "T"}
+       {(pasajeroPrincipal || isEditable) && (
+         <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3 z-10 bg-slate-50/50 -mx-5 -mb-5 px-5 md:-mx-6 md:-mb-6 md:px-6 pb-5 rounded-b-[20px]">
+           <div className="flex items-center gap-3 min-w-0">
+             <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-[12px] font-black shadow-sm shrink-0 ${solicitadaPara ? "bg-indigo-600" : "bg-[#0f172a]"}`}>
+               {pasajeroPrincipal ? pasajeroPrincipal.charAt(0).toUpperCase() : "T"}
              </div>
-             <div className="flex flex-col">
-               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">
-                 {viaje.solicitante ? "Pasajero Asignado" : "Control Vial"}
-               </span>
-               <span className="text-[13px] font-bold text-[#0f172a] leading-none truncate max-w-[150px] sm:max-w-xs">
-                 {viaje.solicitante || "Servicio Oficial"}
-               </span>
+             <div className="flex flex-col min-w-0">
+               {solicitadaPara ? (
+                 <>
+                   <span className="text-[10px] font-bold text-indigo-500 uppercase tracking-widest leading-none mb-1">
+                     Solicitada para
+                   </span>
+                   <span className="text-[13px] font-bold text-indigo-700 leading-tight truncate max-w-[180px] sm:max-w-xs">
+                     {solicitadaPara}
+                   </span>
+                   {solicitadoPor && (
+                     <span className="text-[11px] font-medium text-slate-500 mt-0.5 truncate max-w-[180px] sm:max-w-xs">
+                       Solicitado por: <span className="font-semibold text-slate-700">{solicitadoPor}</span>
+                     </span>
+                   )}
+                 </>
+               ) : (
+                 <>
+                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest leading-none mb-1">
+                     {solicitadoPor ? "Solicitado por" : "Control Vial"}
+                   </span>
+                   <span className="text-[13px] font-bold text-[#0f172a] leading-none truncate max-w-[180px] sm:max-w-xs">
+                     {solicitadoPor || "Servicio Oficial"}
+                   </span>
+                 </>
+               )}
              </div>
            </div>
            

@@ -1,17 +1,41 @@
 import { api } from "../shared/lib/api";
 
+export interface VehiculoAsignado {
+  id: number;
+  placa: string;
+  marca?: string | null;
+  modelo?: string | null;
+  label?: string | null;
+}
+
 export interface ViajeAsignado {
   id: number | string;
+  codigo?: string;
   fecha: string; // "YYYY-MM-DD"
+  fecha_salida?: string | null;
   hora_salida: string;
   origen: string;
   destino: string;
   estado: string;
   solicitante?: string;
+  solicitado_por?: string | null;
+  solicitada_para?: string | null;
+  encargado?: string | null;
+  vehiculo?: VehiculoAsignado | null;
   fecha_salida_real?: string;
   fecha_llegada_destino?: string;
   fecha_inicio_retorno?: string;
   fecha_retorno_real?: string;
+}
+
+export function getViajeTimestamp(viaje: ViajeAsignado): number {
+  if (viaje.fecha_salida) {
+    const parsed = Date.parse(viaje.fecha_salida);
+    if (!Number.isNaN(parsed)) return parsed;
+  }
+
+  const fallback = Date.parse(`${viaje.fecha}T00:00:00`);
+  return Number.isNaN(fallback) ? 0 : fallback;
 }
 
 export async function getViajesMes(mes: string): Promise<ViajeAsignado[]> {

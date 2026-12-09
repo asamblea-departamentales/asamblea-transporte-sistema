@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo } from "react";
-import { getViajesMes } from "./viajes.service";
+import { getViajesMes, getViajeTimestamp } from "./viajes.service";
 import type { ViajeAsignado } from "./viajes.service";
 
 // ────────────────────────────────────────────────
@@ -44,7 +44,7 @@ export default function HistorialViajesPage() {
   const nextMonth = () => { if (month === 11) { setYear(y => y + 1); setMonth(0); } else setMonth(m => m + 1); };
 
   const sortedViajes = useMemo(() => {
-    return [...viajes].sort((a, b) => new Date(`${b.fecha}T${b.hora_salida}`).getTime() - new Date(`${a.fecha}T${a.hora_salida}`).getTime()); // Descendente
+    return [...viajes].sort((a, b) => getViajeTimestamp(b) - getViajeTimestamp(a)); // Descendente
   }, [viajes]);
 
   const FONT = "'Plus Jakarta Sans', system-ui, sans-serif";
