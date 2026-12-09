@@ -121,7 +121,6 @@ class RevisionOperativaService
         $estadoAnterior = $record->estado;
 
         $record->estado = EstadoSolicitudEnum::PRE_APROBADA;
-        $this->guardarComentario($record, $comentario);
         $record->save();
 
         if ($record instanceof SolicitudCombustible && $montoAprobado !== null && $montoAprobado > 0) {
@@ -161,10 +160,6 @@ class RevisionOperativaService
 
     private function guardarComentario($record, string $comentario): void
     {
-        if (array_key_exists('comentario_jefe', $record->getAttributes())) {
-            $record->comentario_jefe = $comentario;
-        }
-
         if (array_key_exists('observaciones', $record->getAttributes())) {
             $record->observaciones = $comentario;
         }

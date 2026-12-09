@@ -339,9 +339,13 @@ class SolicitudCombustibleService
 
     public function comparativa(SolicitudCombustible $solicitud): array
     {
-        $solicitud->load(['vehiculo.ultimaRecepcionEntrega', 'solicitante', 'vehiculo.vehModelo']);
+        $solicitud->load(['vehiculo.ultimaRecepcionEntrega', 'solicitante', 'vehiculo.vehMarca', 'vehiculo.vehModelo']);
         $decision = $solicitud->decisionOperativa;
-        $u = $solicitud->vehiculo?->ultimaRecepcionEntrega;
+        $cargasSolicitadas = (float) ($solicitud->cantidad_combustible ?? 0);
+        $vehiculoNombre = trim(implode(' ', array_filter([
+            $solicitud->vehiculo?->vehMarca?->nombre,
+            $solicitud->vehiculo?->vehModelo?->nombre,
+        ])));
 
         return [
             'solicitud' => [
@@ -350,12 +354,18 @@ class SolicitudCombustibleService
                 'solicitante' => $solicitud->solicitante?->name ?? 'Desconocido',
                 'solicitado_por' => $solicitud->solicitante?->name,
                 'solicitada_para' => $solicitud->solicitada_para,
-                'vehiculo' => $solicitud->vehiculo?->vehModelo?->nombre ?? 'Vehículo',
+                'vehiculo' => $vehiculoNombre !== '' ? $vehiculoNombre : 'Vehículo',
                 'placa' => $solicitud->vehiculo?->placa ?? '—',
+                'cantidad_combustible' => $cargasSolicitadas,
+                'cargas_solicitadas' => $cargasSolicitadas,
+                'destino_actividad' => $solicitud->destino_actividad,
+                'observaciones_solicitante' => $solicitud->observaciones,
                 'fecha_solicitud' => $solicitud->created_at?->toIso8601String(),
+                'fecha_inicio_periodo' => $solicitud->fecha_inicio_periodo?->format('Y-m-d'),
+                'fecha_fin_periodo' => $solicitud->fecha_fin_periodo?->format('Y-m-d'),
                 'prioridad' => $solicitud->prioridad?->value,
                 'prioridad_grupo' => $solicitud->prioridad_grupo?->value,
-                'motivo' => $solicitud->observaciones ?? $solicitud->destino_actividad ?? 'Sin motivo registrado',
+                'motivo' => $solicitud->destino_actividad ?: $solicitud->observaciones ?: 'Sin motivo registrado',
                 'estado' => $solicitud->estado->value,
                 'decision_final' => $solicitud->decision_final ?? null,
                 'comentario_jefe' => $solicitud->comentario_jefe ?? null,
@@ -432,7 +442,8 @@ class SolicitudCombustibleService
             $solicitud->valor_total = $solicitud->cantidad_combustible;
             $solicitud->aprobador_id = $jefeId;
             $solicitud->fecha_aprobacion = now();
-            $solicitud->observaciones = $comentario;
+            $solicitud->decision_final = $decisionFinal;
+            $solicitud->comentario_jefe = $comentario;
 
             $this->workflow->transicionar($solicitud, EstadoSolicitudEnum::APROBADA, User::findOrFail($jefeId), $comentario, ['accion' => 'aprobar_con_decision']);
 
