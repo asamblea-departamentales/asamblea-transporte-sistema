@@ -472,19 +472,24 @@ class SolicitudCombustibleResource extends Resource
                     ->visibleFrom('md'),
 
                 Tables\Columns\TextColumn::make('solicitante.name')
-                    ->label('Solicitado por')
+                    ->label('Solicitante')
                     ->icon('heroicon-m-user')
-                    ->searchable()
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        return $query->where(function (Builder $sub) use ($search): void {
+                            $sub->whereHas('solicitante', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
+                                ->orWhere('solicitada_para', 'like', "%{$search}%");
+                        });
+                    })
                     ->sortable()
-                    ->limit(30)
-                    ->toggleable()
-                    ->visibleFrom('lg'),
+                    ->description(function (SolicitudCombustible $record): HtmlString {
+                        if (filled($record->solicitada_para)) {
+                            $para = e($record->solicitada_para);
 
-                Tables\Columns\TextColumn::make('solicitada_para')
-                    ->label('Solicitada para')
-                    ->searchable()
-                    ->sortable()
-                    ->placeholder('—')
+                            return new HtmlString("<span style='color:#2563eb;font-weight:600;'>Para: {$para}</span>");
+                        }
+
+                        return new HtmlString("<span style='color:#6b7280;'>Solicitud propia</span>");
+                    })
                     ->limit(30)
                     ->toggleable()
                     ->visibleFrom('lg'),

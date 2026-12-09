@@ -570,17 +570,24 @@ class SolicitudMantenimientoResource extends Resource
                     ->visibleFrom('md'),
 
                 Tables\Columns\TextColumn::make('solicitante.name')
-                    ->label('Solicitado por')
-                    ->searchable()
-                    ->limit(28)
-                    ->visibleFrom('lg'),
+                    ->label('Solicitante')
+                    ->icon('heroicon-m-user')
+                    ->searchable(query: function (Builder $query, string $search): Builder {
+                        return $query->where(function (Builder $sub) use ($search): void {
+                            $sub->whereHas('solicitante', fn (Builder $q) => $q->where('name', 'like', "%{$search}%"))
+                                ->orWhere('solicitada_para', 'like', "%{$search}%");
+                        });
+                    })
+                    ->description(function (SolicitudMantenimiento $record): HtmlString {
+                        if (filled($record->solicitada_para)) {
+                            $para = e($record->solicitada_para);
 
-                Tables\Columns\TextColumn::make('solicitada_para')
-                    ->label('Solicitada para')
-                    ->searchable()
-                    ->placeholder('—')
+                            return new HtmlString("<span style='color:#2563eb;font-weight:600;'>Para: {$para}</span>");
+                        }
+
+                        return new HtmlString("<span style='color:#6b7280;'>Solicitud propia</span>");
+                    })
                     ->limit(28)
-                    ->toggleable()
                     ->visibleFrom('lg'),
 
                 Tables\Columns\TextColumn::make('costo_estimado')
@@ -597,32 +604,37 @@ class SolicitudMantenimientoResource extends Resource
                     ->toggleable(isToggledHiddenByDefault: true)
                     ->visibleFrom('xl'),
 
-                Tables\Columns\TextColumn::make('comprobantes')
+                Tables\Columns\TextColumn::make('adjuntos')
                     ->label('Adjuntos')
-                    ->html() // Habilita el renderizado de HTML
-                    ->getStateUsing(function ($record) {
-                        if (empty($record->comprobantes)) {
+                    ->html()
+                    ->getStateUsing(function (SolicitudMantenimiento $record): string {
+                        $archivos = is_array($record->adjuntos) ? array_values(array_filter($record->adjuntos)) : [];
+
+                        if ($archivos === []) {
                             return '<span class="text-gray-400 text-xs italic">Sin archivos</span>';
                         }
 
-                        return collect($record->comprobantes)->take(3)->map(function ($path) {
-                            $url = asset('storage/'.$path);
-                            $extension = strtolower(pathinfo($path, PATHINFO_EXTENSION));
+                        return collect($archivos)->take(3)->map(function ($path): string {
+                            $url = e(asset('storage/'.$path));
+                            $extension = strtolower(pathinfo((string) $path, PATHINFO_EXTENSION));
                             $imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
 
-                            // Si es imagen, mostramos miniatura circular
-                            if (in_array($extension, $imageExtensions)) {
-                                return "<img src='{$url}' style='width: 32px; height: 32px; border-radius: 9999px; display: inline-block; border: 1px solid #d1d5db; object-fit: cover; margin-right: -8px;'>";
+                            if (in_array($extension, $imageExtensions, true)) {
+                                return "<a href='{$url}' target='_blank' rel='noopener noreferrer' onclick='event.stopPropagation()' title='Ver imagen'><img src='{$url}' style='width: 32px; height: 32px; border-radius: 9999px; display: inline-block; border: 1px solid #d1d5db; object-fit: cover; margin-right: -8px;'></a>";
                             }
 
-                            // Si es PDF u otro, un icono pequeño
                             $bgColor = ($extension === 'pdf') ? '#fee2e2' : '#f3f4f6';
                             $textColor = ($extension === 'pdf') ? '#ef4444' : '#6b7280';
+                            $label = e(strtoupper($extension ?: 'FILE'));
 
-                            return "<span style='width: 32px; height: 32px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; background: {$bgColor}; color: {$textColor}; font-size: 10px; font-weight: bold; border: 1px solid #d1d5db; margin-right: -8px;' title='Archivo {$extension}'>".strtoupper($extension).'</span>';
+                            return "<a href='{$url}' target='_blank' rel='noopener noreferrer' onclick='event.stopPropagation()' style='width: 32px; height: 32px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; background: {$bgColor}; color: {$textColor}; font-size: 10px; font-weight: bold; border: 1px solid #d1d5db; margin-right: -8px; text-decoration: none;' title='Abrir {$label}'>{$label}</a>";
                         })->implode('');
                     })
-                    ->description(fn ($record) => count($record->comprobantes ?? []) > 3 ? '+'.(count($record->comprobantes) - 3).' más' : '')
+                    ->description(function (SolicitudMantenimiento $record): string {
+                        $total = is_array($record->adjuntos) ? count(array_filter($record->adjuntos)) : 0;
+
+                        return $total > 3 ? '+'.($total - 3).' más' : ($total > 0 ? "{$total} archivo".($total === 1 ? '' : 's') : '');
+                    })
                     ->visibleFrom('md'),
             ])
             ->filters([
