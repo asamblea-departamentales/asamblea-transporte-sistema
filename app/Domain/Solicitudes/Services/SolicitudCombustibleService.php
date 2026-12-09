@@ -3,6 +3,7 @@
 namespace App\Domain\Solicitudes\Services;
 
 use App\Domain\Solicitudes\Enums\AccionBitacoraEnum;
+use App\Domain\Solicitudes\Enums\EstadoLoteEnum;
 use App\Domain\Solicitudes\Enums\EstadoSolicitudEnum;
 use App\Domain\Solicitudes\Events\SolicitudEstadoCambiado;
 use App\Jobs\RecordatorioLiquidacionJob;
@@ -327,14 +328,21 @@ class SolicitudCombustibleService
     {
         $this->verificarNoEnLoteActivo($solicitud, 'rechazar');
 
-        $solicitud->motivo_rechazo = $motivo;
-        $solicitud->aprobador_id = $jefeId;
-        $solicitud->fecha_aprobacion = now();
+        return DB::transaction(function () use ($solicitud, $jefeId, $motivo) {
+            $lotesRemovidos = $this->removerDeLotesBorrador($solicitud);
 
-        $this->workflow->rechazar($solicitud, User::findOrFail($jefeId), $motivo);
-        $this->registrarEvento($solicitud, AccionBitacoraEnum::RECHAZAR->value, $jefeId, ['motivo' => $motivo]);
+            $solicitud->motivo_rechazo = $motivo;
+            $solicitud->aprobador_id = $jefeId;
+            $solicitud->fecha_aprobacion = now();
 
-        return $solicitud;
+            $this->workflow->rechazar($solicitud, User::findOrFail($jefeId), $motivo);
+            $this->registrarEvento($solicitud, AccionBitacoraEnum::RECHAZAR->value, $jefeId, array_filter([
+                'motivo' => $motivo,
+                'lotes_borrador_removidos' => $lotesRemovidos ?: null,
+            ]));
+
+            return $solicitud;
+        });
     }
 
     public function comparativa(SolicitudCombustible $solicitud): array
@@ -522,14 +530,19 @@ class SolicitudCombustibleService
 
         $this->verificarNoEnLoteActivo($solicitud, 'cancelar');
 
-        $solicitud->motivo_cancelacion = $motivoCancelacion;
+        return DB::transaction(function () use ($solicitud, $userId, $motivoCancelacion) {
+            $lotesRemovidos = $this->removerDeLotesBorrador($solicitud);
 
-        $this->workflow->cancelar($solicitud, User::findOrFail($userId), $motivoCancelacion);
-        $this->registrarEvento($solicitud, AccionBitacoraEnum::CANCELAR->value, $userId, [
-            'motivo_cancelacion' => $motivoCancelacion,
-        ]);
+            $solicitud->motivo_cancelacion = $motivoCancelacion;
 
-        return $solicitud;
+            $this->workflow->cancelar($solicitud, User::findOrFail($userId), $motivoCancelacion);
+            $this->registrarEvento($solicitud, AccionBitacoraEnum::CANCELAR->value, $userId, array_filter([
+                'motivo_cancelacion' => $motivoCancelacion,
+                'lotes_borrador_removidos' => $lotesRemovidos ?: null,
+            ]));
+
+            return $solicitud;
+        });
     }
 
     // ── Helpers ──────────────────────────────────────────
@@ -538,9 +551,31 @@ class SolicitudCombustibleService
     {
         if ($solicitud->estaEnLoteActivo()) {
             throw new \DomainException(
-                "No se puede {$accion} la solicitud {$solicitud->codigo}: está siendo procesada en un Lote de combustible activo."
+                "No se puede {$accion} la solicitud {$solicitud->codigo}: está siendo procesada en un Lote de combustible finalizado o en proceso."
             );
         }
+    }
+
+    /**
+     * Remueve detalles vinculados a la solicitud en lotes que aún están en BORRADOR.
+     *
+     * @return array<int, int> IDs de los lotes de donde se removió la solicitud
+     */
+    private function removerDeLotesBorrador(SolicitudCombustible $solicitud): array
+    {
+        $detallesBorrador = AsignacionCombustibleLoteDetalle::query()
+            ->where('solicitud_combustible_id', $solicitud->id)
+            ->whereHas('lote', fn ($q) => $q->where('estado', EstadoLoteEnum::BORRADOR))
+            ->get();
+
+        if ($detallesBorrador->isEmpty()) {
+            return [];
+        }
+
+        $loteIds = $detallesBorrador->pluck('lote_id')->unique()->values()->all();
+        AsignacionCombustibleLoteDetalle::whereIn('id', $detallesBorrador->pluck('id'))->delete();
+
+        return $loteIds;
     }
 
     public function registrarEvento(SolicitudCombustible $solicitud, string $accion, int $userId, ?array $extra = null): void

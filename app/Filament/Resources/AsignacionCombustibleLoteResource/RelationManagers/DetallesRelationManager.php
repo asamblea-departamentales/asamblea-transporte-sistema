@@ -4,6 +4,7 @@ namespace App\Filament\Resources\AsignacionCombustibleLoteResource\RelationManag
 
 use App\Domain\Solicitudes\Enums\AccionBitacoraEnum;
 use App\Domain\Solicitudes\Enums\EstadoLoteEnum;
+use App\Domain\Solicitudes\Enums\EstadoSolicitudEnum;
 use App\Domain\Solicitudes\Services\AuditoriaService;
 use App\Domain\Solicitudes\Services\Lotes\LoteCombustibleService;
 use App\Models\ContratoCombustible;
@@ -160,6 +161,36 @@ class DetallesRelationManager extends RelationManager
                 TextColumn::make('solicitudCombustible.codigo')
                     ->label('Solicitud')
                     ->placeholder('—'),
+
+                TextColumn::make('estado_solicitud')
+                    ->label('Estado Solicitud')
+                    ->state(fn ($record) => $record->solicitudCombustible?->estado?->value ?? 'manual')
+                    ->badge()
+                    ->color(fn (?string $state) => match ($state) {
+                        EstadoSolicitudEnum::APROBADA->value,
+                        EstadoSolicitudEnum::ASIGNADA->value,
+                        EstadoSolicitudEnum::COMPLETADA->value,
+                        EstadoSolicitudEnum::LIQUIDADA->value => 'success',
+                        EstadoSolicitudEnum::PRE_APROBADA->value => 'warning',
+                        EstadoSolicitudEnum::EN_REVISION->value,
+                        EstadoSolicitudEnum::PENDIENTE->value => 'info',
+                        EstadoSolicitudEnum::RECHAZADA->value,
+                        EstadoSolicitudEnum::CANCELADA->value => 'danger',
+                        default => 'gray',
+                    })
+                    ->formatStateUsing(fn (?string $state) => match ($state) {
+                        EstadoSolicitudEnum::APROBADA->value => 'Aprobada',
+                        EstadoSolicitudEnum::PRE_APROBADA->value => 'Pre-aprobada',
+                        EstadoSolicitudEnum::EN_REVISION->value => 'En revisión',
+                        EstadoSolicitudEnum::PENDIENTE->value => 'Pendiente',
+                        EstadoSolicitudEnum::ASIGNADA->value => 'Asignada',
+                        EstadoSolicitudEnum::COMPLETADA->value => 'Completada',
+                        EstadoSolicitudEnum::LIQUIDADA->value => 'Liquidada',
+                        EstadoSolicitudEnum::RECHAZADA->value => 'Rechazada',
+                        EstadoSolicitudEnum::CANCELADA->value => 'Cancelada',
+                        EstadoSolicitudEnum::BORRADOR->value => 'Borrador',
+                        default => 'Manual',
+                    }),
 
                 // ── Monto: inline editable por jefe en BORRADOR ──────────────
                 // Spread de array para alternar entre TextInputColumn y TextColumn
@@ -331,8 +362,8 @@ class DetallesRelationManager extends RelationManager
                     ->requiresConfirmation()
                     ->modalHeading('Importar solicitudes aprobadas')
                     ->modalDescription(
-                        'Se importarán todas las solicitudes de combustible aprobadas '.
-                        'para la fecha de este lote que aún no estén en el listado.'
+                        'Se importarán todas las solicitudes de combustible aprobadas por Jefatura '.
+                        '(con fecha hasta el día de este lote) que aún no tengan lote asignado.'
                     )
                     ->action(function () {
                         try {

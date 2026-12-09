@@ -69,17 +69,39 @@ class ViewAsignacionCombustibleLote extends ViewRecord
                 ->color('info')
                 ->requiresConfirmation()
                 ->modalHeading('Finalizar lote en borrador')
-                ->modalDescription(
-                    'Se verificará que todas las solicitudes del lote estén APROBADAS por Jefatura y con monto mayor a $0. Luego podrá iniciar la asignación de contratos y series.'
-                )
+                ->modalDescription(function ($record): string {
+                    $resumen = app(LoteCombustibleService::class)->resumenParaFinalizar($record->id);
+
+                    if ($resumen['aprobadas_count'] === 0) {
+                        $codigos = implode(', ', $resumen['excluidas_codigos']);
+
+                        return $codigos !== ''
+                            ? "Ninguna de las solicitudes en este lote está aprobada aún por Jefatura ({$codigos}). Debes esperar al menos una aprobación para finalizar."
+                            : 'No hay vehículos aprobados listos para finalizar en este lote.';
+                    }
+
+                    if (! empty($resumen['excluidas_codigos'])) {
+                        $codigos = implode(', ', $resumen['excluidas_codigos']);
+
+                        return "Se finalizará el lote con {$resumen['aprobadas_count']} vehículo(s) aprobado(s). "
+                            ."Las siguientes solicitudes aún no están aprobadas y se excluirán de este lote para gestionarse después: {$codigos}.";
+                    }
+
+                    return "Se finalizará el lote con {$resumen['aprobadas_count']} vehículo(s) aprobado(s) y con monto mayor a \$0. Luego podrás iniciar la asignación de contratos y series.";
+                })
                 ->action(function ($record) {
                     try {
-                        app(LoteCombustibleService::class)
+                        $lote = app(LoteCombustibleService::class)
                             ->finalizarLote($record->id, auth()->id());
+
+                        $excluidas = (array) $lote->getAttribute('excluidas_al_finalizar');
+                        $body = ! empty($excluidas)
+                            ? 'Lote finalizado con las solicitudes aprobadas. Se excluyeron por no estar aprobadas: '.implode(', ', $excluidas).'.'
+                            : 'Ya puedes iniciar la asignación de contratos y series.';
 
                         Notification::make()
                             ->title('Lote finalizado')
-                            ->body('Ya puedes iniciar la asignación de contratos y series.')
+                            ->body($body)
                             ->success()
                             ->send();
 

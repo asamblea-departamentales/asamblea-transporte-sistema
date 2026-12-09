@@ -197,7 +197,10 @@ class SolicitudCombustible extends Model implements Workflowable
     public function estaEnLoteActivo(): bool
     {
         return $this->loteDetalles()
-            ->whereHas('lote', fn ($q) => $q->where('estado', '!=', EstadoLoteEnum::COMPLETADO))
+            ->whereHas('lote', fn ($q) => $q->whereIn('estado', [
+                EstadoLoteEnum::FINALIZADO,
+                EstadoLoteEnum::EN_PROCESO,
+            ]))
             ->exists();
     }
 

@@ -141,12 +141,12 @@ class LoteCombustibleService
                 ->all();
 
             $solicitudes = SolicitudCombustible::query()
-                ->whereDate('fecha_solicitud', $lote->fecha)
-                ->whereIn('estado', [EstadoSolicitudEnum::APROBADA->value, EstadoSolicitudEnum::PRE_APROBADA->value])
-                ->whereNotNull('ticket') // <-- Cambiado de numero_ticket a ticket
+                ->whereDate('fecha_solicitud', '<=', $lote->fecha)
+                ->where('estado', EstadoSolicitudEnum::APROBADA->value)
+                ->whereNotNull('ticket')
                 ->whereNotNull('vehiculo_id')
                 ->whereNotIn('id', $yaImportados)
-                ->whereDoesntHave('loteDetalles', fn ($q) => $q->whereHas('lote', fn ($q2) => $q2->where('estado', '!=', EstadoLoteEnum::COMPLETADO)))
+                ->whereDoesntHave('loteDetalles')
                 ->with(['vehiculo', 'decisionOperativa'])
                 ->get();
 
@@ -187,7 +187,7 @@ class LoteCombustibleService
                     continue;
                 }
 
-                $monto = (float) ($solicitud->decisionOperativa?->monto_aprobado ?? $solicitud->monto_asignado ?? 0);
+                $monto = (float) ($solicitud->cantidad_combustible ?: $solicitud->decisionOperativa?->monto_aprobado ?: $solicitud->monto_asignado ?: 0);
 
                 $lote->detalles()->create([
                     'vehiculo_id' => $solicitud->vehiculo_id,
@@ -195,7 +195,7 @@ class LoteCombustibleService
                     'placa_cache' => $solicitud->vehiculo->placa ?? '',
                     'numero_ticket' => $solicitud->ticket,
                     'monto_asignado' => $monto,
-                    'cantidad_galones' => $solicitud->cantidad_combustible ?? 0,
+                    'cantidad_galones' => $monto,
                     'estado_asignacion' => 'pendiente',
                 ]);
 
@@ -230,6 +230,32 @@ class LoteCombustibleService
     // FINALIZAR LOTE (BORRADOR → FINALIZADO)
     // ─────────────────────────────────────────────────────────────────────────
 
+    /**
+     * Calcula cuántas filas del lote están listas para finalizar y qué códigos
+     * se excluirían por no estar aprobados todavía por Jefatura.
+     *
+     * @return array{total: int, aprobadas_count: int, excluidas_codigos: array<int, string>, sin_monto_count: int}
+     */
+    public function resumenParaFinalizar(int $loteId): array
+    {
+        $lote = AsignacionCombustibleLote::with('detalles.solicitudCombustible')->findOrFail($loteId);
+
+        $noAprobadas = $lote->detalles->filter(fn ($d) => $d->solicitud_combustible_id !== null
+            && optional($d->solicitudCombustible)->estado !== EstadoSolicitudEnum::APROBADA
+        );
+        $listas = $lote->detalles->reject(fn ($d) => $noAprobadas->contains('id', $d->id));
+
+        return [
+            'total' => $lote->detalles->count(),
+            'aprobadas_count' => $listas->count(),
+            'excluidas_codigos' => $noAprobadas
+                ->map(fn ($d) => optional($d->solicitudCombustible)->codigo ?? "Detalle #{$d->id}")
+                ->values()
+                ->all(),
+            'sin_monto_count' => $listas->filter(fn ($d) => (float) $d->monto_asignado <= 0)->count(),
+        ];
+    }
+
     public function finalizarLote(int $loteId, int $userId): AsignacionCombustibleLote
     {
         return DB::transaction(function () use ($loteId, $userId) {
@@ -243,33 +269,49 @@ class LoteCombustibleService
                 throw new \DomainException('No se puede finalizar un lote sin vehículos asignados.');
             }
 
-            $sinMonto = $lote->detalles->filter(fn ($d) => $d->monto_asignado <= 0);
-            if ($sinMonto->isNotEmpty()) {
-                throw new \DomainException(
-                    "Hay {$sinMonto->count()} detalle(s) sin monto asignado. Todos deben tener monto mayor a 0."
-                );
-            }
-
             $noAprobadas = $lote->detalles->filter(fn ($d) => $d->solicitud_combustible_id !== null
                 && optional($d->solicitudCombustible)->estado !== EstadoSolicitudEnum::APROBADA
             );
-            if ($noAprobadas->isNotEmpty()) {
+
+            $listas = $lote->detalles->reject(fn ($d) => $noAprobadas->contains('id', $d->id));
+
+            if ($listas->isEmpty()) {
                 $codigos = $noAprobadas
                     ->map(fn ($d) => optional($d->solicitudCombustible)->codigo ?? 'N/A')
                     ->implode(', ');
+
                 throw new \DomainException(
-                    "No se puede finalizar: las siguientes solicitudes no están aprobadas: {$codigos}"
+                    "No se puede finalizar el lote: ninguna de las solicitudes está aprobada aún por Jefatura ({$codigos})."
                 );
+            }
+
+            $sinMonto = $listas->filter(fn ($d) => (float) $d->monto_asignado <= 0);
+            if ($sinMonto->isNotEmpty()) {
+                throw new \DomainException(
+                    "Hay {$sinMonto->count()} detalle(s) aprobados sin monto asignado. Todos deben tener monto mayor a 0."
+                );
+            }
+
+            $codigosExcluidos = [];
+            if ($noAprobadas->isNotEmpty()) {
+                $codigosExcluidos = $noAprobadas
+                    ->map(fn ($d) => optional($d->solicitudCombustible)->codigo ?? "Detalle #{$d->id}")
+                    ->values()
+                    ->all();
+
+                AsignacionCombustibleLoteDetalle::whereIn('id', $noAprobadas->pluck('id'))->delete();
             }
 
             $lote->estado = EstadoLoteEnum::FINALIZADO->value;
             $lote->save();
+            $lote->load('detalles');
 
             Log::info('Lote de combustible finalizado', [
                 'lote_id' => $lote->id,
                 'finalizado_por' => $userId,
                 'total_vehiculos' => $lote->detalles->count(),
                 'monto_total' => $lote->total_monto,
+                'excluidas' => $codigosExcluidos,
             ]);
 
             app(AuditoriaService::class)
@@ -280,8 +322,12 @@ class LoteCombustibleService
                         'lote_id' => $lote->id,
                         'estado' => 'FINALIZADO',
                         'monto_total' => $lote->total_monto,
+                        'vehiculos_incluidos' => $lote->detalles->count(),
+                        'solicitudes_excluidas' => $codigosExcluidos,
                     ]
                 );
+
+            $lote->setAttribute('excluidas_al_finalizar', $codigosExcluidos);
 
             return $lote;
         });
