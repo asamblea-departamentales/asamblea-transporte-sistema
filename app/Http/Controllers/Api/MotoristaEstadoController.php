@@ -245,18 +245,35 @@ class MotoristaEstadoController extends Controller
                 EstadoSolicitudEnum::COMPLETADA,
                 EstadoSolicitudEnum::CANCELADA,
             ])
-            ->with('solicitante')
+            ->with(['solicitante', 'vehiculo.vehMarca', 'vehiculo.vehModelo'])
             ->orderBy('fecha_salida', 'asc')
             ->get()
             ->map(function ($viaje) {
+                $vehiculoNombre = trim(implode(' ', array_filter([
+                    $viaje->vehiculo?->vehMarca?->nombre,
+                    $viaje->vehiculo?->vehModelo?->nombre,
+                ])));
+
                 return [
                     'id' => $viaje->id,
+                    'codigo' => $viaje->codigo,
                     'fecha' => optional($viaje->fecha_salida)->format('Y-m-d'),
-                    'hora_salida' => optional($viaje->fecha_salida)->format('H:i A'),
+                    'fecha_salida' => optional($viaje->fecha_salida)->toIso8601String(),
+                    'hora_salida' => optional($viaje->fecha_salida)->format('h:i A'),
                     'origen' => $viaje->origen,
                     'destino' => $viaje->destino,
                     'estado' => strtoupper($viaje->estado->value),
                     'solicitante' => $viaje->solicitante?->name ?? 'Desconocido',
+                    'solicitado_por' => $viaje->solicitante?->name ?? 'Desconocido',
+                    'solicitada_para' => $viaje->solicitada_para,
+                    'encargado' => $viaje->encargado,
+                    'vehiculo' => $viaje->vehiculo ? [
+                        'id' => $viaje->vehiculo->id,
+                        'placa' => $viaje->vehiculo->placa,
+                        'marca' => $viaje->vehiculo->vehMarca?->nombre,
+                        'modelo' => $viaje->vehiculo->vehModelo?->nombre,
+                        'label' => trim($vehiculoNombre.($viaje->vehiculo->placa ? ' · '.$viaje->vehiculo->placa : '')),
+                    ] : null,
                     'fecha_salida_real' => $viaje->fecha_salida_real,
                     'fecha_llegada_destino' => $viaje->fecha_llegada_destino,
                     'fecha_inicio_retorno' => $viaje->fecha_inicio_retorno,

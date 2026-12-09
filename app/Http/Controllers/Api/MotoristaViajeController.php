@@ -173,16 +173,33 @@ class MotoristaViajeController extends Controller
     {
         $this->verificarOwnership($solicitud);
 
-        $solicitud->load('solicitante');
+        $solicitud->load(['solicitante', 'vehiculo.vehMarca', 'vehiculo.vehModelo']);
+
+        $vehiculoNombre = trim(implode(' ', array_filter([
+            $solicitud->vehiculo?->vehMarca?->nombre,
+            $solicitud->vehiculo?->vehModelo?->nombre,
+        ])));
 
         return response()->json([
             'id' => $solicitud->id,
+            'codigo' => $solicitud->codigo,
             'fecha' => $solicitud->fecha_salida?->format('Y-m-d'),
-            'hora_salida' => $solicitud->fecha_salida?->format('H:i'),
+            'fecha_salida' => $solicitud->fecha_salida?->toIso8601String(),
+            'hora_salida' => $solicitud->fecha_salida?->format('h:i A'),
             'origen' => $solicitud->origen,
             'destino' => $solicitud->destino,
             'estado' => strtoupper($solicitud->estado->value),
             'solicitante' => $solicitud->solicitante?->name ?? 'Desconocido',
+            'solicitado_por' => $solicitud->solicitante?->name ?? 'Desconocido',
+            'solicitada_para' => $solicitud->solicitada_para,
+            'encargado' => $solicitud->encargado,
+            'vehiculo' => $solicitud->vehiculo ? [
+                'id' => $solicitud->vehiculo->id,
+                'placa' => $solicitud->vehiculo->placa,
+                'marca' => $solicitud->vehiculo->vehMarca?->nombre,
+                'modelo' => $solicitud->vehiculo->vehModelo?->nombre,
+                'label' => trim($vehiculoNombre.($solicitud->vehiculo->placa ? ' · '.$solicitud->vehiculo->placa : '')),
+            ] : null,
             'fecha_salida_real' => $solicitud->fecha_salida_real,
             'fecha_llegada_destino' => $solicitud->fecha_llegada_destino,
             'fecha_inicio_retorno' => $solicitud->fecha_inicio_retorno,
