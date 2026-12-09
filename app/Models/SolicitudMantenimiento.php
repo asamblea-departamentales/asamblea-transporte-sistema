@@ -107,6 +107,18 @@ class SolicitudMantenimiento extends Model implements Workflowable
         return 'codigo';
     }
 
+    public function resolveRouteBinding($value, $field = null)
+    {
+        $column = $field ?? $this->getRouteKeyName();
+        $record = $this->where($column, $value)->first();
+
+        if (! $record && $column === 'codigo' && ctype_digit((string) $value)) {
+            $record = $this->where('id', (int) $value)->first();
+        }
+
+        return $record;
+    }
+
     // ── Relaciones ──────────────────────────────────────────
 
     public function vehiculo()
