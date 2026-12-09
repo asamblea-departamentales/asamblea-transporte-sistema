@@ -4,6 +4,7 @@ namespace App\Domain\Solicitudes\Services;
 
 use App\Domain\Solicitudes\Enums\AccionBitacoraEnum;
 use App\Domain\Solicitudes\Enums\EstadoSolicitudEnum;
+use App\Jobs\RecordatorioLiquidacionJob;
 use App\Models\BitacoraEvento;
 use App\Models\ContratoMantenimiento;
 use App\Models\DecisionOperativa;
@@ -115,7 +116,7 @@ class SolicitudMantenimientoService
                 'fecha_realizada' => $data['fecha_realizada'],
             ]);
 
-            \App\Jobs\RecordatorioLiquidacionJob::dispatch($solicitud, 'mantenimiento')
+            RecordatorioLiquidacionJob::dispatch($solicitud, 'mantenimiento')
                 ->delay(now()->addHours(2));
 
             return $solicitud;
@@ -200,11 +201,33 @@ class SolicitudMantenimientoService
             throw new \DomainException('No se puede liquidar sin adjuntos.');
         }
 
-        DB::transaction(function () use ($solicitud, $userId, $data) {
+        $montoValidado = (float) ($data['monto_validado'] ?? 0);
+
+        DB::transaction(function () use ($solicitud, $userId, $data, $montoValidado) {
+            $contratoDescontado = null;
+
+            if ($solicitud->contrato_mantenimiento_id && $montoValidado > 0) {
+                $contrato = ContratoMantenimiento::lockForUpdate()->findOrFail($solicitud->contrato_mantenimiento_id);
+
+                if (! $contrato->activo) {
+                    throw new \DomainException("El contrato de mantenimiento {$contrato->numero_contrato} no está activo.");
+                }
+
+                if ((float) $contrato->monto_disponible < $montoValidado) {
+                    throw new \DomainException(
+                        "El contrato {$contrato->numero_contrato} no tiene saldo suficiente (disponible: \$".number_format((float) $contrato->monto_disponible, 2).', requerido: $'.number_format($montoValidado, 2).').'
+                    );
+                }
+
+                $contrato->monto_disponible = round((float) $contrato->monto_disponible - $montoValidado, 2);
+                $contrato->save();
+                $contratoDescontado = $contrato->numero_contrato;
+            }
+
             $solicitud->liquidacion()->create([
                 'user_id' => $userId,
                 'monto_solicitado' => $solicitud->costo_real ?? $solicitud->costo_estimado,
-                'monto_validado' => $data['monto_validado'],
+                'monto_validado' => $montoValidado,
                 'resultado' => $data['resultado'],
                 'observaciones' => $data['observaciones'] ?? null,
                 'fecha_liquidacion' => now(),
@@ -212,8 +235,9 @@ class SolicitudMantenimientoService
 
             $this->workflow->transicionar($solicitud, EstadoSolicitudEnum::LIQUIDADA, User::findOrFail($userId), 'Liquidación registrada.', ['accion' => 'liquidar']);
             $this->registrarEvento($solicitud, 'LIQUIDAR', $userId, [
-                'monto_validado' => $data['monto_validado'],
+                'monto_validado' => $montoValidado,
                 'resultado' => $data['resultado'],
+                'contrato_descontado' => $contratoDescontado,
             ]);
 
             $solicitud->refresh();

@@ -3,7 +3,9 @@
 namespace App\Filament\Resources\AsignacionCombustibleLoteResource\Pages;
 
 use App\Domain\Solicitudes\Enums\EstadoLoteEnum;
+use App\Domain\Solicitudes\Services\Lotes\LoteCombustibleService;
 use App\Filament\Resources\AsignacionCombustibleLoteResource;
+use App\Filament\Resources\AsignacionCombustibleLoteResource\RelationManagers\DetallesRelationManager;
 use Filament\Actions;
 use Filament\Infolists;
 use Filament\Infolists\Infolist;
@@ -60,6 +62,42 @@ class ViewAsignacionCombustibleLote extends ViewRecord
             Actions\EditAction::make()
                 ->visible(fn ($record) => $record->estado === EstadoLoteEnum::BORRADOR),
 
+            // ── Finalizar lote — BORRADOR → FINALIZADO ────────────────────────
+            Actions\Action::make('finalizarLote')
+                ->label('Finalizar Lote')
+                ->icon('heroicon-o-lock-closed')
+                ->color('info')
+                ->requiresConfirmation()
+                ->modalHeading('Finalizar lote en borrador')
+                ->modalDescription(
+                    'Se verificará que todas las solicitudes del lote estén APROBADAS por Jefatura y con monto mayor a $0. Luego podrá iniciar la asignación de contratos y series.'
+                )
+                ->action(function ($record) {
+                    try {
+                        app(LoteCombustibleService::class)
+                            ->finalizarLote($record->id, auth()->id());
+
+                        Notification::make()
+                            ->title('Lote finalizado')
+                            ->body('Ya puedes iniciar la asignación de contratos y series.')
+                            ->success()
+                            ->send();
+
+                        $this->redirect($this->getResource()::getUrl('view', ['record' => $record]));
+                    } catch (\DomainException $e) {
+                        Notification::make()
+                            ->title('No se pudo finalizar')
+                            ->body($e->getMessage())
+                            ->danger()
+                            ->send();
+                    }
+                })
+                ->visible(
+                    fn ($record) => $record->estado === EstadoLoteEnum::BORRADOR
+                        && auth()->check()
+                        && auth()->user()->hasAnyRole(['operativo', 'admin', 'super_admin'])
+                ),
+
             // ── Iniciar asignación — FINALIZADO → EN_PROCESO ──────────────────
             Actions\Action::make('iniciarAsignacion')
                 ->label('Iniciar Asignación')
@@ -72,7 +110,7 @@ class ViewAsignacionCombustibleLote extends ViewRecord
                 )
                 ->action(function ($record) {
                     try {
-                        app(\App\Domain\Solicitudes\Services\Lotes\LoteCombustibleService::class)
+                        app(LoteCombustibleService::class)
                             ->iniciarAsignacion($record->id, auth()->id());
 
                         Notification::make()
@@ -109,7 +147,7 @@ class ViewAsignacionCombustibleLote extends ViewRecord
                 )
                 ->action(function ($record) {
                     try {
-                        app(\App\Domain\Solicitudes\Services\Lotes\LoteCombustibleService::class)
+                        app(LoteCombustibleService::class)
                             ->completarLote($record->id, auth()->id());
 
                         Notification::make()
@@ -172,7 +210,7 @@ class ViewAsignacionCombustibleLote extends ViewRecord
     public function getRelationManagers(): array
     {
         return [
-            \App\Filament\Resources\AsignacionCombustibleLoteResource\RelationManagers\DetallesRelationManager::class,
+            DetallesRelationManager::class,
         ];
     }
 }

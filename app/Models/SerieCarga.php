@@ -29,6 +29,23 @@ class SerieCarga extends Model
         return $this->activo && $this->fecha_vencimiento >= now()->toDateString();
     }
 
+    public function getCorrelativoProximoAttribute(): int
+    {
+        return (int) ($this->correlativo_actual ?: $this->correlativo_inicio);
+    }
+
+    public function getStockDisponibleAttribute(): int
+    {
+        if ($this->correlativo_fin === null || $this->correlativo_inicio === null) {
+            return max(0, (int) ($this->cantidad ?? 0));
+        }
+
+        $proximo = $this->correlativo_proximo;
+        $fin = (int) $this->correlativo_fin;
+
+        return max(0, $fin - $proximo + 1);
+    }
+
     public function contrato()
     {
         return $this->belongsTo(ContratoCombustible::class, 'contrato_id');

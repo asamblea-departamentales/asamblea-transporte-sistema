@@ -12,6 +12,7 @@
 namespace App\Filament\Resources;
 
 use App\Filament\Resources\SerieCargaResource\Pages;
+use App\Models\ContratoCombustible;
 use App\Models\SerieCarga;
 use Filament\Forms;
 use Filament\Forms\Form;
@@ -58,7 +59,7 @@ class SerieCargaResource extends Resource
                 Forms\Components\Select::make('contrato_id')
                     ->label('Contrato')
                     ->options(
-                        \App\Models\ContratoCombustible::where('activo', true)
+                        ContratoCombustible::where('activo', true)
                             ->get()
                             ->mapWithKeys(fn ($c) => [
                                 $c->id => "{$c->numero_contrato} — {$c->nombre}",
@@ -126,12 +127,17 @@ class SerieCargaResource extends Resource
                     ->badge()
                     ->color('success'),
 
-                Tables\Columns\TextColumn::make('cantidad')
-                    ->label('Stock')
-                    ->numeric()
-                    ->sortable()
+                Tables\Columns\TextColumn::make('stock_disponible')
+                    ->label('Stock Disponible')
                     ->alignCenter()
-                    ->suffix(' cargas'),
+                    ->badge()
+                    ->color(fn ($record) => match (true) {
+                        $record->stock_disponible <= 0 => 'danger',
+                        $record->cantidad > 0 && ($record->stock_disponible / $record->cantidad) <= 0.20 => 'warning',
+                        default => 'success',
+                    })
+                    ->formatStateUsing(fn ($state, $record) => number_format((int) $state).' / '.number_format((int) ($record->cantidad ?? 0)).' cargas')
+                    ->description(fn ($record) => 'Próx. correlativo: '.$record->correlativo_proximo),
 
                 Tables\Columns\TextColumn::make('fecha_vencimiento')
                     ->label('Vencimiento')

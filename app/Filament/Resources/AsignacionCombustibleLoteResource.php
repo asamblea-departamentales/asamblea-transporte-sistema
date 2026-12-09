@@ -46,6 +46,7 @@ class AsignacionCombustibleLoteResource extends Resource
         return auth()->user()->hasAnyRole([
             'admin',
             'super_admin',
+            'operativo',
             'jefe',
         ]);
     }
@@ -56,6 +57,7 @@ class AsignacionCombustibleLoteResource extends Resource
             && auth()->user()->hasAnyRole([
                 'admin',
                 'super_admin',
+                'operativo',
                 'jefe',
             ]);
     }
@@ -66,6 +68,7 @@ class AsignacionCombustibleLoteResource extends Resource
             && auth()->user()->hasAnyRole([
                 'admin',
                 'super_admin',
+                'operativo',
                 'jefe',
             ]);
     }

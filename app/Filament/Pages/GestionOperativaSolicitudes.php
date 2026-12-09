@@ -989,7 +989,7 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
                         'vehiculo_id' => $solicitud->vehiculo_id,
                         'solicitud_combustible_id' => $id,
                         'monto_asignado' => $monto,
-                        'cantidad_galones' => $solicitud->cantidad_combustible ?? 0,
+                        'cantidad_galones' => $monto,
                         'numero_ticket' => $solicitud->ticket,
                     ]);
                     $detalleId = $detalle->id;
@@ -1045,7 +1045,7 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
                 $detalle->update([
                     'solicitud_combustible_id' => $id,
                     'monto_asignado' => $monto,
-                    'cantidad_galones' => $solicitud->cantidad_combustible ?? 0,
+                    'cantidad_galones' => $monto,
                     'asignado_por' => auth()->id(),
                     'fecha_asignacion' => now(),
                     'estado_asignacion' => 'asignado',

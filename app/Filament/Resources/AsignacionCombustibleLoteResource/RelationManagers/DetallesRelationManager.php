@@ -2,7 +2,9 @@
 
 namespace App\Filament\Resources\AsignacionCombustibleLoteResource\RelationManagers;
 
+use App\Domain\Solicitudes\Enums\AccionBitacoraEnum;
 use App\Domain\Solicitudes\Enums\EstadoLoteEnum;
+use App\Domain\Solicitudes\Services\AuditoriaService;
 use App\Domain\Solicitudes\Services\Lotes\LoteCombustibleService;
 use App\Models\ContratoCombustible;
 use App\Models\SerieCarga;
@@ -30,7 +32,7 @@ class DetallesRelationManager extends RelationManager
 
     private function esJefe(): bool
     {
-        return auth()->check() && auth()->user()->hasAnyRole(['jefe', 'admin', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['jefe', 'operativo', 'admin', 'super_admin']);
     }
 
     private function esOperativo(): bool
@@ -104,9 +106,9 @@ class DetallesRelationManager extends RelationManager
                 'asignado_por' => auth()->id(),
                 'fecha_asignacion' => now(),
             ]);
-            app(\App\Domain\Solicitudes\Services\AuditoriaService::class)
+            app(AuditoriaService::class)
                 ->registrar(
-                    accion: \App\Domain\Solicitudes\Enums\AccionBitacoraEnum::ACTUALIZACION,
+                    accion: AccionBitacoraEnum::ACTUALIZACION,
                     modelo: 'AsignacionCombustibleLoteDetalle',
                     datos: [
                         'detalle_id' => $record->id,
@@ -168,9 +170,11 @@ class DetallesRelationManager extends RelationManager
                         ->type('number')
                         ->rules(['numeric', 'min:0'])
                         ->extraAttributes(['style' => 'min-width:110px'])
-                        ->afterStateUpdated(function () {
+                        ->afterStateUpdated(function ($record, $state) {
+                            $record->update(['cantidad_galones' => (float) $state]);
+
                             Notification::make()
-                                ->title('Monto actualizado')
+                                ->title('Monto y cargas actualizados (1 carga = $1)')
                                 ->success()
                                 ->send();
                         }),
@@ -188,22 +192,49 @@ class DetallesRelationManager extends RelationManager
                 // ── Campos operativos: inline editables por operativo en EN_PROCESO ──
 
                 ...($operativoEdita ? [
-                    SelectColumn::make('numero_serie')
-                        ->label('N° Serie')
-                        ->options(
-                            fn () => SerieCarga::where('activo', true)
-                                ->orderBy('nombre')
-                                ->pluck('nombre', 'nombre')
-                        )
-                        ->afterStateUpdated(fn ($record) => $this->marcarAsignadoSiCompleto($record)),
-
                     SelectColumn::make('numero_contrato')
                         ->label('N° Contrato')
                         ->options(
                             fn () => ContratoCombustible::where('activo', true)
                                 ->orderBy('numero_contrato')
-                                ->pluck('numero_contrato', 'numero_contrato')
+                                ->get()
+                                ->mapWithKeys(fn ($c) => [
+                                    $c->numero_contrato => "{$c->numero_contrato} (\$".number_format((float) $c->monto_disponible, 2).' disp.)',
+                                ])
+                                ->all()
                         )
+                        ->afterStateUpdated(function ($record, $state) {
+                            if ($record->numero_serie) {
+                                $contrato = ContratoCombustible::where('numero_contrato', $state)->first();
+                                $serie = SerieCarga::where('nombre', $record->numero_serie)->first();
+                                if ($contrato && $serie && $serie->contrato_id && (int) $serie->contrato_id !== (int) $contrato->id) {
+                                    $record->update(['numero_serie' => null]);
+                                }
+                            }
+
+                            $this->marcarAsignadoSiCompleto($record);
+                        }),
+
+                    SelectColumn::make('numero_serie')
+                        ->label('N° Serie')
+                        ->options(function ($record) {
+                            $query = SerieCarga::where('activo', true)
+                                ->where(fn ($q) => $q->whereNull('fecha_vencimiento')->orWhereDate('fecha_vencimiento', '>=', today()))
+                                ->orderBy('nombre');
+
+                            if ($record?->numero_contrato) {
+                                $contrato = ContratoCombustible::where('numero_contrato', $record->numero_contrato)->first();
+                                if ($contrato) {
+                                    $query->where('contrato_id', $contrato->id);
+                                }
+                            }
+
+                            return $query->get()
+                                ->mapWithKeys(fn ($s) => [
+                                    $s->nombre => "{$s->nombre} ({$s->stock_disponible} disp.)",
+                                ])
+                                ->all();
+                        })
                         ->afterStateUpdated(fn ($record) => $this->marcarAsignadoSiCompleto($record)),
 
                     SelectColumn::make('tipo_combustible_id')
@@ -216,11 +247,15 @@ class DetallesRelationManager extends RelationManager
                         ->afterStateUpdated(fn ($record) => $this->marcarAsignadoSiCompleto($record)),
 
                     TextInputColumn::make('cantidad_galones')
-                        ->label('Cargas')
+                        ->label('Cargas ($1 c/u)')
                         ->type('number')
-                        ->rules(['numeric', 'min:0'])
-                        ->extraAttributes(['style' => 'min-width:90px'])
-                        ->afterStateUpdated(fn ($record) => $this->marcarAsignadoSiCompleto($record)),
+                        ->rules(['numeric', 'min:1'])
+                        ->extraAttributes(['style' => 'min-width:95px'])
+                        ->afterStateUpdated(function ($record, $state) {
+                            $cargas = max(0, (float) $state);
+                            $record->update(['monto_asignado' => $cargas]);
+                            $this->marcarAsignadoSiCompleto($record);
+                        }),
 
                     TextInputColumn::make('observaciones_operativas')
                         ->label('Observaciones')
