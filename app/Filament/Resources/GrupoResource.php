@@ -33,6 +33,26 @@ class GrupoResource extends Resource
 
     protected static ?string $navigationIcon = 'heroicon-o-users';
 
+    public static function canViewAny(): bool
+    {
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti']);
+    }
+
+    public static function canCreate(): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canEdit($record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canDelete($record): bool
+    {
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin']);
+    }
+
     public static function form(Form $form): Form
     {
         return $form

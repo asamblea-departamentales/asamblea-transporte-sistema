@@ -14,9 +14,12 @@ use App\Filament\Resources\ContratoCombustibleResource\Pages;
 use App\Models\ContratoCombustible;
 use Filament\Forms;
 use Filament\Forms\Form;
+use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Str;
 
 class ContratoCombustibleResource extends Resource
 {
@@ -32,22 +35,27 @@ class ContratoCombustibleResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin', 'ti', 'jefe', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti', 'jefe', 'operativo', 'liquidador']);
+    }
+
+    public static function canView($record): bool
+    {
+        return static::canViewAny();
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin', 'ti', 'jefe', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti', 'jefe', 'operativo']);
     }
 
     public static function canEdit($record): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin', 'ti', 'jefe', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti', 'jefe', 'operativo']);
     }
 
     public static function canDelete($record): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin', 'jefe', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'jefe', 'operativo']);
     }
 
     public static function form(Form $form): Form
@@ -139,7 +147,7 @@ class ContratoCombustibleResource extends Resource
                     ->label('Nombre')
                     ->searchable()->sortable()
                     ->description(fn ($record) => $record->observaciones
-                        ? \Illuminate\Support\Str::limit($record->observaciones, 60)
+                        ? Str::limit($record->observaciones, 60)
                         : null
                     ),
 
@@ -212,7 +220,7 @@ class ContratoCombustibleResource extends Resource
                     ->before(function ($record, $action) {
                         if ($record->solicitudes_count > 0) {
                             $action->cancel();
-                            \Filament\Notifications\Notification::make()
+                            Notification::make()
                                 ->title('No se puede eliminar')
                                 ->body('Este contrato tiene solicitudes de combustible asociadas.')
                                 ->danger()->send();
@@ -222,7 +230,7 @@ class ContratoCombustibleResource extends Resource
             ->bulkActions([]);
     }
 
-    public static function getEloquentQuery(): \Illuminate\Database\Eloquent\Builder
+    public static function getEloquentQuery(): Builder
     {
         return parent::getEloquentQuery()->withCount(['series', 'solicitudes']);
     }

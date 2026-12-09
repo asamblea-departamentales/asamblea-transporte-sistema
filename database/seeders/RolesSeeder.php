@@ -101,23 +101,37 @@ class RolesSeeder extends Seeder
             'view_any_asignacion::vehiculo::motorista',
             'view_any_bitacora::evento',
             'view_any_contrato::combustible',
+            'view_any_contrato::mantenimiento',
             'view_any_liquidacion::combustible',
             'view_any_recepcion::entrega::vehiculo',
+            'view_any_serie::carga',
             'view_any_solicitud::combustible',
             'view_any_solicitud::mantenimiento',
             'view_any_solicitud::transporte',
             'view_asignacion::combustible::lote',
             'view_asignacion::vehiculo::motorista',
             'view_contrato::combustible',
+            'view_contrato::mantenimiento',
             'view_historial::estado',
             'view_incidencia',
             'view_liquidacion::combustible',
             'view_motorista',
             'view_recepcion::entrega::vehiculo',
+            'view_serie::carga',
             'view_solicitud::combustible',
             'view_solicitud::mantenimiento',
             'view_solicitud::transporte',
             'view_vehiculo',
+            // Gestión de series y contratos (operativo/admin/ti/jefe)
+            'create_serie::carga',
+            'update_serie::carga',
+            'delete_serie::carga',
+            'create_contrato::combustible',
+            'update_contrato::combustible',
+            'delete_contrato::combustible',
+            'create_contrato::mantenimiento',
+            'update_contrato::mantenimiento',
+            'delete_contrato::mantenimiento',
             // Widgets
             'widget_DashboardActividad',
             'widget_DashboardAlertas',
@@ -128,10 +142,39 @@ class RolesSeeder extends Seeder
             'widget_StatsOverview',
         ];
         $fullPermissionModels = Permission::whereIn('name', $fullPermisos)->get();
-        foreach (['jefe', 'operativo', 'liquidador', 'ti', 'admin'] as $roleName) {
+        foreach (['jefe', 'operativo', 'ti', 'admin'] as $roleName) {
             $role = Role::findByName($roleName);
             $role->syncPermissions($fullPermissionModels);
         }
+
+        // Liquidador: panel de liquidaciones, consulta de solicitudes, contratos (solo lectura), incidencias y reportes
+        $liquidadorExcluidos = [
+            'view_any_asignacion::vehiculo::motorista',
+            'view_asignacion::vehiculo::motorista',
+            'view_any_asignacion::combustible::lote',
+            'view_asignacion::combustible::lote',
+            'view_any_serie::carga',
+            'view_serie::carga',
+            'create_serie::carga',
+            'update_serie::carga',
+            'delete_serie::carga',
+            'create_contrato::combustible',
+            'update_contrato::combustible',
+            'delete_contrato::combustible',
+            'create_contrato::mantenimiento',
+            'update_contrato::mantenimiento',
+            'delete_contrato::mantenimiento',
+            'page_AprobacionesSolicitudes',
+            'page_BandejaOperativa',
+            'page_CalendarioFlota',
+            'page_GestionOperativaSolicitudes',
+            'page_RevisionOperativa',
+            'page_VehiculosCatalogos',
+        ];
+        $liquidadorPermisos = array_values(array_diff($fullPermisos, $liquidadorExcluidos));
+        Role::findByName('liquidador')->syncPermissions(
+            Permission::whereIn('name', $liquidadorPermisos)->get()
+        );
 
         // motorista: sin permisos (solo API auth por middleware)
     }
@@ -187,18 +230,31 @@ class RolesSeeder extends Seeder
             'view_any_asignacion::vehiculo::motorista',
             'view_any_bitacora::evento',
             'view_any_contrato::combustible',
+            'view_any_contrato::mantenimiento',
             'view_any_liquidacion::combustible',
             'view_any_recepcion::entrega::vehiculo',
+            'view_any_serie::carga',
             'view_any_solicitud::combustible',
             'view_any_solicitud::mantenimiento',
             'view_any_solicitud::transporte',
             'view_asignacion::combustible::lote',
             'view_asignacion::vehiculo::motorista',
             'view_contrato::combustible',
+            'view_contrato::mantenimiento',
             'view_incidencia',
             'view_liquidacion::combustible',
             'view_motorista',
             'view_recepcion::entrega::vehiculo',
+            'view_serie::carga',
+            'create_serie::carga',
+            'update_serie::carga',
+            'delete_serie::carga',
+            'create_contrato::combustible',
+            'update_contrato::combustible',
+            'delete_contrato::combustible',
+            'create_contrato::mantenimiento',
+            'update_contrato::mantenimiento',
+            'delete_contrato::mantenimiento',
             'widget_DashboardActividad',
             'widget_DashboardAlertas',
             'widget_DashboardFinanzas',

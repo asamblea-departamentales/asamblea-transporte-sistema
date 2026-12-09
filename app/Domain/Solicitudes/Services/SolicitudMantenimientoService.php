@@ -197,6 +197,10 @@ class SolicitudMantenimientoService
 
     public function liquidar(SolicitudMantenimiento $solicitud, int $userId, array $data): void
     {
+        if ($solicitud->estado !== EstadoSolicitudEnum::COMPLETADA) {
+            throw new \DomainException('Solo se pueden liquidar solicitudes de mantenimiento en estado completada.');
+        }
+
         if (empty($solicitud->adjuntos)) {
             throw new \DomainException('No se puede liquidar sin adjuntos.');
         }
@@ -204,10 +208,16 @@ class SolicitudMantenimientoService
         $montoValidado = (float) ($data['monto_validado'] ?? 0);
 
         DB::transaction(function () use ($solicitud, $userId, $data, $montoValidado) {
+            $locked = SolicitudMantenimiento::lockForUpdate()->findOrFail($solicitud->id);
+
+            if ($locked->estado !== EstadoSolicitudEnum::COMPLETADA || $locked->liquidacion()->exists()) {
+                throw new \DomainException('Esta solicitud ya fue liquidada anteriormente.');
+            }
+
             $contratoDescontado = null;
 
-            if ($solicitud->contrato_mantenimiento_id && $montoValidado > 0) {
-                $contrato = ContratoMantenimiento::lockForUpdate()->findOrFail($solicitud->contrato_mantenimiento_id);
+            if ($locked->contrato_mantenimiento_id && $montoValidado > 0) {
+                $contrato = ContratoMantenimiento::lockForUpdate()->findOrFail($locked->contrato_mantenimiento_id);
 
                 if (! $contrato->activo) {
                     throw new \DomainException("El contrato de mantenimiento {$contrato->numero_contrato} no está activo.");
@@ -224,17 +234,17 @@ class SolicitudMantenimientoService
                 $contratoDescontado = $contrato->numero_contrato;
             }
 
-            $solicitud->liquidacion()->create([
+            $locked->liquidacion()->create([
                 'user_id' => $userId,
-                'monto_solicitado' => $solicitud->costo_real ?? $solicitud->costo_estimado,
+                'monto_solicitado' => $locked->costo_real ?? $locked->costo_estimado,
                 'monto_validado' => $montoValidado,
                 'resultado' => $data['resultado'],
                 'observaciones' => $data['observaciones'] ?? null,
                 'fecha_liquidacion' => now(),
             ]);
 
-            $this->workflow->transicionar($solicitud, EstadoSolicitudEnum::LIQUIDADA, User::findOrFail($userId), 'Liquidación registrada.', ['accion' => 'liquidar']);
-            $this->registrarEvento($solicitud, 'LIQUIDAR', $userId, [
+            $this->workflow->transicionar($locked, EstadoSolicitudEnum::LIQUIDADA, User::findOrFail($userId), 'Liquidación registrada.', ['accion' => 'liquidar']);
+            $this->registrarEvento($locked, 'LIQUIDAR', $userId, [
                 'monto_validado' => $montoValidado,
                 'resultado' => $data['resultado'],
                 'contrato_descontado' => $contratoDescontado,

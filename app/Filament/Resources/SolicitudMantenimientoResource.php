@@ -203,6 +203,9 @@ class SolicitudMantenimientoResource extends Resource
                     Forms\Components\Placeholder::make('alerta')
                         ->label('')
                         ->content(function ($record) {
+                            if (! $record) {
+                                return new HtmlString('<div style="color:#6b7280;">Sin información</div>');
+                            }
 
                             if (! $record->tieneAdjuntos()) {
                                 return new HtmlString(
@@ -210,13 +213,15 @@ class SolicitudMantenimientoResource extends Resource
                                 );
                             }
 
-                            if (! $record->evaluacion) {
+                            $liquidacion = $record->liquidacion;
+
+                            if (! $liquidacion) {
                                 return new HtmlString(
-                                    "<div style='color:orange;font-weight:bold'>⏳ PENDIENTE DE EVALUACIÓN</div>"
+                                    "<div style='color:orange;font-weight:bold'>⏳ PENDIENTE DE LIQUIDACIÓN</div>"
                                 );
                             }
 
-                            if (! $record->evaluacion->coincide) {
+                            if ($liquidacion->resultado === 'discrepancia') {
                                 return new HtmlString(
                                     "<div style='color:red;font-weight:bold'>❌ DISCREPANCIA</div>"
                                 );
@@ -228,7 +233,7 @@ class SolicitudMantenimientoResource extends Resource
                         }),
 
                 ])
-                ->visible(fn () => auth()->user()->hasRole('liquidador')),
+                ->visible(fn () => auth()->user()?->hasRole('liquidador') ?? false),
 
             Forms\Components\Section::make('Comparación de Costos')
                 ->schema([

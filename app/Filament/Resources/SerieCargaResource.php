@@ -34,22 +34,27 @@ class SerieCargaResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin', 'ti', 'jefe', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti', 'jefe', 'operativo']);
+    }
+
+    public static function canView($record): bool
+    {
+        return static::canViewAny();
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin', 'ti', 'jefe', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti', 'jefe', 'operativo']);
     }
 
-    public static function canEdit($r): bool
+    public static function canEdit($record): bool
     {
-        return auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti', 'jefe']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti', 'jefe', 'operativo']);
     }
 
-    public static function canDelete($r): bool
+    public static function canDelete($record): bool
     {
-        return auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'jefe']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'jefe', 'operativo']);
     }
 
     public static function form(Form $form): Form

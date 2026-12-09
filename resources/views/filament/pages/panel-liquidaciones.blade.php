@@ -781,8 +781,8 @@
                             </a>
                         @endif
 
-                        {{-- Liquidar (solo si no es transporte, no liquidado, y tiene comprobantes) --}}
-                        @if(!$esTransporte && !$item['liquidado'] && $item['tiene_comprobantes'])
+                        {{-- Liquidar (solo si no es transporte, está completada, no liquidada, y tiene comprobantes) --}}
+                        @if(!$esTransporte && $estadoValor === 'completada' && !$item['liquidado'] && $item['tiene_comprobantes'])
                             <div class="liq-dropdown-divider"></div>
                             <button 
                                 wire:click="abrirModalLiquidar({{ $item['id'] }}, '{{ $item['tipo'] }}')"
@@ -1385,7 +1385,7 @@
                    style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:12px;background:#6366f1;color:#fff;font-size:13px;font-weight:600;text-decoration:none;">
                     📄 Descargar PDF Liquidación
                 </a>
-            @elseif(in_array($this->detalleItem['tipo'], ['combustible', 'mantenimiento']) && $this->detalleItem['tiene_comprobantes'])
+            @elseif(in_array($this->detalleItem['tipo'], ['combustible', 'mantenimiento']) && ($this->detalleItem['estado'] ?? '') === 'completada' && $this->detalleItem['tiene_comprobantes'])
                 <button
                     wire:click="cerrarDetalle"
                     x-data="{}"
@@ -1407,7 +1407,7 @@
                     📄 Descargar PDF
                 </a>
             @else
-                @if(in_array($this->detalleItem['tipo'], ['combustible', 'mantenimiento']) && $this->detalleItem['tiene_comprobantes'])
+                @if(in_array($this->detalleItem['tipo'], ['combustible', 'mantenimiento']) && ($this->detalleItem['estado'] ?? '') === 'completada' && $this->detalleItem['tiene_comprobantes'])
                     <button
                         wire:click="cerrarDetalle"
                         x-data="{}"

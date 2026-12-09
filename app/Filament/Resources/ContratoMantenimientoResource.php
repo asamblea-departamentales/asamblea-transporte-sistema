@@ -18,6 +18,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Support\Str;
 
 class ContratoMantenimientoResource extends Resource
 {
@@ -33,22 +34,27 @@ class ContratoMantenimientoResource extends Resource
 
     public static function canViewAny(): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin', 'ti', 'jefe', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti', 'jefe', 'operativo', 'liquidador']);
+    }
+
+    public static function canView($record): bool
+    {
+        return static::canViewAny();
     }
 
     public static function canCreate(): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin', 'ti', 'jefe', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti', 'jefe', 'operativo']);
     }
 
     public static function canEdit($record): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin', 'ti', 'jefe', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'ti', 'jefe', 'operativo']);
     }
 
     public static function canDelete($record): bool
     {
-        return auth()->user()->hasAnyRole(['superadmin', 'admin', 'jefe', 'super_admin']);
+        return auth()->check() && auth()->user()->hasAnyRole(['super_admin', 'superadmin', 'admin', 'jefe', 'operativo']);
     }
 
     public static function form(Form $form): Form
@@ -138,7 +144,7 @@ class ContratoMantenimientoResource extends Resource
                     ->label('Nombre')
                     ->searchable()->sortable()
                     ->description(fn ($record) => $record->observaciones
-                        ? \Illuminate\Support\Str::limit($record->observaciones, 60)
+                        ? Str::limit($record->observaciones, 60)
                         : null
                     ),
 

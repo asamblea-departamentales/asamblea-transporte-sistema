@@ -175,6 +175,10 @@ class SolicitudCombustibleService
 
     public function liquidar($record, $userId, $data): void
     {
+        if ($record->estado !== EstadoSolicitudEnum::COMPLETADA) {
+            throw new \DomainException('Solo se pueden liquidar solicitudes de combustible en estado completada.');
+        }
+
         if (empty($record->comprobantes)) {
             throw new \DomainException('No se puede liquidar sin comprobantes.');
         }
@@ -182,17 +186,23 @@ class SolicitudCombustibleService
         $this->verificarNoEnLoteActivo($record, 'liquidar');
 
         DB::transaction(function () use ($record, $userId, $data) {
-            $record->liquidacion()->create([
+            $locked = SolicitudCombustible::lockForUpdate()->findOrFail($record->id);
+
+            if ($locked->estado !== EstadoSolicitudEnum::COMPLETADA || $locked->liquidacion()->exists()) {
+                throw new \DomainException('Esta solicitud ya fue liquidada anteriormente.');
+            }
+
+            $locked->liquidacion()->create([
                 'user_id' => $userId,
-                'monto_solicitado' => $record->valor_total,
+                'monto_solicitado' => $locked->valor_total,
                 'monto_validado' => $data['monto_validado'],
                 'resultado' => $data['resultado'],
                 'observaciones' => $data['observaciones'] ?? null,
                 'fecha_liquidacion' => now(),
             ]);
 
-            $this->workflow->transicionar($record, EstadoSolicitudEnum::LIQUIDADA, User::findOrFail($userId), 'Liquidación realizada', ['accion' => 'liquidar']);
-            $this->registrarEvento($record, 'LIQUIDAR', $userId, [
+            $this->workflow->transicionar($locked, EstadoSolicitudEnum::LIQUIDADA, User::findOrFail($userId), 'Liquidación realizada', ['accion' => 'liquidar']);
+            $this->registrarEvento($locked, 'LIQUIDAR', $userId, [
                 'monto_validado' => $data['monto_validado'],
                 'resultado' => $data['resultado'],
             ]);

@@ -91,7 +91,7 @@ class NotificarCambioEstado implements ShouldQueue, ShouldQueueAfterCommit
     private function debeNotificarLiquidadores(string $tipo, string $evento): bool
     {
         return in_array($tipo, ['combustible', 'mantenimiento'], true)
-            && $evento === 'solicitud_aprobada';
+            && $evento === 'solicitud_completada';
     }
 
     private function debeNotificarMotorista(string $tipo, string $evento): bool
@@ -107,7 +107,7 @@ class NotificarCambioEstado implements ShouldQueue, ShouldQueueAfterCommit
 
     private function mensajeLiquidadores(string $tipo): string
     {
-        return 'La solicitud de '.$this->label($tipo).' fue aprobada. Debe liquidarse para continuar con el pago.';
+        return 'La solicitud de '.$this->label($tipo).' fue completada con comprobantes y está lista para liquidación.';
     }
 
     private function mensajeMotorista(string $tipo): string
