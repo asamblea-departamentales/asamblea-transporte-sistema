@@ -117,7 +117,14 @@ export default function AprobacionMantenimientoPage() {
             </div>
             <div>
               <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-1">Vehículo / Placa</p>
-              <p className="font-semibold text-slate-800">{typeof data.vehiculo === 'object' ? (data.vehiculo as { marca?: string; placa?: string })?.marca || 'Vehículo' : data.vehiculo || 'Vehículo desconocido'} <span className="text-slate-500 font-normal">({data.placa || (data.vehiculo as { marca?: string; placa?: string })?.placa || 'Sin placa'})</span></p>
+              <p className="font-semibold text-slate-800">
+                {typeof data.vehiculo === 'object' && data.vehiculo
+                  ? ([data.vehiculo.veh_marca?.nombre, data.vehiculo.veh_modelo?.nombre].filter(Boolean).join(' ') || data.vehiculo.marca || 'Vehículo')
+                  : data.vehiculo || 'Vehículo desconocido'}{' '}
+                <span className="text-slate-500 font-normal">
+                  ({data.placa || (typeof data.vehiculo === 'object' ? data.vehiculo?.placa : undefined) || 'Sin placa'})
+                </span>
+              </p>
               {data.kilometraje_actual && <p className="text-xs text-slate-500 mt-1">Kilometraje: {data.kilometraje_actual} km</p>}
             </div>
           </div>
@@ -147,7 +154,7 @@ export default function AprobacionMantenimientoPage() {
 
         <div className="bg-slate-50 p-4 rounded-xl border border-slate-100">
           <p className="text-xs text-slate-400 font-bold uppercase tracking-wider mb-2">Motivo / Descripción</p>
-          <p className="text-sm text-slate-700 leading-relaxed">{data.motivo || 'Sin detalles proporcionados.'}</p>
+          <p className="text-sm text-slate-700 leading-relaxed">{data.detalle || data.motivo || 'Sin detalles proporcionados.'}</p>
         </div>
       </div>
 

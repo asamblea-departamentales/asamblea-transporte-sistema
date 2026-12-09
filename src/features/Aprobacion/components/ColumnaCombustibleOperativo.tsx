@@ -4,12 +4,22 @@ import { DollarSign, MessageSquare, User } from 'lucide-react';
 
 interface ColumnaCombustibleOperativoProps {
   data: AsignacionOperativoCombustible | null;
+  cargasSolicitadas?: number | null;
   isSelected: boolean;
   onSelect: () => void;
   isFaded: boolean;
 }
 
-export const ColumnaCombustibleOperativo: React.FC<ColumnaCombustibleOperativoProps> = ({ data, isSelected, onSelect, isFaded }) => {
+const formatCargasCount = (value: number): string =>
+  Number.isInteger(value) ? `${value}` : value.toFixed(2);
+
+export const ColumnaCombustibleOperativo: React.FC<ColumnaCombustibleOperativoProps> = ({
+  data,
+  cargasSolicitadas,
+  isSelected,
+  onSelect,
+  isFaded,
+}) => {
   if (!data) {
     return (
       <div className="bg-white rounded-xl p-6 shadow-sm border border-slate-200 flex flex-col h-full items-center justify-center text-center">
@@ -21,6 +31,9 @@ export const ColumnaCombustibleOperativo: React.FC<ColumnaCombustibleOperativoPr
       </div>
     );
   }
+
+  const tieneComparacion = cargasSolicitadas !== null && cargasSolicitadas !== undefined && cargasSolicitadas > 0;
+  const difiereDeSolicitado = tieneComparacion && Math.abs(data.monto_aprobado - cargasSolicitadas) > 0.001;
 
   return (
     <div 
@@ -51,7 +64,27 @@ export const ColumnaCombustibleOperativo: React.FC<ColumnaCombustibleOperativoPr
           </div>
           <div className="flex-1">
             <p className="text-xs font-bold text-slate-400 uppercase tracking-wider">Cargas Asignadas</p>
-            <p className="text-2xl font-black text-slate-800">${data.monto_aprobado.toFixed(2)}</p>
+            <div className="flex items-baseline gap-2">
+              <p className="text-2xl font-black text-slate-800">
+                {formatCargasCount(data.monto_aprobado)} {data.monto_aprobado === 1 ? 'carga' : 'cargas'}
+              </p>
+              <span className="text-sm font-semibold text-slate-500">
+                (${data.monto_aprobado.toFixed(2)})
+              </span>
+            </div>
+            {tieneComparacion && (
+              <span
+                className={`inline-block mt-1.5 px-2 py-0.5 rounded text-[11px] font-semibold ${
+                  difiereDeSolicitado
+                    ? 'bg-amber-100 text-amber-800 border border-amber-200'
+                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                }`}
+              >
+                {difiereDeSolicitado
+                  ? `Ajustado de ${formatCargasCount(cargasSolicitadas)} a ${formatCargasCount(data.monto_aprobado)} cargas`
+                  : 'Coincide con lo solicitado por el usuario'}
+              </span>
+            )}
           </div>
         </div>
 

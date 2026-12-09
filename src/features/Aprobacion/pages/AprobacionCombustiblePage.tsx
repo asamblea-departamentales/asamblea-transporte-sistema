@@ -97,10 +97,14 @@ export default function AprobacionCombustiblePage() {
 
       {/* 2 Columns Layout (Combustible) */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8 items-stretch">
-        <ColumnaCombustibleSolicitud solicitud={solicitud} />
+        <ColumnaCombustibleSolicitud
+          solicitud={solicitud}
+          justificacionOperativo={data.operativo?.justificacion}
+        />
         
         <ColumnaCombustibleOperativo 
-          data={data.operativo} 
+          data={data.operativo}
+          cargasSolicitadas={solicitud.cargas_solicitadas ?? solicitud.cantidad_combustible ?? null}
           isSelected={true}
           isFaded={false}
           onSelect={() => {}}
@@ -149,7 +153,9 @@ export default function AprobacionCombustiblePage() {
                   />
                   <div className="flex flex-col">
                     <span className="font-semibold text-slate-800 text-sm">Mantener sugerido</span>
-                    <span className="text-xs text-slate-500 mt-1">Aprobar las cargas solicitadas/sugeridas ({data.operativo?.monto_aprobado || 0})</span>
+                    <span className="text-xs text-slate-500 mt-1">
+                      Aprobar las cargas sugeridas por operativo ({data.operativo?.monto_aprobado ?? 0} cargas · ${(data.operativo?.monto_aprobado ?? 0).toFixed(2)})
+                    </span>
                   </div>
                 </label>
 

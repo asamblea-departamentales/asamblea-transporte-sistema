@@ -21,6 +21,29 @@ export function formatDateTimeSV(value?: string | null, fallback = 'N/A'): strin
 }
 
 /**
+ * Formatea una fecha solo-día (YYYY-MM-DD) o ISO como DD/MM/YYYY en zona horaria de El Salvador.
+ */
+export function formatDateSV(value?: string | null, fallback = 'N/A'): string {
+  if (!value) return fallback;
+
+  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value.trim());
+  if (dateOnlyMatch) {
+    const [, year, month, day] = dateOnlyMatch;
+    return `${day}/${month}/${year}`;
+  }
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return fallback;
+
+  return new Intl.DateTimeFormat('es-SV', {
+    timeZone: EL_SALVADOR_TIMEZONE,
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).format(date);
+}
+
+/**
  * Etiqueta legible y clases visuales para la prioridad de una solicitud.
  */
 export function getPrioridadDisplay(prioridadRaw?: string | null): {

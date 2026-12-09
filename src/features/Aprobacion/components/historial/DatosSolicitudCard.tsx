@@ -1,4 +1,4 @@
-import { FileText, MapPin, Calendar, Car, Wrench } from 'lucide-react';
+import { FileText, MapPin, Calendar, Car, Wrench, Fuel } from 'lucide-react';
 import { formatDateTimeSV, getPrioridadDisplay } from '@/shared/lib/formatDate';
 
 interface DatosSolicitudCardProps {
@@ -15,6 +15,7 @@ interface DatosSolicitudCardProps {
   // Combustible
   rawCreatedAt?: string;
   compFechaSolicitud?: string;
+  cargasCombustible?: number | string | null;
   // Mantenimiento
   vehiculoMantenimientoMarca: string;
   vehiculoMantenimientoPlaca: string;
@@ -36,6 +37,7 @@ export const DatosSolicitudCard = ({
   motivo,
   rawCreatedAt,
   compFechaSolicitud,
+  cargasCombustible,
   vehiculoMantenimientoMarca,
   vehiculoMantenimientoPlaca,
   tipoMantenimientoNombre,
@@ -92,13 +94,27 @@ export const DatosSolicitudCard = ({
         )}
 
         {isCombustibleView && (
-          <div>
-            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
-              <Calendar size={12} /> Fecha de Solicitud
-            </p>
-            <p className="text-sm text-slate-800 font-medium">
-              {formatDateTimeSV(rawCreatedAt || compFechaSolicitud)}
-            </p>
+          <div className="space-y-4">
+            {cargasCombustible !== null && cargasCombustible !== undefined && !Number.isNaN(Number(cargasCombustible)) && (
+              <div className="bg-indigo-50/60 border border-indigo-200 rounded-lg p-3">
+                <p className="text-[11px] font-bold text-indigo-500 uppercase tracking-wider mb-0.5 flex items-center gap-1">
+                  <Fuel size={12} /> Cargas de Combustible
+                </p>
+                <p className="text-base font-bold text-indigo-900">
+                  {Number.isInteger(Number(cargasCombustible)) ? Number(cargasCombustible) : Number(cargasCombustible).toFixed(2)}{' '}
+                  {Number(cargasCombustible) === 1 ? 'carga' : 'cargas'}{' '}
+                  <span className="text-xs font-semibold text-indigo-700">(${Number(cargasCombustible).toFixed(2)})</span>
+                </p>
+              </div>
+            )}
+            <div>
+              <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1 flex items-center gap-1">
+                <Calendar size={12} /> Fecha de Solicitud
+              </p>
+              <p className="text-sm text-slate-800 font-medium">
+                {formatDateTimeSV(rawCreatedAt || compFechaSolicitud)}
+              </p>
+            </div>
           </div>
         )}
 

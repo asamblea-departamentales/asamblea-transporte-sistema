@@ -194,7 +194,11 @@ export default function HistorialDetallePage() {
   const solicitanteName = raw.solicitado_por || raw.solicitante?.name || raw.solicitante?.nombre || (typeof raw.solicitante === 'string' ? raw.solicitante : '') || comp.solicitado_por || comp.solicitante || 'N/A';
   const solicitadaPara = raw.solicitada_para || comp.solicitada_para || null;
   const destino = raw.destino || comp.destino || raw.destino_actividad || 'N/A';
-  const motivo = raw.motivo || comp.motivo || raw.observaciones || 'Sin motivo';
+  const motivo = isCombustibleView
+    ? (raw.destino_actividad || raw.motivo || comp.destino_actividad || comp.motivo || raw.observaciones || 'Sin motivo')
+    : isMantenimientoView
+      ? (raw.detalle || raw.motivo || comp.motivo || raw.observaciones || 'Sin motivo')
+      : (raw.motivo_actividad || raw.motivo || comp.motivo || raw.observaciones || 'Sin motivo');
   const decisionFinal = raw.decision_final || comp.decision_final || status;
   
   // Asignaciones finales de transporte
@@ -241,6 +245,7 @@ export default function HistorialDetallePage() {
           motivo={motivo}
           rawCreatedAt={raw.created_at}
           compFechaSolicitud={comp.fecha_solicitud}
+          cargasCombustible={montoFinal}
           vehiculoMantenimientoMarca={vehiculoMantenimientoMarca}
           vehiculoMantenimientoPlaca={vehiculoMantenimientoPlaca}
           tipoMantenimientoNombre={tipoMantenimientoNombre}

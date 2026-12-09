@@ -83,12 +83,18 @@ export interface SolicitudCombustibleDetalle {
   solicitada_para?: string | null;
   vehiculo: string;
   placa: string;
+  cantidad_combustible?: number | null;
+  cargas_solicitadas?: number | null;
+  destino_actividad?: string | null;
+  observaciones_solicitante?: string | null;
   motivo: string;
   fecha_solicitud: string;
+  fecha_inicio_periodo?: string | null;
+  fecha_fin_periodo?: string | null;
   prioridad?: string | null;
   prioridad_grupo?: string | null;
   estado?: EstadoType;
-  decision_final?: 'mantener' | 'manual' | null;
+  decision_final?: 'mantener' | 'manual' | 'operativo' | 'jefe' | null;
   comentario_jefe?: string | null;
 }
 
@@ -113,12 +119,18 @@ export interface SolicitudMantenimientoDetalle {
   solicitante: string;
   solicitado_por?: string | null;
   solicitada_para?: string | null;
-  vehiculo: string;
+  vehiculo: string | {
+    placa?: string;
+    marca?: string;
+    veh_marca?: { nombre?: string };
+    veh_modelo?: { nombre?: string };
+  };
   placa: string;
-  motivo: string;
+  detalle?: string | null;
+  motivo?: string;
   fecha_sugerida?: string;
   kilometraje_actual?: number;
-  tipo_mantenimiento?: string;
+  tipo_mantenimiento?: string | { nombre?: string };
   estado?: EstadoType;
   decision_final?: string | null;
   comentario_jefe?: string | null;
