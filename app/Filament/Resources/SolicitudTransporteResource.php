@@ -412,10 +412,23 @@ class SolicitudTransporteResource extends Resource
     public static function table(Table $table): Table
     {
         return $table
-            ->defaultSort('prioridad_orden', 'asc')
+            ->defaultSort('prioridad_grupo', 'asc')
             ->contentGrid(['default' => 1, 'md' => 2, 'xl' => 3])
             ->recordUrl(fn (SolicitudTransporte $record) => static::getUrl('view', ['record' => $record]))
             ->columns([
+                Tables\Columns\TextColumn::make('prioridad_grupo')
+                    ->label('Prioridad Grupo')
+                    ->badge()
+                    ->color(fn ($state) => $state?->color() ?? 'gray')
+                    ->formatStateUsing(fn ($state) => $state?->label() ?? 'Baja')
+                    ->sortable(query: function (Builder $query, string $direction): Builder {
+                        $dir = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
+                        return $query->orderByRaw(
+                            "CASE prioridad_grupo WHEN 'critica' THEN 1 WHEN 'alta' THEN 2 WHEN 'media' THEN 3 WHEN 'baja' THEN 4 ELSE 5 END {$dir}"
+                        );
+                    }),
+
                 Tables\Columns\TextColumn::make('codigo')
                     ->label('Código')
                     ->searchable()
@@ -446,12 +459,20 @@ class SolicitudTransporteResource extends Resource
                 Tables\Columns\TextColumn::make('solicitada_para')
                     ->label('Solicitada para')
                     ->searchable()
+                    ->sortable()
                     ->placeholder('—')
                     ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('prioridad')
                     ->label('Prioridad')
                     ->badge()
+                    ->sortable(query: function (Builder $query, string $direction): Builder {
+                        $dir = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
+                        return $query->orderByRaw(
+                            "CASE prioridad WHEN 'alta' THEN 1 WHEN 'media' THEN 2 WHEN 'baja' THEN 3 ELSE 4 END {$dir}"
+                        );
+                    })
                     ->formatStateUsing(fn (PrioridadSolicitudEnum $state): string => match ($state) {
                         PrioridadSolicitudEnum::ALTA => 'ALTA',
                         PrioridadSolicitudEnum::MEDIA => 'MEDIA',

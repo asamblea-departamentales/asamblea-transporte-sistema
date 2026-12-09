@@ -341,13 +341,35 @@
                         <div><div class="meta-label">Fecha solicitud</div><div class="meta-value">{{ $row['fecha_solicitud'] }}</div></div>
                         @endif
                         <div><div class="meta-label">ID</div><div class="meta-value mono">{{ $row['id'] }}</div></div>
+                        @php
+                            $asignadoLabel = match($row['tipo']) {
+                                'transporte' => 'Recurso asignado',
+                                'combustible' => 'Asignación / Lote',
+                                'mantenimiento' => 'Contrato / Taller',
+                                default => 'Asignado a',
+                            };
+                            $asignadoVacio = match($row['tipo']) {
+                                'combustible' => 'Pendiente de lote',
+                                'mantenimiento' => 'Sin contrato asignado',
+                                default => 'Sin asignar',
+                            };
+                        @endphp
                         <div>
-                            <div class="meta-label">Asignado a</div>
+                            <div class="meta-label">{{ $asignadoLabel }}</div>
                             <div class="meta-value mt-1">
                                 @if($asignadoNombre)
-                                    <span class="asignado-chip"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>{{ $asignadoNombre }}</span>
+                                    <span class="asignado-chip">
+                                        @if($row['tipo'] === 'combustible')
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                                        @elseif($row['tipo'] === 'mantenimiento')
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.7 6.3a1 1 0 000 1.4l1.6 1.6a1 1 0 001.4 0l3.77-3.77a6 6 0 01-7.94 7.94l-6.91 6.91a2.12 2.12 0 01-3-3l6.91-6.91a6 6 0 017.94-7.94l-3.76 3.76z"/></svg>
+                                        @else
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                                        @endif
+                                        {{ $asignadoNombre }}
+                                    </span>
                                 @else
-                                    <span class="asignado-chip sin-asignar"><svg xmlns="http://www.w3.org/2000/svg" class="h-3 w-3 flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>Sin asignar</span>
+                                    <span class="asignado-chip sin-asignar">{{ $asignadoVacio }}</span>
                                 @endif
                             </div>
                         </div>
@@ -555,7 +577,7 @@
                                 monto: {{ $match ? number_format($match['monto_actual'], 2, '.', '') : 0 }},
                                 cubrir_con_reserva: {{ $match && $match['tiene_reserva'] ? 'true' : 'false' }},
                                 crearLote: false,
-                                fechaLote: '{{ date('Y-m-d') }}',
+                                fechaLote: '{{ $row['fecha_solicitud'] ?: today()->format('Y-m-d') }}',
                                 observacionesLote: '',
                                 validarPaso1() {
                                     this.errores = [];
@@ -582,7 +604,8 @@
                                         p.fecha_lote = this.fechaLote;
                                         p.observaciones_lote = this.observacionesLote;
                                     } else {
-                                        p.detalle_id = {{ $match['detalle_id'] ?? 'null' }};
+                                        p.lote_id = $wire.matchActual?.lote_id ?? {{ $match['lote_id'] ?? 'null' }};
+                                        p.detalle_id = $wire.matchActual?.detalle_id ?? {{ $match['detalle_id'] ?? 'null' }};
                                     }
                                     $wire.validarYAsignarCombustible({{ $row['id'] }}, p);
                                     this.open = false;
@@ -602,7 +625,7 @@
                                             hallazgos = '';
                                             errores = [];
                                             crearLote = false;
-                                            fechaLote = '{{ date('Y-m-d') }}';
+                                            fechaLote = '{{ $row['fecha_solicitud'] ?: today()->format('Y-m-d') }}';
                                             observacionesLote = '';
                                         });
                                     ">
@@ -659,10 +682,19 @@
                                                     <span class="font-mono font-semibold">{{ $match['ticket'] }}</span>
                                                 </div>
                                                 <div class="flex justify-between text-sm">
-                                                    <span class="text-gray-500">Lote:</span>
-                                                    <span class="font-semibold">#{{ $match['lote_id'] }}</span>
+                                                    <span class="text-gray-500">Lote en borrador:</span>
+                                                    <span class="font-semibold">#{{ $match['lote_id'] }} ({{ $match['lote_fecha'] ?? '' }})</span>
+                                                </div>
+                                                <div class="flex justify-between text-sm">
+                                                    <span class="text-gray-500">Cargas solicitadas:</span>
+                                                    <span class="font-semibold">{{ $row['vales_solicitados'] ?? 0 }}</span>
                                                 </div>
                                             </div>
+                                            @if(!$match['tiene_detalle_previo'] || $match['monto_actual'] <= 0)
+                                            <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3 text-xs text-blue-800 dark:text-blue-200">
+                                                Esta solicitud se agregará al lote en borrador existente <strong>#{{ $match['lote_id'] }} ({{ $match['lote_fecha'] ?? '' }})</strong>.
+                                            </div>
+                                            @endif
                                             @if($match['tiene_reserva'])
                                             <div class="bg-green-50 dark:bg-green-900/20 border border-green-300 dark:border-green-700 rounded-lg p-3 flex items-start gap-3">
                                                 <span class="text-lg">🛢️</span>
@@ -681,10 +713,12 @@
 
                                             <hr class="border-gray-200">
 
+                                            @if($match['tiene_detalle_previo'] && $match['monto_actual'] > 0)
                                             <div x-show="!cubrir_con_reserva">
                                                 <div class="modal-label">Monto establecido por {{ $match['establecido_por'] }}</div>
                                                 <div class="text-lg font-bold text-gray-900">${{ number_format($match['monto_actual'], 2) }}</div>
                                             </div>
+                                            @endif
 
                                             @if($match['tiene_reserva'])
                                             <label class="flex items-start gap-3 p-3 bg-gray-50 dark:bg-gray-800 rounded-lg cursor-pointer">
@@ -697,7 +731,7 @@
                                             @endif
 
                                             <div x-show="!cubrir_con_reserva">
-                                                <div class="modal-label">Nuevo monto</div>
+                                                <div class="modal-label">{{ $match['tiene_detalle_previo'] && $match['monto_actual'] > 0 ? 'Nuevo monto' : 'Monto a asignar' }}</div>
                                                 <input type="number" x-model="monto" step="0.01" min="0"
                                                        class="modal-textarea text-lg font-bold">
                                             </div>
@@ -746,7 +780,7 @@
                                                     @click="submit()"
                                                     x-bind:disabled="!cubrir_con_reserva && monto <= 0">
                                                     <span x-show="cubrir_con_reserva">Validar y Cubrir con Reserva</span>
-                                                    <span x-show="!cubrir_con_reserva && !crearLote">Validar y Confirmar Asignación</span>
+                                                    <span x-show="!cubrir_con_reserva && !crearLote">{{ $match['tiene_detalle_previo'] && $match['monto_actual'] > 0 ? 'Validar y Confirmar Asignación' : 'Agregar al lote #' . $match['lote_id'] . ' y validar' }}</span>
                                                     <span x-show="!cubrir_con_reserva && crearLote">Crear lote y confirmar asignación</span>
                                                 </button>
                                             </div>
@@ -798,7 +832,7 @@
                                                 <div class="text-4xl">📦</div>
                                                 <h2 class="text-lg font-semibold text-gray-900">Sin lote disponible</h2>
                                                 <p class="text-sm text-gray-500 max-w-md mx-auto">
-                                                    No hay un lote en borrador para hoy con espacio para este vehículo. Puedes crear uno nuevo.
+                                                    No hay un lote en borrador para la fecha de esta solicitud ({{ $row['fecha_solicitud'] ? \Carbon\Carbon::parse($row['fecha_solicitud'])->format('d/m/Y') : today()->format('d/m/Y') }}). Puedes crear uno nuevo.
                                                 </p>
                                             </div>
 

@@ -24,6 +24,7 @@ use App\Models\SolicitudTransporte;
 use App\Models\SugerenciaAsignacion;
 use App\Models\User;
 use App\Models\Vehiculo;
+use Carbon\Carbon;
 use Filament\Forms;
 use Filament\Forms\Concerns\InteractsWithForms;
 use Filament\Forms\Form;
@@ -784,7 +785,7 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
 
     public function getDetalleSugerido(int $solicitudId): ?array
     {
-        $solicitud = SolicitudCombustible::select('id', 'vehiculo_id', 'codigo', 'ticket', 'valor_total')
+        $solicitud = SolicitudCombustible::select('id', 'vehiculo_id', 'codigo', 'ticket', 'valor_total', 'fecha_solicitud', 'cantidad_combustible')
             ->with('vehiculo:id,placa')
             ->findOrFail($solicitudId);
 
@@ -792,33 +793,51 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
             return null;
         }
 
-        $lote = AsignacionCombustibleLote::whereDate('fecha', today())
+        $fechaObjetivo = $solicitud->fecha_solicitud
+            ? Carbon::parse($solicitud->fecha_solicitud)->format('Y-m-d')
+            : today()->format('Y-m-d');
+
+        $lote = AsignacionCombustibleLote::whereDate('fecha', $fechaObjetivo)
             ->where('estado', EstadoLoteEnum::BORRADOR)
             ->with('creador')
             ->first();
+
+        if (! $lote && $fechaObjetivo !== today()->format('Y-m-d')) {
+            $lote = AsignacionCombustibleLote::whereDate('fecha', today())
+                ->where('estado', EstadoLoteEnum::BORRADOR)
+                ->with('creador')
+                ->first();
+        }
 
         if (! $lote) {
             return null;
         }
 
+        // 1. Buscar si esta misma solicitud ya está en el lote (ej. importada previamente con monto 0)
         $detalle = AsignacionCombustibleLoteDetalle::where('lote_id', $lote->id)
-            ->where('vehiculo_id', $solicitud->vehiculo_id)
-            ->whereNull('solicitud_combustible_id')
+            ->where('solicitud_combustible_id', $solicitud->id)
             ->first();
 
+        // 2. Si no, buscar si el vehículo tiene un espacio pre-cargado sin solicitud
         if (! $detalle) {
-            return null;
+            $detalle = AsignacionCombustibleLoteDetalle::where('lote_id', $lote->id)
+                ->where('vehiculo_id', $solicitud->vehiculo_id)
+                ->whereNull('solicitud_combustible_id')
+                ->first();
         }
 
         $vehiculo = $solicitud->vehiculo;
 
         return [
             'lote_id' => $lote->id,
-            'detalle_id' => $detalle->id,
-            'placa' => $vehiculo?->placa ?? $detalle->placa_cache,
+            'lote_fecha' => $lote->fecha?->format('d/m/Y') ?? $fechaObjetivo,
+            'lote_fecha_iso' => $lote->fecha?->format('Y-m-d') ?? $fechaObjetivo,
+            'detalle_id' => $detalle?->id,
+            'tiene_detalle_previo' => $detalle !== null,
+            'placa' => $vehiculo?->placa ?? $detalle?->placa_cache,
             'ticket' => $solicitud->ticket,
             'codigo' => $solicitud->codigo,
-            'monto_actual' => (float) $detalle->monto_asignado,
+            'monto_actual' => (float) ($detalle?->monto_asignado ?? 0),
             'establecido_por' => $this->formatNombreUsuario($lote->creador),
             'tiene_reserva' => $vehiculo?->tiene_reserva_activa ?? false,
             'nivel_combustible' => $vehiculo?->ultimaRecepcionEntrega?->nivel_combustible,
@@ -893,32 +912,25 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
 
         $cubrirConReserva = (bool) ($data['cubrir_con_reserva'] ?? false);
         $crearLote = (bool) ($data['crear_lote'] ?? false);
+        $loteIdSolicitado = ! empty($data['lote_id']) ? (int) $data['lote_id'] : null;
+        $detalleId = ! empty($data['detalle_id']) ? (int) $data['detalle_id'] : null;
 
         if ($cubrirConReserva) {
             $detalleId = null;
             $monto = 0;
-        } elseif ($crearLote) {
+        } else {
             $monto = (float) ($data['monto'] ?? 0);
             if ($monto <= 0) {
                 Notification::make()->title('El monto debe ser mayor a 0')->danger()->send();
 
                 return;
             }
-            $detalleId = null;
-        } else {
-            $detalleId = $data['detalle_id'] ?? null;
-            if (! $detalleId) {
+
+            if (! $crearLote && ! $detalleId && ! $loteIdSolicitado) {
                 Notification::make()
-                    ->title('No hay un detalle de lote disponible para asignar')
+                    ->title('No hay un lote disponible para asignar')
                     ->danger()
                     ->send();
-
-                return;
-            }
-
-            $monto = (float) ($data['monto'] ?? 0);
-            if ($monto <= 0) {
-                Notification::make()->title('El monto debe ser mayor a 0')->danger()->send();
 
                 return;
             }
@@ -927,13 +939,25 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
         try {
             \DB::beginTransaction();
 
-            if ($crearLote) {
-                $solicitud = SolicitudCombustible::findOrFail($id);
-                $fechaLote = $data['fecha_lote'] ?? today()->format('Y-m-d');
+            $solicitud = SolicitudCombustible::findOrFail($id);
+            $lote = null;
+            $loteReusado = false;
 
-                $loteExistente = AsignacionCombustibleLote::whereDate('fecha', $fechaLote)
-                    ->where('estado', EstadoLoteEnum::BORRADOR)
-                    ->first();
+            if (! $cubrirConReserva && ! $detalleId) {
+                $fechaDefault = $solicitud->fecha_solicitud
+                    ? Carbon::parse($solicitud->fecha_solicitud)->format('Y-m-d')
+                    : today()->format('Y-m-d');
+                $fechaLote = $data['fecha_lote'] ?? $fechaDefault;
+
+                if ($loteIdSolicitado) {
+                    $loteExistente = AsignacionCombustibleLote::where('id', $loteIdSolicitado)
+                        ->where('estado', EstadoLoteEnum::BORRADOR)
+                        ->first();
+                } else {
+                    $loteExistente = AsignacionCombustibleLote::whereDate('fecha', $fechaLote)
+                        ->where('estado', EstadoLoteEnum::BORRADOR)
+                        ->first();
+                }
 
                 if ($loteExistente) {
                     $lote = $loteExistente;
@@ -946,16 +970,30 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
                     $loteReusado = false;
                 }
 
-                $detalle = app(LoteCombustibleService::class)->agregarVehiculo($lote->id, [
-                    'vehiculo_id' => $solicitud->vehiculo_id,
-                    'monto_asignado' => $monto,
-                    'numero_ticket' => $solicitud->ticket,
-                    'solicitud_combustible_id' => null,
-                ]);
+                // Reusar detalle si esta solicitud ya estaba en el lote o si el vehículo tiene un espacio libre
+                $detalleExistente = AsignacionCombustibleLoteDetalle::where('lote_id', $lote->id)
+                    ->where('solicitud_combustible_id', $id)
+                    ->first();
 
-                $detalleId = $detalle->id;
+                if (! $detalleExistente) {
+                    $detalleExistente = AsignacionCombustibleLoteDetalle::where('lote_id', $lote->id)
+                        ->where('vehiculo_id', $solicitud->vehiculo_id)
+                        ->whereNull('solicitud_combustible_id')
+                        ->first();
+                }
 
-                $importResult = app(LoteCombustibleService::class)->importarSolicitudes($lote->id, auth()->id());
+                if ($detalleExistente) {
+                    $detalleId = $detalleExistente->id;
+                } else {
+                    $detalle = app(LoteCombustibleService::class)->agregarVehiculo($lote->id, [
+                        'vehiculo_id' => $solicitud->vehiculo_id,
+                        'solicitud_combustible_id' => $id,
+                        'monto_asignado' => $monto,
+                        'cantidad_galones' => $solicitud->cantidad_combustible ?? 0,
+                        'numero_ticket' => $solicitud->ticket,
+                    ]);
+                    $detalleId = $detalle->id;
+                }
             }
 
             app(RevisionOperativaService::class)->validarYPreaprobar(
@@ -976,8 +1014,7 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
                 // Se pre-aprueba la solicitud sin vincularla a un detalle de lote,
                 // ya que no requiere asignación de combustible nueva.
                 // ─────────────────────────────────────────────────────────────
-                $solicitud = SolicitudCombustible::find($id);
-                $vehiculo = $solicitud?->vehiculo;
+                $vehiculo = $solicitud->vehiculo;
 
                 BitacoraEvento::create([
                     'entidad_tipo' => 'combustible',
@@ -994,19 +1031,21 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
                     ],
                 ]);
             } else {
-                $detalle = AsignacionCombustibleLoteDetalle::findOrFail($detalleId);
+                $detalle = AsignacionCombustibleLoteDetalle::with('lote')->findOrFail($detalleId);
 
-                if ($detalle->solicitud_combustible_id) {
+                if ($detalle->solicitud_combustible_id && (int) $detalle->solicitud_combustible_id !== $id) {
                     \DB::rollBack();
-                    Notification::make()->title('Este detalle ya tiene una solicitud asignada')->danger()->send();
+                    Notification::make()->title('Este detalle ya tiene otra solicitud asignada')->danger()->send();
 
                     return;
                 }
 
+                $lote ??= $detalle->lote;
+
                 $detalle->update([
                     'solicitud_combustible_id' => $id,
                     'monto_asignado' => $monto,
-                    'cantidad_galones' => $solicitud->cantidad_combustible,
+                    'cantidad_galones' => $solicitud->cantidad_combustible ?? 0,
                     'asignado_por' => auth()->id(),
                     'fecha_asignacion' => now(),
                     'estado_asignacion' => 'asignado',
@@ -1036,26 +1075,18 @@ class GestionOperativaSolicitudes extends Page implements Forms\Contracts\HasFor
                     ->body("{$checks} | El vehículo ya contaba con combustible suficiente.")
                     ->success()
                     ->send();
-            } elseif ($crearLote) {
-                $importado = $importResult['imported'] ?? 0;
-                $adicional = $importado > 0
-                    ? " | Se importaron {$importado} solicitud(es) adicional(es) al lote."
-                    : '';
-                $titulo = $loteReusado
-                    ? 'Solicitud validada y asignada a lote existente'
-                    : 'Solicitud validada y asignada a lote nuevo';
-                $cuerpo = $loteReusado
-                    ? "{$checks} | Asignado a lote #{$lote->id}. Monto: \${$monto}{$adicional}"
-                    : "{$checks} | Lote creado y asignado. Monto: \${$monto}{$adicional}";
+            } elseif ($lote && ! $loteReusado && $crearLote) {
+                $fechaFmt = $lote->fecha?->format('d/m/Y') ?? '';
                 Notification::make()
-                    ->title($titulo)
-                    ->body($cuerpo)
+                    ->title('Solicitud validada y asignada a lote nuevo')
+                    ->body("{$checks} | Lote #{$lote->id} ({$fechaFmt}). Monto: \${$monto}")
                     ->success()
                     ->send();
             } else {
+                $loteInfo = $lote ? "Lote #{$lote->id} (".$lote->fecha?->format('d/m/Y').')' : 'Lote del día';
                 Notification::make()
-                    ->title('Solicitud validada y asignada al lote')
-                    ->body("{$checks} | Monto: \${$monto}")
+                    ->title('Solicitud validada y agregada al lote existente')
+                    ->body("{$checks} | {$loteInfo}. Monto: \${$monto}")
                     ->success()
                     ->send();
             }

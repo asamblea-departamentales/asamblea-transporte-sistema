@@ -72,7 +72,15 @@ class BandejaOperativaService
     private function mapTransporte(array $filters = []): Collection
     {
         $query = SolicitudTransporte::query()
-            ->with(['solicitante.grupo', 'solicitante.unidadSolicitante', 'unidad'])
+            ->with([
+                'solicitante.grupo',
+                'solicitante.unidadSolicitante',
+                'unidad',
+                'vehiculo',
+                'motorista',
+                'decisionOperativa.vehiculoFinal',
+                'decisionOperativa.motoristaFinal',
+            ])
             ->whereIn('estado', [
                 EstadoSolicitudEnum::PENDIENTE,
                 EstadoSolicitudEnum::EN_REVISION,
@@ -103,6 +111,7 @@ class BandejaOperativaService
                 'prioridad_grupo' => $r->prioridad_grupo?->value ?? $r->solicitante?->grupo?->nivel_prioridad,
                 'grupo_nombre' => $r->solicitante?->grupo?->nombre,
                 'estado' => $this->enumValue($r->estado),
+                'asignado' => $this->resolverAsignadoTransporte($r),
             ];
         });
     }
@@ -110,7 +119,7 @@ class BandejaOperativaService
     private function mapCombustible(array $filters = []): Collection
     {
         $query = SolicitudCombustible::query()
-            ->with(['solicitante.grupo', 'solicitante.unidadSolicitante', 'vehiculo'])
+            ->with(['solicitante.grupo', 'solicitante.unidadSolicitante', 'vehiculo', 'decisionOperativa', 'loteDetalles'])
             ->whereIn('estado', [
                 EstadoSolicitudEnum::PENDIENTE,
                 EstadoSolicitudEnum::EN_REVISION,
@@ -144,6 +153,7 @@ class BandejaOperativaService
                 'vehiculo_placa' => $r->vehiculo?->placa,
                 'vales_solicitados' => (float) ($r->cantidad_combustible ?? 0),
                 'fecha_solicitud' => optional($r->fecha_solicitud)?->format('Y-m-d'),
+                'asignado' => $this->resolverAsignadoCombustible($r),
             ];
         });
     }
@@ -151,7 +161,7 @@ class BandejaOperativaService
     private function mapMantenimiento(array $filters = []): Collection
     {
         $query = SolicitudMantenimiento::query()
-            ->with(['solicitante.unidadSolicitante', 'tipoMantenimiento'])
+            ->with(['solicitante.unidadSolicitante', 'tipoMantenimiento', 'contratoMantenimiento'])
             ->whereIn('estado', [
                 EstadoSolicitudEnum::PENDIENTE,
                 EstadoSolicitudEnum::EN_REVISION,
@@ -182,6 +192,7 @@ class BandejaOperativaService
                 'prioridad' => $this->enumValue($r->prioridad),
                 'estado' => $this->enumValue($r->estado),
                 'fecha_solicitud' => optional($r->fecha_solicitud)?->format('Y-m-d'),
+                'asignado' => $this->resolverAsignadoMantenimiento($r),
             ];
         });
     }

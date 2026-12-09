@@ -66,19 +66,31 @@ class LoteCombustibleService
             }
 
             $vehiculoId = $data['vehiculo_id'];
+            $solicitudId = $data['solicitud_combustible_id'] ?? null;
 
-            $exists = $lote->detalles()->where('vehiculo_id', $vehiculoId)->exists();
-            if ($exists) {
-                throw new \DomainException('El vehículo ya ha sido agregado a este lote.');
+            if ($solicitudId !== null) {
+                $exists = $lote->detalles()->where('solicitud_combustible_id', $solicitudId)->exists();
+                if ($exists) {
+                    throw new \DomainException('Esta solicitud ya ha sido agregada a este lote.');
+                }
+            } else {
+                $exists = $lote->detalles()
+                    ->where('vehiculo_id', $vehiculoId)
+                    ->whereNull('solicitud_combustible_id')
+                    ->exists();
+                if ($exists) {
+                    throw new \DomainException('El vehículo ya ha sido agregado a este lote.');
+                }
             }
 
             $vehiculo = Vehiculo::findOrFail($vehiculoId);
 
             return $lote->detalles()->create([
                 'vehiculo_id' => $vehiculoId,
-                'solicitud_combustible_id' => $data['solicitud_combustible_id'] ?? null,
+                'solicitud_combustible_id' => $solicitudId,
                 'placa_cache' => $vehiculo->placa,
                 'monto_asignado' => $data['monto_asignado'],
+                'cantidad_galones' => $data['cantidad_galones'] ?? 0,
                 'numero_ticket' => $data['numero_ticket'],
                 'estado_asignacion' => 'pendiente',
             ]);
@@ -130,12 +142,12 @@ class LoteCombustibleService
 
             $solicitudes = SolicitudCombustible::query()
                 ->whereDate('fecha_solicitud', $lote->fecha)
-                ->whereIn('estado', [EstadoSolicitudEnum::APROBADA->value, EstadoSolicitudEnum::EN_REVISION->value])
+                ->whereIn('estado', [EstadoSolicitudEnum::APROBADA->value, EstadoSolicitudEnum::PRE_APROBADA->value])
                 ->whereNotNull('ticket') // <-- Cambiado de numero_ticket a ticket
                 ->whereNotNull('vehiculo_id')
                 ->whereNotIn('id', $yaImportados)
                 ->whereDoesntHave('loteDetalles', fn ($q) => $q->whereHas('lote', fn ($q2) => $q2->where('estado', '!=', EstadoLoteEnum::COMPLETADO)))
-                ->with('vehiculo')
+                ->with(['vehiculo', 'decisionOperativa'])
                 ->get();
 
             $imported = 0;
@@ -164,9 +176,9 @@ class LoteCombustibleService
             }
 
             foreach ($solicitudes as $solicitud) {
-                // Seguridad extra: evitar duplicado por vehiculo en el mismo lote
+                // Evitar duplicado por solicitud en el mismo lote
                 $duplicado = $lote->detalles()
-                    ->where('vehiculo_id', $solicitud->vehiculo_id)
+                    ->where('solicitud_combustible_id', $solicitud->id)
                     ->exists();
 
                 if ($duplicado) {
@@ -175,12 +187,14 @@ class LoteCombustibleService
                     continue;
                 }
 
+                $monto = (float) ($solicitud->decisionOperativa?->monto_aprobado ?? $solicitud->monto_asignado ?? 0);
+
                 $lote->detalles()->create([
                     'vehiculo_id' => $solicitud->vehiculo_id,
                     'solicitud_combustible_id' => $solicitud->id,
                     'placa_cache' => $solicitud->vehiculo->placa ?? '',
                     'numero_ticket' => $solicitud->ticket,
-                    'monto_asignado' => 0,
+                    'monto_asignado' => $monto,
                     'cantidad_galones' => $solicitud->cantidad_combustible ?? 0,
                     'estado_asignacion' => 'pendiente',
                 ]);

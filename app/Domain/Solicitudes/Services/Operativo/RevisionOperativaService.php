@@ -173,7 +173,15 @@ class RevisionOperativaService
     private function mapTransporte(array $filters = []): Collection
     {
         $query = SolicitudTransporte::query()
-            ->with(['solicitante.grupo', 'solicitante.unidadSolicitante', 'unidad'])
+            ->with([
+                'solicitante.grupo',
+                'solicitante.unidadSolicitante',
+                'unidad',
+                'vehiculo',
+                'motorista',
+                'decisionOperativa.vehiculoFinal',
+                'decisionOperativa.motoristaFinal',
+            ])
             ->where('estado', EstadoSolicitudEnum::EN_REVISION);
 
         if (! empty($filters['date_from'])) {
@@ -201,6 +209,7 @@ class RevisionOperativaService
                 'prioridad_grupo' => $r->prioridad_grupo?->value ?? $r->solicitante?->grupo?->nivel_prioridad,
                 'grupo_nombre' => $r->solicitante?->grupo?->nombre,
                 'estado' => $this->enumValue($r->estado),
+                'asignado' => $this->resolverAsignadoTransporte($r),
             ];
         });
     }
@@ -208,7 +217,7 @@ class RevisionOperativaService
     private function mapCombustible(array $filters = []): Collection
     {
         $query = SolicitudCombustible::query()
-            ->with(['solicitante.grupo', 'solicitante.unidadSolicitante', 'vehiculo'])
+            ->with(['solicitante.grupo', 'solicitante.unidadSolicitante', 'vehiculo', 'decisionOperativa', 'loteDetalles'])
             ->where('estado', EstadoSolicitudEnum::EN_REVISION);
 
         if (! empty($filters['date_from'])) {
@@ -239,6 +248,7 @@ class RevisionOperativaService
                 'vehiculo_placa' => $r->vehiculo?->placa,
                 'vales_solicitados' => (float) ($r->cantidad_combustible ?? 0),
                 'fecha_solicitud' => optional($r->fecha_solicitud)?->format('Y-m-d'),
+                'asignado' => $this->resolverAsignadoCombustible($r),
             ];
         });
     }
@@ -246,7 +256,7 @@ class RevisionOperativaService
     private function mapMantenimiento(array $filters = []): Collection
     {
         $query = SolicitudMantenimiento::query()
-            ->with(['solicitante.unidadSolicitante', 'tipoMantenimiento'])
+            ->with(['solicitante.unidadSolicitante', 'tipoMantenimiento', 'contratoMantenimiento'])
             ->where('estado', EstadoSolicitudEnum::EN_REVISION);
 
         if (! empty($filters['date_from'])) {
@@ -274,6 +284,7 @@ class RevisionOperativaService
                 'prioridad' => $this->enumValue($r->prioridad),
                 'estado' => $this->enumValue($r->estado),
                 'fecha_solicitud' => optional($r->fecha_solicitud)?->format('Y-m-d'),
+                'asignado' => $this->resolverAsignadoMantenimiento($r),
             ];
         });
     }
@@ -296,6 +307,42 @@ class RevisionOperativaService
             'mantenimiento' => 'solicitud_mantenimiento',
             default => 'solicitud',
         };
+    }
+
+    private function resolverAsignadoTransporte(SolicitudTransporte $r): ?string
+    {
+        $motorista = $r->motorista?->nombre ?? $r->decisionOperativa?->motoristaFinal?->nombre;
+        $placa = $r->vehiculo?->placa ?? $r->decisionOperativa?->vehiculoFinal?->placa;
+        $partes = array_values(array_filter([$motorista, $placa]));
+
+        return ! empty($partes) ? implode(' · ', $partes) : null;
+    }
+
+    private function resolverAsignadoCombustible(SolicitudCombustible $r): ?string
+    {
+        $detalle = $r->relationLoaded('loteDetalles')
+            ? $r->loteDetalles->sortByDesc('id')->first()
+            : null;
+
+        if ($detalle) {
+            $monto = (float) ($detalle->monto_asignado ?? $r->monto_asignado ?? 0);
+
+            return $monto > 0
+                ? "Lote #{$detalle->lote_id} · \$".number_format($monto, 2)
+                : "Lote #{$detalle->lote_id}";
+        }
+
+        $montoPropuesto = (float) ($r->decisionOperativa?->monto_aprobado ?? $r->monto_asignado ?? 0);
+        if ($montoPropuesto > 0) {
+            return '$'.number_format($montoPropuesto, 2).' propuesto';
+        }
+
+        return null;
+    }
+
+    private function resolverAsignadoMantenimiento(SolicitudMantenimiento $r): ?string
+    {
+        return $r->contratoMantenimiento?->nombre ?: null;
     }
 
     private function enumValue($value): string

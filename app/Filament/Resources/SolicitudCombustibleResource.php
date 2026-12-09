@@ -408,7 +408,7 @@ class SolicitudCombustibleResource extends Resource
     {
 
         return $table
-            ->defaultSort('prioridad_orden', 'asc')
+            ->defaultSort('prioridad_grupo', 'asc')
             ->striped()
             ->recordUrl(fn (SolicitudCombustible $record) => static::getUrl('view', ['record' => $record]))
             ->columns([
@@ -418,7 +418,13 @@ class SolicitudCombustibleResource extends Resource
                     ->badge()
                     ->color(fn ($state) => $state?->color() ?? 'gray')
                     ->formatStateUsing(fn ($state) => $state?->label() ?? 'Baja')
-                    ->sortable(),
+                    ->sortable(query: function (Builder $query, string $direction): Builder {
+                        $dir = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
+                        return $query->orderByRaw(
+                            "CASE prioridad_grupo WHEN 'critica' THEN 1 WHEN 'alta' THEN 2 WHEN 'media' THEN 3 WHEN 'baja' THEN 4 ELSE 5 END {$dir}"
+                        );
+                    }),
                 Tables\Columns\TextColumn::make('codigo')
                     ->label('Solicitud')
                     ->searchable()
@@ -477,6 +483,7 @@ class SolicitudCombustibleResource extends Resource
                 Tables\Columns\TextColumn::make('solicitada_para')
                     ->label('Solicitada para')
                     ->searchable()
+                    ->sortable()
                     ->placeholder('—')
                     ->limit(30)
                     ->toggleable()

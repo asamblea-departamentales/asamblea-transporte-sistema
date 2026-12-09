@@ -164,6 +164,8 @@ class AprobacionesService
                 'solicitante.grupo',
                 'solicitante.unidadSolicitante',
                 'unidad',
+                'vehiculo',
+                'motorista',
                 'sugerencia.vehiculoSugerido',
                 'sugerencia.motoristaSugerido',
                 'decisionOperativa.vehiculoFinal',
@@ -203,7 +205,7 @@ class AprobacionesService
                 'prioridad_grupo' => $r->prioridad_grupo?->value ?? $r->solicitante?->grupo?->nivel_prioridad,
                 'grupo_nombre' => $r->solicitante?->grupo?->nombre,
                 'estado' => $this->enumValue($r->estado),
-                'asignado' => $r->motorista?->nombre ?? $r->vehiculo?->placa ?? null,
+                'asignado' => $this->resolverAsignadoTransporte($r),
                 'fecha_salida' => $r->fecha_salida?->format('d/m/Y H:i'),
                 'fecha_retorno' => $r->fecha_retorno?->format('d/m/Y H:i'),
                 'horas_estimadas' => $r->horas_estimadas,
@@ -230,7 +232,7 @@ class AprobacionesService
     private function mapCombustible(array $filters = []): Collection
     {
         $query = SolicitudCombustible::query()
-            ->with(['solicitante.grupo', 'solicitante.unidadSolicitante', 'vehiculo', 'decisionOperativa.usuarioOperativo'])
+            ->with(['solicitante.grupo', 'solicitante.unidadSolicitante', 'vehiculo', 'decisionOperativa.usuarioOperativo', 'loteDetalles'])
             ->where('estado', EstadoSolicitudEnum::PRE_APROBADA);
 
         if (! empty($filters['date_from'])) {
@@ -258,6 +260,7 @@ class AprobacionesService
                 'prioridad_grupo' => $r->prioridad_grupo?->value ?? $r->solicitante?->grupo?->nivel_prioridad,
                 'grupo_nombre' => $r->solicitante?->grupo?->nombre,
                 'estado' => $this->enumValue($r->estado),
+                'asignado' => $this->resolverAsignadoCombustible($r),
                 'monto_solicitado' => (float) ($r->cantidad_combustible ?? 0),
                 'vehiculo_id' => $r->vehiculo_id,
                 'vehiculo_placa' => $r->vehiculo?->placa,
@@ -275,7 +278,7 @@ class AprobacionesService
     private function mapMantenimiento(array $filters = []): Collection
     {
         $query = SolicitudMantenimiento::query()
-            ->with(['solicitante.unidadSolicitante', 'tipoMantenimiento'])
+            ->with(['solicitante.unidadSolicitante', 'tipoMantenimiento', 'contratoMantenimiento'])
             ->where('estado', EstadoSolicitudEnum::PRE_APROBADA);
 
         if (! empty($filters['date_from'])) {
@@ -302,6 +305,7 @@ class AprobacionesService
                 'tipo_mantenimiento_nombre' => $r->tipoMantenimiento?->nombre ?? null,
                 'prioridad' => $this->enumValue($r->prioridad),
                 'estado' => $this->enumValue($r->estado),
+                'asignado' => $this->resolverAsignadoMantenimiento($r),
                 'fecha_solicitud' => optional($r->fecha_solicitud)?->format('Y-m-d'),
             ];
         });

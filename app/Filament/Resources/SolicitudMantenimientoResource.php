@@ -519,7 +519,13 @@ class SolicitudMantenimientoResource extends Resource
                 Tables\Columns\TextColumn::make('prioridad')
                     ->label('Prioridad')
                     ->badge()
-                    ->sortable()
+                    ->sortable(query: function (Builder $query, string $direction): Builder {
+                        $dir = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
+                        return $query->orderByRaw(
+                            "CASE prioridad WHEN 'alta' THEN 1 WHEN 'media' THEN 2 WHEN 'baja' THEN 3 ELSE 4 END {$dir}"
+                        );
+                    })
                     ->formatStateUsing(fn (PrioridadSolicitudEnum $state): string => match ($state) {
                         PrioridadSolicitudEnum::ALTA => 'Alta',
                         PrioridadSolicitudEnum::MEDIA => 'Media',

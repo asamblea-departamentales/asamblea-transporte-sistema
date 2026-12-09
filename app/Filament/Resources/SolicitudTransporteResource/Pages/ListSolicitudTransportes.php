@@ -56,14 +56,12 @@ class ListSolicitudTransportes extends ListRecords
     /**
      * Query base para TODOS los tabs (para no repetir).
      * - Incluye relaciones para evitar N+1
-     * - Mantiene tu orden por fecha_salida asc
+     * - No impone orderBy fijo para respetar los ordenadores asc/desc de la tabla
      */
     private function baseQuery(?Builder $query = null): Builder
     {
         $query ??= parent::getTableQuery();
 
-        return $query
-            ->with(['solicitante', 'unidad', 'autorizador'])
-            ->orderBy('fecha_salida', 'asc');
+        return $query->with(['solicitante', 'unidad', 'autorizador']);
     }
 }

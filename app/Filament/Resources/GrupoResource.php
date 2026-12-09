@@ -17,6 +17,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Builder;
 
 class GrupoResource extends Resource
 {
@@ -82,6 +83,13 @@ class GrupoResource extends Resource
                 Tables\Columns\TextColumn::make('nivel_prioridad')
                     ->label('Prioridad')
                     ->badge()
+                    ->sortable(query: function (Builder $query, string $direction): Builder {
+                        $dir = strtolower($direction) === 'desc' ? 'desc' : 'asc';
+
+                        return $query->orderByRaw(
+                            "CASE nivel_prioridad WHEN 'critica' THEN 1 WHEN 'alta' THEN 2 WHEN 'media' THEN 3 WHEN 'baja' THEN 4 ELSE 5 END {$dir}"
+                        );
+                    })
                     ->color(fn ($state) => match ($state) {
                         'critica' => 'danger',
                         'alta' => 'warning',
