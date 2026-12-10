@@ -614,21 +614,33 @@ class SolicitudMantenimientoResource extends Resource
                             return '<span class="text-gray-400 text-xs italic">Sin archivos</span>';
                         }
 
-                        return collect($archivos)->take(3)->map(function ($path): string {
+                        $chips = collect($archivos)->take(3)->values()->map(function ($path, int $index): string {
                             $url = e(asset('storage/'.$path));
                             $extension = strtolower(pathinfo((string) $path, PATHINFO_EXTENSION));
-                            $imageExtensions = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+                            $isImage = in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp'], true);
+                            $isPdf = $extension === 'pdf';
 
-                            if (in_array($extension, $imageExtensions, true)) {
-                                return "<a href='{$url}' target='_blank' rel='noopener noreferrer' onclick='event.stopPropagation()' title='Ver imagen'><img src='{$url}' style='width: 32px; height: 32px; border-radius: 9999px; display: inline-block; border: 1px solid #d1d5db; object-fit: cover; margin-right: -8px;'></a>";
+                            if ($isImage) {
+                                $bg = '#eff6ff';
+                                $fg = '#1d4ed8';
+                                $border = '#bfdbfe';
+                                $text = 'IMG '.($index + 1);
+                            } elseif ($isPdf) {
+                                $bg = '#fef2f2';
+                                $fg = '#b91c1c';
+                                $border = '#fecaca';
+                                $text = 'PDF '.($index + 1);
+                            } else {
+                                $bg = '#f3f4f6';
+                                $fg = '#374151';
+                                $border = '#d1d5db';
+                                $text = e(strtoupper($extension ?: 'FILE'));
                             }
 
-                            $bgColor = ($extension === 'pdf') ? '#fee2e2' : '#f3f4f6';
-                            $textColor = ($extension === 'pdf') ? '#ef4444' : '#6b7280';
-                            $label = e(strtoupper($extension ?: 'FILE'));
-
-                            return "<a href='{$url}' target='_blank' rel='noopener noreferrer' onclick='event.stopPropagation()' style='width: 32px; height: 32px; border-radius: 9999px; display: inline-flex; align-items: center; justify-content: center; background: {$bgColor}; color: {$textColor}; font-size: 10px; font-weight: bold; border: 1px solid #d1d5db; margin-right: -8px; text-decoration: none;' title='Abrir {$label}'>{$label}</a>";
+                            return "<a href='{$url}' target='_blank' rel='noopener noreferrer' onclick='event.stopPropagation()' style='display:inline-flex;align-items:center;padding:2px 8px;border-radius:9999px;background:{$bg};color:{$fg};border:1px solid {$border};font-size:11px;font-weight:600;line-height:1.4;white-space:nowrap;text-decoration:none;flex-shrink:0;' title='Abrir adjunto'>{$text}</a>";
                         })->implode('');
+
+                        return "<div style='display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;'>{$chips}</div>";
                     })
                     ->description(function (SolicitudMantenimiento $record): string {
                         $total = is_array($record->adjuntos) ? count(array_filter($record->adjuntos)) : 0;

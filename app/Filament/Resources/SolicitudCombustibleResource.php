@@ -531,9 +531,11 @@ class SolicitudCombustibleResource extends Resource
                         EstadoSolicitudEnum::EN_REVISION => 'En revisión',
                         EstadoSolicitudEnum::PRE_APROBADA => 'Pre-aprobada',
                         EstadoSolicitudEnum::APROBADA => 'Aprobada',
+                        EstadoSolicitudEnum::ASIGNADA => 'Asignada',
                         EstadoSolicitudEnum::RECHAZADA => 'Rechazada',
                         EstadoSolicitudEnum::EN_EJECUCION => 'En ejecución',
                         EstadoSolicitudEnum::COMPLETADA => 'Completada',
+                        EstadoSolicitudEnum::LIQUIDADA => 'Liquidada',
                         EstadoSolicitudEnum::CANCELADA => 'Cancelada',
                         default => $state->value,
                     })
@@ -542,9 +544,11 @@ class SolicitudCombustibleResource extends Resource
                         EstadoSolicitudEnum::EN_REVISION => 'info',
                         EstadoSolicitudEnum::PRE_APROBADA => 'warning',
                         EstadoSolicitudEnum::APROBADA => 'success',
+                        EstadoSolicitudEnum::ASIGNADA => 'info',
                         EstadoSolicitudEnum::RECHAZADA => 'danger',
                         EstadoSolicitudEnum::EN_EJECUCION => 'primary',
                         EstadoSolicitudEnum::COMPLETADA => 'success',
+                        EstadoSolicitudEnum::LIQUIDADA => 'primary',
                         default => 'gray',
                     }),
 

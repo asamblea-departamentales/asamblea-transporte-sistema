@@ -313,6 +313,12 @@ class SolicitudCombustibleService
 
         $this->verificarNoEnLoteActivo($solicitud, 'completar');
 
+        if ($solicitud->estado !== EstadoSolicitudEnum::ASIGNADA) {
+            throw new \DomainException(
+                'Solo puedes finalizar la carga una vez que Operaciones haya completado el lote y asignado los vales (estado: Asignada).'
+            );
+        }
+
         return DB::transaction(function () use ($solicitud, $userId, $data, $todosComprobantes) {
             $solicitud->forma_pago = $data['forma_pago'] ?? null;
             $solicitud->numero_vale_ticket = $data['numero_vale_ticket'] ?? null;
