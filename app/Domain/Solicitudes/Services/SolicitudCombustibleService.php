@@ -146,17 +146,21 @@ class SolicitudCombustibleService
 
     public function enviarALiquidador(SolicitudCombustible $solicitud, int $userId): SolicitudCombustible
     {
+        if ($solicitud->yaEnviadaALiquidador()) {
+            throw new \DomainException('Esta solicitud ya fue enviada al liquidador y no se puede volver a enviar.');
+        }
+
+        if (! $solicitud->tieneComprobantes()) {
+            throw new \DomainException('Debes adjuntar al menos un comprobante antes de enviar a liquidar.');
+        }
+
         $estadosPermitidos = [
             EstadoSolicitudEnum::ASIGNADA,
             EstadoSolicitudEnum::COMPLETADA,
         ];
 
-        if (! in_array($solicitud->estado, $estadosPermitidos)) {
-            throw new \DomainException('La solicitud debe estar en proceso de liquidación o asignada para realizar este envío.');
-        }
-
-        if (! $solicitud->tieneComprobantes()) {
-            throw new \DomainException('No se puede enviar a liquidador sin adjuntar los comprobantes.');
+        if (! in_array($solicitud->estado, $estadosPermitidos, true)) {
+            throw new \DomainException('La solicitud debe estar asignada o completada para enviarla al liquidador.');
         }
 
         $this->registrarEvento(

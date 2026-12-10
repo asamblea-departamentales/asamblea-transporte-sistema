@@ -56,7 +56,7 @@ class LiquidacionUnifiedService
                 $q->where('motorista_id', $motoristaId);
             }
 
-            $transporte = $q->get()->map(fn ($item) => $this->mapTransporte($item));
+            $transporte = $q->get()->map(fn ($item) => $this->mapTransporte($item))->toBase();
         }
 
         if (! $tipo || $tipo === 'combustible') {
@@ -80,7 +80,7 @@ class LiquidacionUnifiedService
                 $q->where('motorista_id', $motoristaId);
             }
 
-            $combustible = $q->get()->map(fn ($item) => $this->mapCombustible($item));
+            $combustible = $q->get()->map(fn ($item) => $this->mapCombustible($item))->toBase();
         }
 
         if (! $tipo || $tipo === 'mantenimiento') {
@@ -101,12 +101,13 @@ class LiquidacionUnifiedService
                 $q->where('solicitante_id', $solicitanteId);
             }
 
-            $mantenimiento = $q->get()->map(fn ($item) => $this->mapMantenimiento($item));
+            $mantenimiento = $q->get()->map(fn ($item) => $this->mapMantenimiento($item))->toBase();
         }
 
-        $resultado = $transporte
-            ->merge($combustible)
-            ->merge($mantenimiento)
+        $resultado = collect()
+            ->concat($transporte)
+            ->concat($combustible)
+            ->concat($mantenimiento)
             ->sortByDesc('fecha')
             ->values();
 
@@ -171,7 +172,7 @@ class LiquidacionUnifiedService
                 $q->where('motorista_id', $motoristaId);
             }
 
-            $transporte = $q->get()->map(fn ($item) => $this->mapTransporte($item));
+            $transporte = $q->get()->map(fn ($item) => $this->mapTransporte($item))->toBase();
         }
 
         if (! $tipo || $tipo === 'combustible') {
@@ -195,7 +196,7 @@ class LiquidacionUnifiedService
                 $q->where('motorista_id', $motoristaId);
             }
 
-            $combustible = $q->get()->map(fn ($item) => $this->mapCombustible($item));
+            $combustible = $q->get()->map(fn ($item) => $this->mapCombustible($item))->toBase();
         }
 
         if (! $tipo || $tipo === 'mantenimiento') {
@@ -216,12 +217,13 @@ class LiquidacionUnifiedService
                 $q->where('solicitante_id', $solicitanteId);
             }
 
-            $mantenimiento = $q->get()->map(fn ($item) => $this->mapMantenimiento($item));
+            $mantenimiento = $q->get()->map(fn ($item) => $this->mapMantenimiento($item))->toBase();
         }
 
-        $resultado = $transporte
-            ->merge($combustible)
-            ->merge($mantenimiento)
+        $resultado = collect()
+            ->concat($transporte)
+            ->concat($combustible)
+            ->concat($mantenimiento)
             ->sortByDesc('fecha')
             ->values();
 

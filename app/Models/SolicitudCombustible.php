@@ -239,4 +239,17 @@ class SolicitudCombustible extends Model implements Workflowable
     {
         return ! empty($this->comprobantes);
     }
+
+    public function yaEnviadaALiquidador(): bool
+    {
+        if ($this->estado === EstadoSolicitudEnum::LIQUIDADA || $this->liquidacion()->exists()) {
+            return true;
+        }
+
+        return BitacoraEvento::query()
+            ->where('entidad_tipo', $this->getEntidadTipo())
+            ->where('entidad_id', $this->id)
+            ->where('accion', 'enviar_liquidador')
+            ->exists();
+    }
 }

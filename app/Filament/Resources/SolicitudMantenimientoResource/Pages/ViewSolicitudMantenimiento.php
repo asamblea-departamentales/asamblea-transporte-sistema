@@ -8,6 +8,7 @@ use App\Domain\Solicitudes\Services\SolicitudMantenimientoService;
 use App\Filament\Resources\SolicitudMantenimientoResource;
 use App\Models\SolicitudMantenimiento;
 use Filament\Actions;
+use Filament\Actions\StaticAction;
 use Filament\Notifications\Notification;
 use Filament\Resources\Pages\ViewRecord;
 use Illuminate\Support\Facades\Log;
@@ -41,29 +42,34 @@ class ViewSolicitudMantenimiento extends ViewRecord
             Actions\Action::make('enviar_liquidador')
                 ->button()
                 ->size('lg')
-                ->label('Enviar a liquidador')
-                ->color('primary')
-                ->icon('heroicon-o-arrow-right')
-                ->requiresConfirmation()
+                ->label(fn (SolicitudMantenimiento $record) => $record->yaEnviadaALiquidador() ? 'Enviada a liquidador' : 'Enviar a liquidador')
+                ->color(fn (SolicitudMantenimiento $record) => $record->yaEnviadaALiquidador() ? 'gray' : 'primary')
+                ->icon(fn (SolicitudMantenimiento $record) => $record->yaEnviadaALiquidador() ? 'heroicon-o-check-circle' : 'heroicon-o-arrow-right')
+                ->requiresConfirmation(fn (SolicitudMantenimiento $record) => $record->tieneAdjuntos())
                 ->modalHeading('Enviar a liquidador')
-                ->modalDescription('La solicitud será enviada para proceso de liquidación. Asegúrese de haber cargado los adjuntos.')
-                ->disabled(fn (SolicitudMantenimiento $record) => ! $record->tieneAdjuntos())
-                ->tooltip(fn (SolicitudMantenimiento $record) => ! $record->tieneAdjuntos()
-                    ? 'Debe cargar adjuntos antes de enviar'
-                    : 'Enviar a revisión'
+                ->modalDescription('La solicitud será enviada para proceso de liquidación. Esta acción solo puede realizarse una vez.')
+                ->disabled(fn (SolicitudMantenimiento $record) => $record->yaEnviadaALiquidador())
+                ->tooltip(fn (SolicitudMantenimiento $record) => $record->yaEnviadaALiquidador()
+                    ? 'Esta solicitud ya fue enviada al liquidador y no se puede volver a enviar.'
+                    : (! $record->tieneAdjuntos()
+                        ? 'Debes adjuntar al menos un archivo antes de enviar a liquidar.'
+                        : 'Enviar documentación al liquidador (solo una vez).')
                 )
-                ->action(function (SolicitudMantenimiento $record, \Filament\Actions\StaticAction $action) {
+                ->action(function (SolicitudMantenimiento $record, StaticAction $action) {
                     try {
                         app(SolicitudMantenimientoService::class)
                             ->enviarALiquidador($record, auth()->id());
 
                         Notification::make()
                             ->title('Enviada a liquidador')
+                            ->body('La solicitud fue enviada correctamente y ya no podrá volver a enviarse.')
                             ->success()
                             ->send();
+
+                        $this->refreshFormData([]);
                     } catch (\DomainException $e) {
                         Notification::make()
-                            ->title('Error al enviar')
+                            ->title('No se puede enviar a liquidar')
                             ->body($e->getMessage())
                             ->danger()
                             ->send();

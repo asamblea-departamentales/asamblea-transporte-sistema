@@ -629,18 +629,20 @@ class SolicitudCombustibleResource extends Resource
 
                     // Action agregada para liquidador
                     Tables\Actions\Action::make('enviar_liquidador')
-                        ->label('Enviar a liquidador')
-                        ->color('primary')
-                        ->icon('heroicon-o-arrow-right')
-                        ->requiresConfirmation()
+                        ->label(fn (SolicitudCombustible $record) => $record->yaEnviadaALiquidador() ? 'Enviada a liquidador' : 'Enviar a liquidador')
+                        ->color(fn (SolicitudCombustible $record) => $record->yaEnviadaALiquidador() ? 'gray' : 'primary')
+                        ->icon(fn (SolicitudCombustible $record) => $record->yaEnviadaALiquidador() ? 'heroicon-o-check-circle' : 'heroicon-o-arrow-right')
+                        ->requiresConfirmation(fn (SolicitudCombustible $record) => $record->tieneComprobantes())
                         ->modalHeading('Enviar a liquidador')
-                        ->modalDescription('La solicitud será enviada para proceso de liquidación. Asegúrese de haber cargado los comprobantes.')
-
-                    // 1. VALIDACIÓN PREVIA (UX): Deshabilitar o mostrar tooltip si no hay comprobantes o si está en lote activo
-                        ->disabled(fn (SolicitudCombustible $record) => $record->estaEnLoteActivo() || ! $record->tieneComprobantes())
-                        ->tooltip(fn (SolicitudCombustible $record) => $record->estaEnLoteActivo()
-                            ? 'Esta solicitud está siendo procesada en un Lote de combustible activo'
-                            : (! $record->tieneComprobantes() ? 'Debe cargar comprobantes antes de enviar' : 'Enviar a revisión')
+                        ->modalDescription('La solicitud será enviada para proceso de liquidación. Esta acción solo puede realizarse una vez.')
+                        ->disabled(fn (SolicitudCombustible $record) => $record->yaEnviadaALiquidador() || $record->estaEnLoteActivo())
+                        ->tooltip(fn (SolicitudCombustible $record) => $record->yaEnviadaALiquidador()
+                            ? 'Esta solicitud ya fue enviada al liquidador y no se puede volver a enviar.'
+                            : ($record->estaEnLoteActivo()
+                                ? 'Esta solicitud está siendo procesada en un Lote de combustible activo.'
+                                : (! $record->tieneComprobantes()
+                                    ? 'Debes adjuntar al menos un comprobante antes de enviar a liquidar.'
+                                    : 'Enviar documentación al liquidador (solo una vez).'))
                         )
                         ->action(function (SolicitudCombustible $record, StaticAction $action) {
                             try {
@@ -649,13 +651,13 @@ class SolicitudCombustibleResource extends Resource
 
                                 Notification::make()
                                     ->title('Enviada a liquidador')
+                                    ->body('La solicitud fue enviada correctamente y ya no podrá volver a enviarse.')
                                     ->success()
                                     ->send();
 
                             } catch (\DomainException $e) {
-                                // Captura el error del Service si faltan los comprobantes o el estado es inválido
                                 Notification::make()
-                                    ->title('Error al enviar')
+                                    ->title('No se puede enviar a liquidar')
                                     ->body($e->getMessage())
                                     ->danger()
                                     ->send();
@@ -663,7 +665,7 @@ class SolicitudCombustibleResource extends Resource
                                 $action->halt();
                             }
                         })
-                        ->visible(fn ($record) => auth()->user()?->hasAnyRole(['jefe', 'admin', 'ti', 'super_admin']) &&
+                        ->visible(fn ($record) => auth()->user()?->hasAnyRole(['jefe', 'admin', 'ti', 'super_admin', 'operativo']) &&
                             in_array($record->estado, [
                                 EstadoSolicitudEnum::APROBADA,
                                 EstadoSolicitudEnum::ASIGNADA,

@@ -173,12 +173,16 @@ class SolicitudMantenimientoService
 
     public function enviarALiquidador(SolicitudMantenimiento $solicitud, int $userId): SolicitudMantenimiento
     {
-        if (! in_array($solicitud->estado, [EstadoSolicitudEnum::COMPLETADA], true)) {
-            throw new \DomainException('La solicitud debe estar completada para enviar a liquidación.');
+        if ($solicitud->yaEnviadaALiquidador()) {
+            throw new \DomainException('Esta solicitud ya fue enviada al liquidador y no se puede volver a enviar.');
         }
 
         if (! $solicitud->tieneAdjuntos()) {
-            throw new \DomainException('No se puede enviar a liquidador sin adjuntar los comprobantes.');
+            throw new \DomainException('Debes adjuntar al menos un archivo antes de enviar a liquidar.');
+        }
+
+        if (! in_array($solicitud->estado, [EstadoSolicitudEnum::COMPLETADA], true)) {
+            throw new \DomainException('La solicitud debe estar completada para enviar a liquidación.');
         }
 
         $this->registrarEvento(
