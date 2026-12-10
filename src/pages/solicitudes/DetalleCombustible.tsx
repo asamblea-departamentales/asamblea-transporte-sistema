@@ -15,7 +15,9 @@ export default function DetalleCombustible({ data, isOwner, onRefresh }: Props) 
   const navigate = useNavigate();
   const [isFinalizarModalOpen, setIsFinalizarModalOpen] = useState(false);
 
-  const canFinalizar = data.estado === "aprobada" && isOwner;
+  const canFinalizar = data.estado === "asignada" && isOwner;
+  const pendienteAsignacionLote = data.estado === "aprobada" && isOwner;
+  const cargasVal = Number(data.cantidad_combustible ?? 0);
 
   return (
     <div className="mx-auto max-w-4xl space-y-6 pb-12 animate-fade-in">
@@ -53,12 +55,18 @@ export default function DetalleCombustible({ data, isOwner, onRefresh }: Props) 
             )}
           </div>
 
+          {pendienteAsignacionLote && (
+            <div className="mt-6 rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800">
+              Solicitud aprobada por Jefatura. Podrás finalizar la carga y subir tus comprobantes una vez Operaciones complete la asignación de vales en el lote.
+            </div>
+          )}
+
           <div className="mt-10 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             <DetailItem icon={<User className="h-4 w-4" />} label="Solicitado por" value={str(data.solicitado_por ?? data.solicitante?.name ?? data.solicitante)} />
             {data.solicitada_para && <DetailItem icon={<User className="h-4 w-4" />} label="Solicitada para" value={data.solicitada_para} />}
             <DetailItem icon={<Building2 className="h-4 w-4" />} label="Unidad" value={str(data.unidad?.nombre ?? data.unidad)} />
             <DetailItem icon={<Calendar className="h-4 w-4" />} label="Fecha" value={data.fecha_solicitud ? new Date(data.fecha_solicitud).toLocaleDateString() : "Sin fecha"} />
-            <DetailItem icon={<Fuel className="h-4 w-4" />} label="Efectivo" value={`${data.cantidad_combustible} Efectivo`} />
+            <DetailItem icon={<Fuel className="h-4 w-4" />} label="Cargas" value={`${cargasVal} ${cargasVal === 1 ? "carga" : "cargas"} ($${cargasVal.toFixed(2)})`} />
             {data.cantidad_vales != null && <DetailItem icon={<ClipboardList className="h-4 w-4" />} label="Cantidad de Vales" value={`${data.cantidad_vales} vales`} />}
             {data.correlativo_inicio != null && <DetailItem icon={<Hash className="h-4 w-4" />} label="Correlativos" value={`${data.correlativo_inicio} — ${data.correlativo_fin}`} />}
           </div>

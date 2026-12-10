@@ -26,5 +26,5 @@ export const FORMA_PAGO_LABELS: Record<FormaPago, string> = {
 
 export const ESTADOS_ACCIONABLES_SOLICITANTE: EstadoCombustible[] = [
   "borrador",
-  "aprobada",
+  "asignada",
 ];

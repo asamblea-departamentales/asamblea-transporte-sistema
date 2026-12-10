@@ -353,9 +353,9 @@ export async function cancelarSolicitud(
 
 export { ESTADO_CONFIG, FORMA_PAGO_LABELS, ESTADOS_ACCIONABLES_SOLICITANTE } from "../constants/combustible.constants";
 
-/** El solicitante puede finalizar cuando el estado es "aprobada" */
+/** El solicitante puede finalizar cuando Operaciones ya asignó los vales (estado "asignada") */
 export function puedeFinalizarSolicitud(solicitud: SolicitudCombustible): boolean {
-  return solicitud.estado === "aprobada";
+  return solicitud.estado === "asignada";
 }
 
 export function puedeCancelarSolicitud(solicitud: SolicitudCombustible): boolean {
