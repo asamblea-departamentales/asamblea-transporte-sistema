@@ -353,6 +353,7 @@ class PanelLiquidaciones extends Page
                 'tiene_comprobantes' => ! empty($record->comprobantes),
                 'liquidado' => $record->liquidacion !== null,
                 'pdf_route' => route('liquidacion.combustible.pdf', $record->id),
+                'doc_oficial_route' => route('reportes.solicitud-autorizacion.pdf', [$record->solicitud_transporte_id ?? 0, $record->id]),
                 'solicitud_transporte_id' => $record->solicitud_transporte_id,
             ];
         } else {

@@ -24,6 +24,7 @@ class ReporteOrdenTrabajoService
                 EstadoSolicitudEnum::APROBADA,
                 EstadoSolicitudEnum::EN_EJECUCION,
                 EstadoSolicitudEnum::COMPLETADA,
+                EstadoSolicitudEnum::LIQUIDADA,
             ])
             ->when($filters['solicitud_id'] ?? null, function ($query, $value) {
                 $query->where('id', $value);
@@ -54,6 +55,7 @@ class ReporteOrdenTrabajoService
             'aprobadas' => (clone $base)->where('estado', EstadoSolicitudEnum::APROBADA)->count(),
             'en_ejecucion' => (clone $base)->where('estado', EstadoSolicitudEnum::EN_EJECUCION)->count(),
             'completadas' => (clone $base)->where('estado', EstadoSolicitudEnum::COMPLETADA)->count(),
+            'liquidadas' => (clone $base)->where('estado', EstadoSolicitudEnum::LIQUIDADA)->count(),
         ];
     }
 

@@ -737,35 +737,41 @@
                         {{-- Misión Oficial (Transporte) --}}
                         @if($esTransporte && !empty($item['vehiculo']) && !empty($item['motorista']))
                             <div class="liq-dropdown-divider"></div>
-                            @if(in_array($item['estado_raw'], ['aprobada', 'programada', 'asignada', 'completada']))
+                            @if(in_array($item['estado_raw'], ['aprobada', 'programada', 'asignada', 'en_ejecucion', 'completada', 'liquidada']))
                             <a href="{{ route('reportes.mision-oficial.pdf', $item['id']) }}"
                                target="_blank" class="liq-dropdown-item">
                                 📄 Misión Oficial
                             </a>
                             @else
-                            <span class="liq-dropdown-item disabled" title="Para generar la Misión Oficial la solicitud debe estar aprobada, programada o asignada.">
+                            <span class="liq-dropdown-item disabled" title="Para generar la Misión Oficial la solicitud debe estar aprobada, programada, asignada, en ejecución, completada o liquidada.">
                                 📄 Misión Oficial (requiere aprobación)
                             </span>
                             @endif
                         @endif
 
-                        @if($item['tipo'] === 'combustible' && !empty($item['solicitud_transporte_id']))
+                        @if($item['tipo'] === 'combustible')
                             <div class="liq-dropdown-divider"></div>
-                            <a href="{{ route('reportes.solicitud-autorizacion.pdf', [$item['solicitud_transporte_id'], $item['id']]) }}" 
+                            @if(in_array($item['estado_raw'], ['aprobada', 'asignada', 'completada', 'liquidada']))
+                            <a href="{{ route('reportes.solicitud-autorizacion.pdf', [$item['solicitud_transporte_id'] ?? 0, $item['id']]) }}"
                                target="_blank" class="liq-dropdown-item">
                                 📄 Documento Oficial
                             </a>
+                            @else
+                            <span class="liq-dropdown-item disabled" title="Para generar el Documento Oficial la solicitud debe estar aprobada, asignada, completada o liquidada.">
+                                📄 Documento Oficial (requiere aprobación)
+                            </span>
+                            @endif
                         @endif
 
                         @if($item['tipo'] === 'mantenimiento')
                             <div class="liq-dropdown-divider"></div>
-                            @if(in_array($item['estado_raw'], ['aprobada', 'en_ejecucion', 'completada']))
-                            <a href="{{ route('reportes.orden-trabajo.pdf', $item['id']) }}"
+                            @if(in_array($item['estado_raw'], ['aprobada', 'en_ejecucion', 'completada', 'liquidada']))
+                            <a href="{{ route('reportes.orden-trabajo.pdf', ['solicitud_id' => $item['id']]) }}"
                                target="_blank" class="liq-dropdown-item">
                                 🔧 Orden de Trabajo
                             </a>
                             @else
-                            <span class="liq-dropdown-item disabled" title="Para generar la orden de trabajo la solicitud debe estar aprobada, en ejecución o completada.">
+                            <span class="liq-dropdown-item disabled" title="Para generar la orden de trabajo la solicitud debe estar aprobada, en ejecución, completada o liquidada.">
                                 🔧 Orden de Trabajo (requiere aprobación)
                             </span>
                             @endif
@@ -1377,7 +1383,17 @@
     </div>
 
     {{-- Footer: acciones según modo y tipo --}}
-    <div class="liq-drawer-footer">
+    <div class="liq-drawer-footer" style="display:flex;flex-direction:column;gap:8px;">
+        @php
+            $detalleEstado = strtolower((string) ($this->detalleItem['estado'] ?? ''));
+            $puedeOrdenTrabajo = ($this->detalleItem['tipo'] ?? '') === 'mantenimiento'
+                && !empty($this->detalleItem['tiene_orden_trabajo'])
+                && in_array($detalleEstado, ['aprobada', 'en_ejecucion', 'completada', 'liquidada'], true);
+            $puedeDocCombustible = ($this->detalleItem['tipo'] ?? '') === 'combustible'
+                && !empty($this->detalleItem['doc_oficial_route'])
+                && in_array($detalleEstado, ['aprobada', 'asignada', 'completada', 'liquidada'], true);
+        @endphp
+
         @if($this->modo === 'liquidacion')
             @if(in_array($this->detalleItem['tipo'], ['combustible', 'mantenimiento']) && $this->detalleItem['liquidado'])
                 <a href="{{ $this->detalleItem['pdf_route'] }}"
@@ -1404,7 +1420,7 @@
                 <a href="{{ $this->detalleItem['pdf_route'] }}"
                    target="_blank"
                    style="display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border-radius:12px;background:#6366f1;color:#fff;font-size:13px;font-weight:600;text-decoration:none;">
-                    📄 Descargar PDF
+                    📄 Descargar PDF Liquidación
                 </a>
             @else
                 @if(in_array($this->detalleItem['tipo'], ['combustible', 'mantenimiento']) && ($this->detalleItem['estado'] ?? '') === 'completada' && $this->detalleItem['tiene_comprobantes'])
@@ -1421,6 +1437,22 @@
                     </div>
                 @endif
             @endif
+        @endif
+
+        @if($puedeOrdenTrabajo)
+            <a href="{{ $this->detalleItem['orden_trabajo_route'] }}"
+               target="_blank"
+               style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;background:#f3f4f6;color:#374151;font-size:13px;font-weight:600;text-decoration:none;">
+                🔧 Abrir Orden de Trabajo
+            </a>
+        @endif
+
+        @if($puedeDocCombustible)
+            <a href="{{ $this->detalleItem['doc_oficial_route'] }}"
+               target="_blank"
+               style="display:flex;align-items:center;justify-content:center;gap:8px;padding:10px;border-radius:12px;background:#f3f4f6;color:#374151;font-size:13px;font-weight:600;text-decoration:none;">
+                📄 Abrir Documento Oficial
+            </a>
         @endif
     </div>
 

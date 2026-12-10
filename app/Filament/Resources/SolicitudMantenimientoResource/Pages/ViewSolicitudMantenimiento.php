@@ -30,12 +30,13 @@ class ViewSolicitudMantenimiento extends ViewRecord
                 ->url(fn (SolicitudMantenimiento $record) => route('reportes.orden-trabajo.pdf', ['solicitud_id' => $record->id]))
                 ->openUrlInNewTab()
                 ->visible(fn (SolicitudMantenimiento $record) => auth()->check() &&
-                    auth()->user()->hasAnyRole(['jefe', 'admin', 'ti', 'super_admin', 'operativo']) &&
+                    auth()->user()->hasAnyRole(['jefe', 'admin', 'ti', 'super_admin', 'operativo', 'liquidador']) &&
                     $record->vehiculo_id !== null &&
                     in_array($record->estado->value, [
                         EstadoSolicitudEnum::APROBADA->value,
                         EstadoSolicitudEnum::EN_EJECUCION->value,
                         EstadoSolicitudEnum::COMPLETADA->value,
+                        EstadoSolicitudEnum::LIQUIDADA->value,
                     ])
                 ),
 

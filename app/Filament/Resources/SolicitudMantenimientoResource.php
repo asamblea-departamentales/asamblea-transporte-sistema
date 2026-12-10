@@ -686,13 +686,14 @@ class SolicitudMantenimientoResource extends Resource
                         ->label('Orden de trabajo')
                         ->icon('heroicon-o-document-text')
                         ->color('info')
-                        ->url(fn (SolicitudMantenimiento $record) => route('reportes.orden-trabajo.pdf', ['solicitud' => $record->id]))
+                        ->url(fn (SolicitudMantenimiento $record) => route('reportes.orden-trabajo.pdf', ['solicitud_id' => $record->id]))
                         ->openUrlInNewTab()
-                        ->visible(fn ($record) => auth()->check() && auth()->user()->hasAnyRole(['jefe', 'admin', 'ti', 'operativo', 'super_admin']) &&
+                        ->visible(fn ($record) => auth()->check() && auth()->user()->hasAnyRole(['jefe', 'admin', 'ti', 'operativo', 'liquidador', 'super_admin']) &&
                             in_array($record->estado->value, [
                                 EstadoSolicitudEnum::APROBADA->value,
                                 EstadoSolicitudEnum::EN_EJECUCION->value,
                                 EstadoSolicitudEnum::COMPLETADA->value,
+                                EstadoSolicitudEnum::LIQUIDADA->value,
                             ]) && ! empty($record->vehiculo_id)
                         ),
 
