@@ -72,9 +72,15 @@
                 {{ $solicitud->vehiculo?->vehMarca?->nombre }} {{ $solicitud->vehiculo?->vehModelo?->nombre }}
                 ({{ $solicitud->vehiculo?->placa ?? '—' }})
             </td>
-            <td class="label">Solicitante:</td>
+            <td class="label">Solicitado por:</td>
             <td class="value">{{ $solicitud->solicitante?->name ?? 'N/A' }}</td>
         </tr>
+        @if (filled($solicitud->solicitada_para))
+        <tr>
+            <td class="label">Solicitada para:</td>
+            <td class="value" colspan="3"><strong style="color:#1a56db;">{{ $solicitud->solicitada_para }}</strong></td>
+        </tr>
+        @endif
         <tr>
             <td class="label">Tipo:</td>
             <td class="value">{{ ucfirst($solicitud->tipo_solicitud ?? '—') }}</td>

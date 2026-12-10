@@ -32,6 +32,9 @@ class LiquidacionCombustibleController extends Controller
             'vehiculo.vehMarca',
             'vehiculo.vehModelo',
             'solicitante',
+            'motorista',
+            'contrato',
+            'serieCarga',
             'liquidacion.usuario',
         ])->findOrFail($id);
 

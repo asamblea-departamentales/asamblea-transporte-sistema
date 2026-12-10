@@ -71,17 +71,45 @@
                 {{ $solicitud->vehiculo?->vehMarca?->nombre }} {{ $solicitud->vehiculo?->vehModelo?->nombre }} 
                 ({{ $solicitud->vehiculo?->placa ?? '-' }})
             </td>
-            <td class="label">Solicitante:</td>
+            <td class="label">Solicitado por:</td>
             <td class="value">{{ $solicitud->solicitante?->name ?? 'N/A' }}</td>
         </tr>
+        @if (filled($solicitud->solicitada_para))
+        <tr>
+            <td class="label">Solicitada para:</td>
+            <td class="value" colspan="3"><strong style="color:#1a56db;">{{ $solicitud->solicitada_para }}</strong></td>
+        </tr>
+        @endif
         <tr>
             <td class="label">Motorista:</td>
             <td class="value" colspan="3">{{ $solicitud->motorista?->nombre ?? 'Asignado a Solicitante' }}</td>
         </tr>
+        @if ($solicitud->contrato || $solicitud->serieCarga)
+        <tr>
+            <td class="label">Contrato:</td>
+            <td class="value">{{ $solicitud->contrato?->numero_contrato ?? '—' }}</td>
+            <td class="label">Serie de Carga:</td>
+            <td class="value">{{ $solicitud->serieCarga?->nombre ?? '—' }}</td>
+        </tr>
+        @endif
+        @if ($solicitud->correlativo_inicio)
+        <tr>
+            <td class="label">Correlativo:</td>
+            <td class="value">
+                {{ $solicitud->correlativo_inicio === $solicitud->correlativo_fin
+                    ? $solicitud->correlativo_inicio
+                    : "{$solicitud->correlativo_inicio} - {$solicitud->correlativo_fin}" }}
+            </td>
+            <td class="label">Cargas asignadas:</td>
+            <td class="value">{{ $solicitud->cantidad_vales ?? (int) $solicitud->cantidad_combustible }}</td>
+        </tr>
+        @endif
+        @if (filled($solicitud->numero_vale_ticket))
         <tr>
             <td class="label">Vale gasolinera:</td>
-            <td class="value" colspan="3">{{ $solicitud->numero_vale_ticket ?? '—' }}</td>
+            <td class="value" colspan="3">{{ $solicitud->numero_vale_ticket }}</td>
         </tr>
+        @endif
     </table>
 
     <div class="section-title">Resumen Financiero</div>
