@@ -2,934 +2,1105 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<title>Manual del Rol Operativo — Sistema de Transporte</title>
+<title>Manual del Rol Operativo | Sistema Asamblea Transporte</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-  
-  /* ═══ VARIABLES DE DISEÑO (Estilo Institucional) ═══ */
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
   :root {
-    --primary: #0B2545;       /* Azul Institucional */
-    --primary-light: #134074; /* Azul Claro */
-    --accent: #8A7043;        /* Dorado Ejecutivo */
-    --text-main: #1E293B;     /* Gris Oscuro */
-    --text-muted: #64748B;    /* Gris Neutral */
-    --bg-light: #F8FAFC;      /* Fondo Claro */
-    --border-color: #E2E8F0;  /* Bordes Suaves */
+    --navy-950: #0b2447;
+    --navy-900: #0f2c59;
+    --navy-800: #133b6e;
+    --blue-600: #1d5bb8;
+    --blue-500: #2563eb;
+    --sky-400: #60a5fa;
+    --gold-600: #8c7244;
+    --gold-100: #fef3c7;
+    --teal-700: #0f766e;
+    --green-700: #166534;
+    --green-100: #dcfce7;
+    --amber-700: #b45309;
+    --amber-100: #fef3c7;
+    --red-700: #991b1b;
+    --red-100: #fee2e2;
+    --purple-700: #5b21b6;
+    --purple-100: #ede9fe;
+    --slate-900: #0f172a;
+    --slate-700: #334155;
+    --slate-500: #64748b;
+    --slate-200: #e2e8f0;
+    --slate-100: #f1f5f9;
+    --slate-50: #f8fafc;
   }
 
   * { margin: 0; padding: 0; box-sizing: border-box; }
-  body { font-family: 'Inter', sans-serif; color: var(--text-main); background: #fff; line-height: 1.7; font-size: 16px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: var(--slate-900);
+    background: #ffffff;
+    font-size: 10pt;
+    line-height: 1.55;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
 
   @page {
     size: A4;
-    margin: 2.5cm 2cm 2.5cm 2cm;
-    @top-center {
-      content: element(header);
-      font-family: 'Inter', sans-serif;
-      font-size: 8pt;
-      color: #94a3b8;
-    }
-    @bottom-center {
-      content: "Documento Institucional | Asamblea Legislativa · Depto. Transporte | Pág. " counter(page);
+    margin: 18mm 15mm 18mm 15mm;
+    @bottom-left {
+      content: "ASAMBLEA LEGISLATIVA · MANUAL DEL ROL OPERATIVO";
       font-family: 'Inter', sans-serif;
       font-size: 7.5pt;
-      color: #94a3b8;
+      color: #64748b;
+      letter-spacing: 0.04em;
+    }
+    @bottom-right {
+      content: "Página " counter(page);
+      font-family: 'Inter', sans-serif;
+      font-size: 7.5pt;
+      color: #64748b;
     }
   }
 
-  .page { max-width: 210mm; margin: 0 auto; padding: 0; }
+  @page :first {
+    margin: 0;
+    @bottom-left { content: none; }
+    @bottom-right { content: none; }
+  }
 
-  /* ═══ PORTADA MEJORADA ═══ */
+  .doc { max-width: 210mm; margin: 0 auto; }
+
+  /* ═══ PORTADA ESTILO HENRY ═══ */
   .cover {
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    min-height: 100vh; text-align: center; padding: 80px 40px;
-    page-break-after: always; break-after: page;
-    background: radial-gradient(circle at top right, #f1f5f9 0%, #ffffff 60%);
     position: relative;
-  }
-  .cover::before {
-    content: ''; position: absolute; top: 0; left: 0; width: 100%; height: 8px; background: linear-gradient(90deg, var(--primary), var(--accent));
-  }
-  .cover .logo-wrap {
-    width: 280px; margin-bottom: 50px; filter: drop-shadow(0 4px 6px rgba(0,0,0,0.05));
-  }
-  .cover .logo-wrap img { width: 100%; height: auto; display: block; }
-  .cover .line {
-    width: 60px; height: 4px; background: var(--accent); border-radius: 4px; margin: 0 auto 32px;
-  }
-  .cover h1 {
-    font-size: 3rem; font-weight: 800; color: var(--primary); letter-spacing: -.03em;
-    margin-bottom: 16px; line-height: 1.15;
-  }
-  .cover h2 {
-    font-size: 1.4rem; font-weight: 600; color: var(--primary-light); margin-bottom: 36px; text-transform: uppercase; letter-spacing: 0.05em;
-  }
-  .cover .desc {
-    font-size: 1.05rem; color: var(--text-muted); max-width: 540px; margin: 0 auto 50px; line-height: 1.8; font-weight: 400;
-  }
-  .cover .meta {
-    display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 20px;
-    font-size: 0.88rem; color: var(--text-muted); margin-top: 8px; background: var(--bg-light); padding: 12px 24px; border-radius: 30px; border: 1px solid var(--border-color);
-  }
-  .cover .meta span { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
-  .cover .bar { width: 1px; height: 16px; background: #cbd5e1; }
-
-  /* ═══ ESTILOS GENERALES Y JERARQUÍA ═══ */
-  .content { padding: 40px 50px 80px; }
-
-  h2 {
-    font-size: 1.6rem; font-weight: 700; color: var(--primary);
-    margin: 56px 0 24px; padding-bottom: 12px;
-    border-bottom: 2px solid var(--primary); page-break-after: avoid; break-after: avoid;
-    position: relative;
-  }
-  h2::after {
-    content: ''; position: absolute; bottom: -2px; left: 0; width: 60px; height: 2px; background: var(--accent);
-  }
-  h3 {
-    font-size: 1.25rem; font-weight: 600; color: var(--primary-light);
-    margin: 36px 0 16px; page-break-after: avoid; break-after: avoid;
-  }
-  h4 {
-    font-size: 1.05rem; font-weight: 600; color: var(--accent);
-    margin: 28px 0 12px; page-break-after: avoid; break-after: avoid;
-  }
-
-  p { font-size: 0.98rem; color: #334155; margin-bottom: 16px; text-align: justify; }
-  ul, ol { margin: 8px 0 20px 24px; page-break-inside: avoid; break-inside: avoid; }
-  li { font-size: 0.98rem; color: #334155; margin-bottom: 8px; page-break-inside: avoid; break-inside: avoid; }
-  strong { color: #0f172a; font-weight: 600; }
-
-  /* ═══ CAJAS DE CONTENIDO (PULIDAS) ═══ */
-  .nota, .info, .tip {
-    padding: 18px 24px; border-radius: 8px; margin: 24px 0;
-    font-size: 0.95rem; line-height: 1.65; page-break-inside: avoid; break-inside: avoid;
-    border: 1px solid transparent;
-  }
-  .nota { background: #FFFDF5; border-left: 4px solid #D97706; border-color: #FEF3C7 #FEF3C7 #FEF3C7 #D97706; }
-  .nota strong { color: #92400E; }
-  .info { background: #F8FAFC; border-left: 4px solid var(--primary); border-color: #E2E8F0 #E2E8F0 #E2E8F0 var(--primary); }
-  .info strong { color: var(--primary); }
-  .tip { background: #F0FDF4; border-left: 4px solid #16A34A; border-color: #DCFCE7 #DCFCE7 #DCFCE7 #16A34A; }
-  .tip strong { color: #14532D; }
-
-  /* ═══ TABLAS ELEGANTES ═══ */
-  table {
-    width: 100%; border-collapse: separate; border-spacing: 0; margin: 20px 0 28px;
-    font-size: 0.9rem; page-break-inside: avoid; break-inside: avoid;
-    border: 1px solid var(--border-color); border-radius: 8px; overflow: hidden;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.02);
-  }
-  th {
-    background: var(--primary); color: #ffffff; font-weight: 600; text-align: left;
-    padding: 12px 16px; font-size: 0.8rem; text-transform: uppercase;
-    letter-spacing: .05em;
-  }
-  td {
-    padding: 12px 16px; border-bottom: 1px solid var(--border-color); color: #334155;
-    background: #ffffff;
-  }
-  tr:last-child td { border-bottom: none; }
-  tr:nth-child(even) td { background: #F8FAFC; }
-
-  /* ═══ COMPONENTES INTERACTIVOS (BOTONES Y BADGES) ═══ */
-  .btn-sample {
-    display: inline-flex; align-items: center; gap: 6px;
-    font-size: 11px; font-weight: 700; padding: 6px 14px;
-    border-radius: 6px; white-space: nowrap; letter-spacing: .03em;
-    margin: 2px; border: 1px solid transparent;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.05); text-transform: uppercase;
-  }
-  .btn-green  { background: #16A34A; color: #fff; }
-  .btn-red    { background: #DC2626; color: #fff; }
-  .btn-amber  { background: #EA580C; color: #fff; }
-  .btn-gray   { background: #FFFFFF; color: #334155; border-color: #CBD5E1; box-shadow: none; }
-  .btn-indigo { background: var(--primary-light); color: #fff; }
-
-  .badge-sample {
-    display: inline-flex; align-items: center;
-    font-size: 10px; font-weight: 700; padding: 3px 10px;
-    border-radius: 4px; letter-spacing: .05em; text-transform: uppercase; margin: 2px;
-    border: 1px solid transparent;
-  }
-  .b-pend { background: #FEF9C3; color: #713F12; border-color: #FEF08A; }
-  .b-rev  { background: #FFEDD5; color: #7C2D12; border-color: #FED7AA; }
-  .b-pre  { background: #E0F2FE; color: #0C4A6E; border-color: #BAE6FD; }
-  .b-apr  { background: #DCFCE7; color: #14532D; border-color: #BBF7D0; }
-  .b-rech { background: #FEE2E2; color: #7F1D1D; border-color: #FCA5A5; }
-
-  .nav-card {
-    display: inline-block; background: #334155; color: #fff;
-    font-size: 0.75rem; font-weight: 600; padding: 4px 10px;
-    border-radius: 4px; margin: 2px 0; letter-spacing: 0.02em;
-  }
-
-  /* ═══ PASOS NUMERADOS MODERNOS ═══ */
-  .pasos {
-    counter-reset: paso; margin: 20px 0 28px; padding: 0; list-style: none;
-  }
-  .pasos li {
-    counter-increment: paso;
-    padding: 16px 20px 16px 60px; position: relative;
-    margin-bottom: 12px; background: #FFFFFF;
-    border-radius: 8px; border: 1px solid var(--border-color);
-    page-break-inside: avoid; break-inside: avoid;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.01);
-  }
-  .pasos li::before {
-    content: counter(paso);
-    position: absolute; left: 18px; top: 50%; transform: translateY(-50%);
-    width: 28px; height: 28px; background: var(--primary); color: #fff;
-    font-size: 13px; font-weight: 700; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .pasos li ul { margin-top: 10px; margin-bottom: 0; }
-  .pasos li ul li { background: none; border: none; padding: 4px 0; margin: 0; box-shadow: none; }
-  .pasos li ul li::before { content: none; }
-
-  /* ═══ PIE DE DOCUMENTO ═══ */
-  .doc-footer {
-    margin-top: 80px; padding-top: 32px;
-    border-top: 1px solid var(--border-color);
-    text-align: center; font-size: 0.85rem; color: var(--text-muted);
-    page-break-before: avoid; break-before: avoid;
-  }
-  .doc-footer .line-cl { width: 50px; height: 3px; background: var(--accent); border-radius: 3px; margin: 0 auto 20px; }
-  .doc-footer p { text-align: center; margin-bottom: 4px; font-size: 0.85rem; color: var(--text-muted); }
-
-  /* ═══ SALTO DE PÁGINA ═══ */
-  .page-break { page-break-before: always; break-before: page; }
-
-  figure { page-break-inside: avoid; break-inside: avoid; margin: 0; }
-  figcaption { font-size: 0.85rem; color: var(--text-muted); margin-top: 8px; }
-
-  .toc-section {
-    background: #f8fafc;
-    border: 4px solid var(--primary);
-    border-radius: 12px;
-    padding: 24px 28px 16px;
-    margin: 20px 0;
+    min-height: 297mm;
+    padding: 20mm 18mm 18mm;
+    background: linear-gradient(155deg, #0b2447 0%, #103778 55%, #1d5bb8 100%);
+    color: #ffffff;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
     page-break-after: always;
     break-after: page;
   }
-  .toc-header {
-    text-align: center;
+  .cover::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: var(--gold-600);
+  }
+  .cover::after {
+    content: "";
+    position: absolute;
+    right: -75px;
+    bottom: -90px;
+    width: 340px;
+    height: 340px;
+    border-radius: 50%;
+    border: 26px solid rgba(255, 255, 255, 0.07);
+    box-shadow: 0 0 0 28px rgba(255, 255, 255, 0.04);
+    pointer-events: none;
+  }
+  .cover-top {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    position: relative;
+    z-index: 1;
+  }
+  .cover-logo {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 10px 14px;
+    width: 148px;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+  .cover-logo img { width: 100%; height: auto; display: block; }
+  .cover-inst {
+    font-size: 9.5pt;
+    font-weight: 700;
+    letter-spacing: 0.07em;
+    text-transform: uppercase;
+    line-height: 1.45;
+  }
+  .cover-main {
+    position: relative;
+    z-index: 1;
+    margin: 26mm 0 18mm;
+  }
+  .cover-kicker {
+    font-size: 8.5pt;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #93c5fd;
+    margin-bottom: 10px;
+  }
+  .cover-title {
+    font-size: 28pt;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 1.12;
     margin-bottom: 14px;
   }
-  .toc-eyebrow {
-    font-size: 0.7rem; font-weight: 700; color: var(--accent);
-    text-transform: uppercase; letter-spacing: 0.15em;
+  .cover-sub {
+    font-size: 11.5pt;
+    color: rgba(255, 255, 255, 0.9);
+    max-width: 152mm;
+    line-height: 1.55;
+    margin-bottom: 16px;
   }
-  .toc-title {
-    font-size: 1.6rem; font-weight: 800; color: var(--primary);
-    margin: 6px 0 4px;
+  .cover-pill {
+    display: inline-block;
+    background: #fef3c7;
+    color: #78350f;
+    font-size: 8.5pt;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 999px;
   }
-  .toc-subtitle {
-    font-size: 0.85rem; color: var(--text-muted);
+  .cover-cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+    margin-top: auto;
+    margin-bottom: 16mm;
   }
-  .toc-divider {
-    height: 4px; background: linear-gradient(90deg, transparent, var(--accent), transparent);
-    margin: 14px 0;
+  .cover-card {
+    background: rgba(255, 255, 255, 0.09);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: 8.8pt;
+    line-height: 1.45;
   }
-  ul.toc-list { list-style: none; margin: 0; padding: 0; }
-  .toc-item {
-    border-bottom: 1px dashed var(--border-color);
-    padding: 7px 4px;
-  }
-  .toc-item:last-child { border-bottom: none; }
-  .toc-item a {
-    display: flex; align-items: center; gap: 12px;
-    text-decoration: none; color: var(--text-main);
-    font-weight: 600; font-size: 0.88rem;
-  }
-  .toc-num {
-    width: 26px; height: 26px; flex-shrink: 0;
-    background: var(--primary); color: #fff;
-    font-size: 0.75rem; font-weight: 700;
-    border-radius: 50%; display: flex;
-    align-items: center; justify-content: center;
-  }
-  .toc-sublist { 
-    list-style: none; margin: 4px 0 0 40px; padding: 0; 
-  }
-  .toc-sublist a {
-    color: var(--text-muted); font-weight: 500; font-size: 0.8rem;
-  }
-  .toc-sublist a::before {
-    content: "→"; color: var(--accent); margin-right: 6px;
+  .cover-card strong { color: #ffffff; }
+  .cover-foot {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid rgba(255, 255, 255, 0.22);
+    padding-top: 10px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 8.5pt;
+    color: rgba(255, 255, 255, 0.85);
   }
 
-  /* ═══ AJUSTES DE IMPRESIÓN EXCLUSIVOS ═══ */
-  @media print {
-    body { background: #fff; font-size: 11pt; }
-    .content { padding: 0 10px; }
-    .cover { min-height: 100vh; padding-top: 100px; justify-content: flex-start; }
-    .cover .logo-wrap { width: 240px; }
-    h2 { margin-top: 40px; }
-    .nota, .info, .tip, table, .pasos li { break-inside: avoid; page-break-inside: avoid; }
-    th { background: #1e293b !important; color: #fff !important; }
-    .nav-card { background: #475569 !important; color: #fff !important; }
+  /* ═══ ÍNDICE ESTILO HENRY ═══ */
+  .toc-wrap {
+    border: 1px solid var(--slate-200);
+    border-top: 4px solid var(--gold-600);
+    border-radius: 12px;
+    padding: 18px 20px;
+    background: #ffffff;
+    page-break-after: always;
+    break-after: page;
   }
-</style>
-<style>
-  /* ═══ Bloques didácticos estilo Manual Maestro ═══ */
-  .qa { background:#FFFBF2; border-left:4px solid var(--accent); border-radius:8px; padding:12px 16px; margin:14px 0; page-break-inside:avoid; break-inside:avoid; }
-  .qa-title { font-size:0.72rem; font-weight:800; letter-spacing:0.09em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
-  .qa-row { display:grid; grid-template-columns:112px 1fr; gap:4px 12px; font-size:0.9rem; margin-top:6px; }
-  .qa-k { font-weight:700; color:var(--primary); }
-  .qa-v { color:var(--text-main); }
-  .flow { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:12px 0; }
-  .flow-step { background:var(--primary); color:#fff; border-radius:8px; padding:5px 9px; font-size:0.72rem; font-weight:700; text-align:center; }
-  .flow-step small { display:block; font-weight:500; opacity:0.85; font-size:0.62rem; }
-  .flow-arrow { color:var(--accent); font-weight:800; }
-  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
-  .chip { display:inline-flex; align-items:center; gap:5px; padding:2px 10px; border-radius:999px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; font-size:0.76rem; font-weight:600; }
-  .chip-warn { background:#FEF3C7; color:#92400E; border-color:#FCD34D; }
-  .chip-ok { background:#D1FAE5; color:#065F46; border-color:#6EE7B7; }
-  .chip-off { background:#F1F5F9; color:#64748B; border-color:#CBD5E1; }
+  .kicker {
+    font-size: 8pt;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--blue-600);
+    margin-bottom: 4px;
+  }
+  .toc-title {
+    font-size: 20pt;
+    font-weight: 800;
+    color: var(--navy-950);
+    margin-bottom: 4px;
+  }
+  .toc-sub {
+    font-size: 9pt;
+    color: var(--slate-500);
+    margin-bottom: 14px;
+  }
+  .toc-list { list-style: none; display: flex; flex-direction: column; gap: 6px; }
+  .toc-list a {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    background: var(--slate-50);
+    border: 1px solid #eef2f7;
+    border-radius: 8px;
+    padding: 7px 12px;
+    color: var(--navy-950);
+    font-weight: 600;
+    font-size: 9.2pt;
+  }
+  .toc-num {
+    font-size: 8.5pt;
+    font-weight: 800;
+    color: var(--gold-600);
+    min-width: 22px;
+  }
+
+  /* ═══ SECCIONES Y COMPONENTES ═══ */
+  .section { margin-bottom: 16px; }
+  .page-break { page-break-before: always; break-before: page; }
+
+  .sec-head { margin: 18px 0 10px; page-break-after: avoid; break-after: avoid; }
+  .sec-head h2 {
+    font-size: 16pt;
+    font-weight: 800;
+    color: var(--navy-950);
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .sec-sub {
+    font-size: 9.2pt;
+    color: var(--slate-500);
+  }
+  h3 {
+    font-size: 11.2pt;
+    font-weight: 700;
+    color: var(--navy-900);
+    margin: 14px 0 6px;
+    page-break-after: avoid;
+    break-after: avoid;
+  }
+  p { margin-bottom: 8px; color: var(--slate-700); }
+
+  /* Callouts */
+  .callout {
+    border-radius: 8px;
+    padding: 10px 13px;
+    margin: 10px 0;
+    font-size: 9.2pt;
+    line-height: 1.5;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .callout-blue { background: #eff6ff; border-left: 4px solid var(--blue-600); color: #1e3a5f; }
+  .callout-amber { background: #fffbeb; border-left: 4px solid #d97706; color: #78350f; }
+  .callout-green { background: #f0fdf4; border-left: 4px solid #16a34a; color: #14532d; }
+  .callout-red { background: #fef2f2; border-left: 4px solid #dc2626; color: #7f1d1d; }
+  .callout strong { color: inherit; }
+
+  /* Tarjetas 2 columnas */
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .info-card {
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    padding: 11px 13px;
+    background: #ffffff;
+  }
+  .info-card h4 {
+    font-size: 9.8pt;
+    font-weight: 700;
+    color: var(--navy-950);
+    margin-bottom: 4px;
+  }
+  .info-card p { font-size: 8.8pt; margin: 0; color: var(--slate-700); }
+
+  /* Flujo horizontal 4 pasos */
+  .flow-box {
+    border: 1px solid var(--slate-200);
+    border-radius: 10px;
+    padding: 12px 13px;
+    background: var(--slate-50);
+    margin: 10px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .flow-title {
+    font-size: 9.5pt;
+    font-weight: 700;
+    color: var(--navy-950);
+    margin-bottom: 9px;
+  }
+  .flow-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+  }
+  .flow-grid-3 { grid-template-columns: repeat(3, 1fr); }
+  .flow-step {
+    background: #ffffff;
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    padding: 9px 10px;
+  }
+  .flow-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--navy-950);
+    color: #ffffff;
+    font-size: 8.5pt;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+  .flow-step strong {
+    display: block;
+    font-size: 8.8pt;
+    color: var(--navy-950);
+    margin-bottom: 3px;
+  }
+  .flow-step > span:not(.flow-num) {
+    display: block;
+    font-size: 8pt;
+    color: var(--slate-500);
+    line-height: 1.4;
+  }
+  .flow-note {
+    margin-top: 8px;
+    font-size: 8pt;
+    color: var(--slate-500);
+  }
+
+  /* Tarjeta de Caso (A, B, C...) */
+  .case-card {
+    border: 1px solid var(--slate-200);
+    border-radius: 12px;
+    padding: 13px 14px;
+    background: #ffffff;
+    margin: 12px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .case-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .case-letter {
+    width: 26px; height: 26px;
+    border-radius: 50%;
+    background: var(--navy-950);
+    color: #ffffff;
+    font-size: 9.5pt;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .case-title {
+    font-size: 10.5pt;
+    font-weight: 700;
+    color: var(--navy-950);
+    line-height: 1.25;
+  }
+  .case-desc {
+    font-size: 8.6pt;
+    color: var(--slate-500);
+    margin-top: 2px;
+  }
+  .steps { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .steps li {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    background: var(--slate-50);
+    border-radius: 7px;
+    padding: 6px 10px;
+    font-size: 8.9pt;
+    color: var(--slate-700);
+  }
+  .step-n {
+    width: 19px; height: 19px;
+    border-radius: 50%;
+    background: var(--blue-600);
+    color: #ffffff;
+    font-size: 8pt;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .tri-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .tri-card {
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    padding: 8px 10px;
+    background: #ffffff;
+    font-size: 8.2pt;
+    color: var(--slate-700);
+    line-height: 1.42;
+  }
+  .tri-card strong {
+    display: block;
+    font-size: 8.4pt;
+    color: var(--navy-950);
+    margin-bottom: 3px;
+  }
+  .tri-do { border-top: 3px solid var(--blue-600); }
+  .tri-see { border-top: 3px solid var(--teal-700); }
+  .tri-err { border-top: 3px solid #d97706; }
+
+  /* Tablas */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 12px;
+    font-size: 8.6pt;
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    overflow: hidden;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  th {
+    background: var(--navy-950);
+    color: #ffffff;
+    text-align: left;
+    padding: 7px 10px;
+    font-weight: 700;
+    font-size: 8.2pt;
+  }
+  td {
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--slate-200);
+    color: var(--slate-700);
+    vertical-align: top;
+  }
+  tr:nth-child(even) td { background: var(--slate-50); }
+  tr:last-child td { border-bottom: none; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 7.6pt;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .b-pend { background: #fef3c7; color: #92400e; }
+  .b-rev  { background: #dbeafe; color: #1e40af; }
+  .b-pre  { background: #e0f2fe; color: #0369a1; }
+  .b-apr  { background: #dcfce7; color: #166534; }
+  .b-asig { background: #dbeafe; color: #1e40af; }
+  .b-comp { background: #dcfce7; color: #166534; }
+  .b-liq  { background: #ede9fe; color: #5b21b6; }
+  .b-rech { background: #fee2e2; color: #991b1b; }
+  .b-gray { background: #f1f5f9; color: #475569; }
+
+  .checklist {
+    list-style: none;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 7px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+  .checklist li {
+    background: var(--slate-50);
+    border: 1px solid var(--slate-200);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 8.5pt;
+    color: var(--slate-700);
+  }
+  .checklist li strong { color: var(--navy-950); }
+
+  code {
+    background: var(--slate-100);
+    color: var(--navy-950);
+    padding: 1px 5px;
+    border-radius: 4px;
+    font-size: 8.2pt;
+    font-family: Consolas, 'Courier New', monospace;
+  }
+
+  .doc-end {
+    margin-top: 20px;
+    padding-top: 12px;
+    border-top: 2px solid var(--gold-600);
+    text-align: center;
+    font-size: 8.4pt;
+    color: var(--slate-500);
+  }
 </style>
 </head>
 <body>
-<div class="page">
+<div class="doc">
 
   <!-- ═══════════════ PORTADA ═══════════════ -->
-  <div class="cover">
-    <div class="logo-wrap">
-      <img src="../images/logo-azul-fondo-transparente.png" alt="Logo Asamblea Legislativa">    
+  <section class="cover">
+    <div class="cover-top">
+      <div class="cover-logo">
+        <img src="../images/logo-azul-fondo-transparente.png" alt="Logo Asamblea Legislativa">
+      </div>
+      <div class="cover-inst">
+        ASAMBLEA LEGISLATIVA<br>
+        DEPARTAMENTO DE TRANSPORTE
+      </div>
     </div>
-    <div class="line"></div>
-    <h1>Manual del Rol Operativo</h1>
-    <h2>Sistema de Gestión de Transporte</h2>
-    <p class="desc">
-      Guía de uso para el personal operativo encargado de la recepción, clasificación, revisión técnica y validación de solicitudes de transporte, combustible y mantenimiento.
-    </p>
-    <div class="meta">
-      <span>📄 Versión 2.0 · Diciembre 2026</span>
-      <span class="bar"></span>
-      <span>🏛️ Asamblea Legislativa</span>
-      <span class="bar"></span>
-      <span>🚗 Departamento de Transporte</span>
+
+    <div class="cover-main">
+      <div class="cover-kicker">OPERACIÓN DIARIA Y CONTROL DE SOLICITUDES</div>
+      <h1 class="cover-title">Manual del Rol Operativo</h1>
+      <p class="cover-sub">
+        Guía paso a paso para recibir, clasificar y validar solicitudes de transporte, combustible y mantenimiento; gestionar lotes diarios de combustible, contratos y series de carga; y entregar expedientes completos a liquidación.
+      </p>
+      <span class="cover-pill">Documento institucional · Uso operativo</span>
     </div>
-  </div>
+
+    <div class="cover-cards">
+      <div class="cover-card"><strong>Uso:</strong> personal operativo del Departamento de Transporte</div>
+      <div class="cover-card"><strong>Formato:</strong> guía visual paso a paso por casos</div>
+      <div class="cover-card"><strong>Versión:</strong> 2.0 · Diciembre 2026</div>
+    </div>
+
+    <div class="cover-foot">
+      <span>Sistema Asamblea Transporte</span>
+      <span>El Salvador · 2.0 · Diciembre 2026</span>
+    </div>
+  </section>
 
   <!-- ═══════════════ ÍNDICE ═══════════════ -->
-  <div class="toc-section">
-    <div class="toc-header">
-      <div class="toc-eyebrow">Manual del Rol Operativo</div>
-      <div class="toc-title">ÍNDICE</div>
-      <p class="toc-subtitle">Haga clic en cualquier sección para ir directamente a ella</p>
-    </div>
-
-    <div class="toc-divider"></div>
-
+  <section class="toc-wrap">
+    <div class="kicker">RECORRIDO DE LA GUÍA</div>
+    <h1 class="toc-title">Índice</h1>
+    <p class="toc-sub">Selecciona una sección en el documento HTML. En el PDF, usa la búsqueda del visor para ubicar un tema.</p>
     <ul class="toc-list">
-      <li class="toc-item">
-        <a href="#intro"><span class="toc-num">1</span> Introducción</a>
-      </li>
-      <li class="toc-item">
-        <a href="#acceso"><span class="toc-num">2</span> Cómo acceder al sistema</a>
-      </li>
-      <li class="toc-item">
-        <a href="#pantalla-principal"><span class="toc-num">3</span> Pantalla principal</a>
-      </li>
-      <li class="toc-item">
-        <a href="#bandeja"><span class="toc-num">4</span> Etapa 1: Bandeja Operativa</a>
-        <ul class="toc-sublist">
-          <li><a href="#bandeja-tomar">4.1 Tomar una solicitud para revisión</a></li>
-          <li><a href="#bandeja-prioridad">4.2 Cambiar la prioridad</a></li>
-          <li><a href="#bandeja-solicitante">4.3 Leer la columna «Solicitante»</a></li>
-        </ul>
-      </li>
-      <li class="toc-item">
-        <a href="#revision"><span class="toc-num">5</span> Etapa 2: Revisión Operativa</a>
-        <ul class="toc-sublist">
-          <li><a href="#revision-validar">5.1 Validar — Mantenimiento</a></li>
-          <li><a href="#revision-validar-combustible">5.2 Validar + Asignación Previa — Combustible</a></li>
-          <li><a href="#revision-validar-transporte">5.3 Validar y asignar recursos (Transporte)</a></li>
-          <li><a href="#revision-asignacion-previa-manto">5.4 Asignación Previa (Mantenimiento)</a></li>
-          <li><a href="#revision-observar">5.5 Registrar observación técnica</a></li>
-        </ul>
-      </li>
-      <li class="toc-item">
-        <a href="#estados"><span class="toc-num">6</span> Glosario de estados</a>
-      </li>
-      <li class="toc-item">
-        <a href="#lotes"><span class="toc-num">7</span> Lotes de Combustible</a>
-        <ul class="toc-sublist">
-          <li><a href="#lotes-ciclo">7.1 El ciclo del lote</a></li>
-          <li><a href="#lotes-crear">7.2 Crear y preparar el lote</a></li>
-          <li><a href="#lotes-finalizar">7.3 Finalizar el lote</a></li>
-          <li><a href="#lotes-asignar">7.4 Contrato, serie, combustible y cargas</a></li>
-          <li><a href="#lotes-completar">7.5 Completar el lote</a></li>
-          <li><a href="#lotes-liquidar">7.6 Enviar a liquidador</a></li>
-          <li><a href="#lotes-contratos">7.7 Contratos y Series</a></li>
-        </ul>
-      </li>
-      <li class="toc-item">
-        <a href="#reportes"><span class="toc-num">8</span> Reportes disponibles</a>
-      </li>
-      <li class="toc-item">
-        <a href="#consejos"><span class="toc-num">9</span> Consejos prácticos</a>
-      </li>
+      <li><a href="#s01"><span class="toc-num">01</span>Alcance y responsabilidad del rol Operativo</a></li>
+      <li><a href="#s02"><span class="toc-num">02</span>Ingreso al panel y mapa de trabajo</a></li>
+      <li><a href="#s03"><span class="toc-num">03</span>Etapa 1: Bandeja Operativa, prioridades y columna Solicitante</a></li>
+      <li><a href="#s04"><span class="toc-num">04</span>Etapa 2: Revisión Operativa y los 4 controles obligatorios</a></li>
+      <li><a href="#s05"><span class="toc-num">05</span>Validar según tipo: Transporte, Combustible y Mantenimiento</a></li>
+      <li><a href="#s06"><span class="toc-num">06</span>Observar y devolver con comentarios técnicos</a></li>
+      <li><a href="#s07"><span class="toc-num">07</span>Lotes de Combustible: ciclo completo (Borrador → Completado)</a></li>
+      <li><a href="#s08"><span class="toc-num">08</span>Contratos de Combustible y Series de Carga</a></li>
+      <li><a href="#s09"><span class="toc-num">09</span>Comprobantes, columna Adjuntos y Enviar a Liquidador</a></li>
+      <li><a href="#s10"><span class="toc-num">10</span>Flota, motoristas (PIN temporal) y reportes de consulta</a></li>
+      <li><a href="#s11"><span class="toc-num">11</span>Glosario de estados y lista de control diaria</a></li>
     </ul>
+  </section>
 
-    <div class="toc-divider" style="margin-bottom:8px;"></div>
-    <p style="text-align:center; color:var(--text-muted); font-size:0.75rem; margin:0;">
-      <strong>● Fin del Índice ●</strong><br>
-      Desplácese hacia abajo para comenzar con el contenido
-    </p>
-  </div>
-
-  <!-- ═══════════════ CONTENIDO ═══════════════ -->
-  <div class="content">
-
-    <!-- ══════ 1. INTRODUCCIÓN ══════ -->
-    <h2 id="intro">1. Introducción</h2>
-
-    <p>El <strong>rol Operativo</strong> es el encargado de recibir, clasificar, revisar y preparar las solicitudes para que el Jefe de Transporte las apruebe. En pocas palabras, usted es el <strong>primer filtro</strong> del sistema: se asegura de que cada solicitud tenga los datos completos, los recursos disponibles y la prioridad correcta antes de pasarla al jefe.</p>
-
-    <div class="info">
-      <strong>🔑 ¿Qué puedo hacer como Operativo?</strong><br>
-      ✅ Ver todas las solicitudes entrantes (Transporte, Combustible, Mantenimiento).<br>
-      ✅ Tomar solicitudes para revisarlas.<br>
-      ✅ Cambiar la prioridad (Alta / Media / Baja).<br>
-      ✅ Validar datos, hacer observaciones y pasar a preaprobación.<br>
-      ✅ Asignar vehículo y motorista a solicitudes de Transporte.<br>
-      ✅ Vincular solicitudes de Combustible a Lotes (automático al validar) y de Mantenimiento a Contratos.<br>
-      ✅ Generar PIN temporal para motoristas desde la ficha del motorista (cuando necesiten activar o restablecer su acceso).<br>
-      ✅ Ver reportes y dar seguimiento.
+  <!-- ═══════════════ SECCIÓN 01 ═══════════════ -->
+  <section class="section" id="s01">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 01</div>
+      <h2>Alcance y responsabilidad del rol Operativo</h2>
+      <p class="sec-sub">Qué atiende el personal operativo cada día y qué decisiones corresponden a Jefatura o Liquidación.</p>
     </div>
 
-    <p>Lo que <strong>no</strong> puede hacer: aprobar, rechazar, condicionar o reabrir solicitudes — esas acciones son exclusivas del Jefe de Transporte.</p>
-
-    <!-- ══════ 2. ACCESO ══════ -->
-    <h2 id="acceso">2. Cómo acceder al sistema</h2>
-
-    <ol class="pasos">
-      <li>Abra su navegador (Chrome, Edge, Firefox) y vaya a la dirección del sistema que se le proporcionó.</li>
-      <li>Verá la pantalla de inicio de sesión. Ingrese su <strong>usuario y contraseña</strong> las mismas credenciales que usa para ingresar en su computadora dentro de la Asamblea. (LDAP).</li>
-      <li>Si es la primera vez que ingresa, el sistema le asignará automáticamente el rol de <strong>Solicitante</strong>. Un administrador debe cambiarle al rol <strong>Operativo</strong> para acceder a estas funciones.</li>
-      <li>Una vez dentro, verá el <strong>Panel de Control</strong> (Dashboard) con un resumen de solicitudes recientes y estadísticas.</li>
-    </ol>
-
-    <div class="nota">
-      <strong>⚠️ Nota importante:</strong> Si al iniciar sesión ve un mensaje de "Acceso denegado" (403), su usuario aún tiene el rol inicial <code>Solicitante</code> o está inactivo. Comuníquese con el administrador del sistema o TI para que le asignen el rol <strong>Operativo</strong> y su unidad solicitante.
+    <div class="callout callout-blue">
+      <strong>Propósito.</strong> El rol Operativo es el primer filtro técnico del Departamento de Transporte: recibe todas las solicitudes, verifica datos y disponibilidad real, propone asignaciones, opera los lotes diarios de combustible y remite expedientes con comprobantes al Liquidador.
     </div>
 
-    <!-- ══════ 3. PANTALLA PRINCIPAL ══════ -->
-    <h2 id="pantalla-principal">3. Pantalla principal</h2>
-
-    <p>Al ingresar, verá un menú lateral izquierdo con varias secciones. Las más importantes para usted como Operativo son:</p>
+    <div class="grid-2">
+      <div class="info-card">
+        <h4>Responsabilidad principal</h4>
+        <p>Asegurar que ninguna solicitud llegue incompleta a Jefatura y que cada carga de combustible o mantenimiento quede respaldada con contrato, serie y comprobantes.</p>
+      </div>
+      <div class="info-card">
+        <h4>Límites claros del perfil</h4>
+        <p>No aprueba ni rechaza solicitudes (decisión exclusiva de Jefatura en su portal) y no registra cierres financieros (exclusivo del Liquidador).</p>
+      </div>
+    </div>
 
     <table>
-      <tr><th>Sección en el menú</th><th>¿Qué encuentra ahí?</th></tr>
-      <tr><td><span class="nav-card">Dashboard</span></td><td>Resumen general con tarjetas de solicitudes recientes y estadísticas rápidas.</td></tr>
-      <tr><td><span class="nav-card">Gestión Operativa</span> → <span class="nav-card" style="background:var(--primary-light)">Gestión Operativa de Solicitudes</span></td><td><strong>Su página principal de trabajo.</strong> Aquí recibe, revisa y prepara las solicitudes.</td></tr>
-      <tr><td><span class="nav-card">Operatividad Diaria</span> → <span class="nav-card" style="background:var(--primary-light)">Lotes de Combustible</span></td><td>Gestiona los lotes de combustible diarios (ver detalle, iniciar asignación, completar).</td></tr>
-      <tr><td><span class="nav-card">Listado de Solicitudes</span> / <span class="nav-card">Procesos</span></td><td>Listados de solicitudes de Transporte, Combustible y Mantenimiento, y panel de seguimiento.</td></tr>
-      <tr><td><span class="nav-card">Reportes</span></td><td>Varios reportes para consultar datos históricos y estadísticas.</td></tr>
+      <thead>
+        <tr>
+          <th>Área del sistema</th>
+          <th>Acceso Operativo</th>
+          <th>Lectura práctica</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Gestión Operativa de Solicitudes</strong></td>
+          <td>Etapas 1 y 2</td>
+          <td>Toma solicitudes, ajusta prioridad, valida con 4 checks obligatorios, observa y pre-aprueba. Etapa 3 (Aprobaciones) aparece bloqueada.</td>
+        </tr>
+        <tr>
+          <td><strong>Lotes de Combustible</strong></td>
+          <td>Ciclo completo</td>
+          <td>Crea o reutiliza el borrador diario, importa aprobadas, finaliza, asigna contrato/serie/tipo/cargas y completa el lote.</td>
+        </tr>
+        <tr>
+          <td><strong>Contratos de Combustible y Series de Carga</strong></td>
+          <td>Crear, editar y eliminar</td>
+          <td>Administra presupuestos activos y correlativos de vales en <em>Catálogos Globales</em>.</td>
+        </tr>
+        <tr>
+          <td><strong>Procesos (Solicitudes)</strong></td>
+          <td>Consulta, adjuntos y envío</td>
+          <td>Revisa comprobantes, sube respaldos y ejecuta <em>Enviar a liquidador</em> (una sola vez).</td>
+        </tr>
+        <tr>
+          <td><strong>Listado de Solicitudes / Liquidaciones</strong></td>
+          <td>Solo consulta</td>
+          <td>Consulta estados, montos y PDFs oficiales. No ejecuta la acción de liquidar.</td>
+        </tr>
+        <tr>
+          <td><strong>Flota y Motoristas</strong></td>
+          <td>Operativo / consulta</td>
+          <td>Consulta Plan Diario, Planificación, Calendario y Entrega/Recepción. Genera PIN temporal para motoristas desde su ficha.</td>
+        </tr>
+      </tbody>
     </table>
+  </section>
 
-    <div class="info">
-      <strong>💡 Sugerencia:</strong> Fije o marque la página "Gestión Operativa de Solicitudes" en su navegador, ya que es donde pasará la mayor parte del tiempo.
+  <!-- ═══════════════ SECCIÓN 02 ═══════════════ -->
+  <section class="section" id="s02">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 02</div>
+      <h2>Ingreso al panel y mapa de trabajo</h2>
+      <p class="sec-sub">Cómo iniciar sesión con tus credenciales institucionales y ubicar los módulos diarios.</p>
     </div>
 
-    <h3>Partes de la página "Gestión Operativa de Solicitudes"</h3>
+    <div class="flow-box">
+      <div class="flow-title">Ruta de acceso al panel administrativo</div>
+      <div class="flow-grid">
+        <div class="flow-step"><span class="flow-num">1</span><strong>Cuenta activa</strong><span>Tu usuario debe estar activo en el sistema.</span></div>
+        <div class="flow-step"><span class="flow-num">2</span><strong>Red institucional</strong><span>Ingresas con tu usuario y contraseña de red (LDAP).</span></div>
+        <div class="flow-step"><span class="flow-num">3</span><strong>Rol Operativo</strong><span>Admin o TI debe haberte asignado el rol <code>operativo</code>.</span></div>
+        <div class="flow-step"><span class="flow-num">4</span><strong>Panel listo</strong><span>Ves tu menú lateral y la bandeja de trabajo.</span></div>
+      </div>
+    </div>
 
-    <p>Al hacer clic en <span class="nav-card" style="background:var(--primary-light)">Gestión Operativa de Solicitudes</span>, verá:</p>
+    <div class="case-card">
+      <div class="case-head">
+        <span class="case-letter">A</span>
+        <div>
+          <div class="case-title">Entrar al panel y ubicar Gestión Operativa</div>
+          <div class="case-desc">Acceso estándar del personal operativo desde el navegador institucional.</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><span>Abre la dirección del panel administrativo (<code>/admin</code>) en Chrome, Edge o Firefox.</span></li>
+        <li><span class="step-n">2</span><span>Inicia sesión con tu usuario y contraseña de computadora de la Asamblea (Active Directory / LDAP).</span></li>
+        <li><span class="step-n">3</span><span>En el menú lateral, abre <strong>Gestión Operativa → Gestión Operativa de Solicitudes</strong> para tu trabajo principal.</span></li>
+        <li><span class="step-n">4</span><span>Usa los grupos <strong>Operatividad Diaria</strong> (Lotes y Plan Diario), <strong>Procesos</strong> (Solicitudes), <strong>Catálogos Globales</strong> (Contratos y Series) y <strong>Reportes</strong>.</span></li>
+      </ol>
+      <div class="tri-grid">
+        <div class="tri-card tri-do"><strong>Qué haces</strong>Ingresas con LDAP y abres tu bandeja operativa.</div>
+        <div class="tri-card tri-see"><strong>Qué verás</strong>Panel de Control, filtros en vivo, tarjetas KPI y tus menús permitidos.</div>
+        <div class="tri-card tri-err"><strong>Si ocurre un problema</strong>Si aparece error 403, tu cuenta aún tiene rol <em>Solicitante</em> o está inactiva. Pide el cambio a TI o Super Admin.</div>
+      </div>
+    </div>
+  </section>
 
-    <h4>1. Encabezado</h4>
-    <p>Muestra el título <strong>"Gestión Operativa de Solicitudes"</strong> y dos botones:</p>
-    <ul>
-      <li><span class="btn-sample btn-gray">📅 Mes actual</span> — Ajusta los filtros para mostrar solo solicitudes del mes en curso.</li>
-      <li><span class="btn-sample btn-gray">✕ Limpiar filtros</span> — Borra todos los filtros aplicados.</li>
+  <!-- ═══════════════ SECCIÓN 03 ═══════════════ -->
+  <section class="section page-break" id="s03">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 03</div>
+      <h2>Etapa 1: Bandeja Operativa, prioridades y columna Solicitante</h2>
+      <p class="sec-sub">Cómo recibir solicitudes nuevas, ordenarlas por urgencia e identificar quién pidió para quién.</p>
+    </div>
+
+    <div class="callout callout-blue">
+      <strong>Qué aparece en la Bandeja Operativa.</strong> Todas las solicitudes recién creadas en estado <span class="badge b-pend">Pendiente</span> o <span class="badge b-rev">En revisión</span>. Los filtros de Tipo, Prioridad, Prioridad Grupo, Estado y Rango de fechas se actualizan en vivo.
+    </div>
+
+    <div class="case-card">
+      <div class="case-head">
+        <span class="case-letter">B</span>
+        <div>
+          <div class="case-title">Tomar una solicitud y ajustar su prioridad</div>
+          <div class="case-desc">Evita trabajo duplicado entre compañeros y prioriza las misiones urgentes.</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><span>En <strong>Gestión Operativa de Solicitudes</strong>, selecciona la etapa <strong>1. Bandeja Operativa</strong>.</span></li>
+        <li><span class="step-n">2</span><span>Si corresponde, ajusta la prioridad haciendo clic en <strong>Alta</strong>, <strong>Media</strong> o <strong>Baja</strong> en la tarjeta (el sistema guarda al instante).</span></li>
+        <li><span class="step-n">3</span><span>Presiona <strong>→ Tomar para revisión</strong> en la parte inferior de la tarjeta.</span></li>
+        <li><span class="step-n">4</span><span>La solicitud pasa a <span class="badge b-rev">En revisión</span> y se traslada automáticamente a la etapa <strong>2. Revisión Operativa</strong>.</span></li>
+      </ol>
+      <div class="tri-grid">
+        <div class="tri-card tri-do"><strong>Qué haces</strong>Clasificas la prioridad y tomas la solicitud bajo tu responsabilidad.</div>
+        <div class="tri-card tri-see"><strong>Qué verás</strong>Confirmación <em>«Solicitud enviada a revisión»</em> y la tarjeta disponible en Etapa 2.</div>
+        <div class="tri-card tri-err"><strong>Si ocurre un problema</strong>Si no ves solicitudes recientes, presiona <em>Mes actual</em> o <em>Limpiar filtros</em> en la parte superior.</div>
+      </div>
+    </div>
+
+    <h3>Lectura de la columna «Solicitante» y ordenadores en tablas</h3>
+    <p>En los listados de Transporte, Combustible y Mantenimiento, la columna <strong>Solicitante</strong> está unificada y los ordenadores ascendente/descendente ordenan fielmente por código, fecha, prioridad y estado:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Cómo se muestra en tabla</th>
+          <th>Significado práctico</th>
+          <th>Búsqueda</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Nombre</strong><br><span style="color:#64748b;font-size:8pt;">Solicitud propia</span></td>
+          <td>El usuario pidió el servicio para sí mismo (roles <code>solicitante</code> o <code>propietario_vehiculo</code>).</td>
+          <td>Encuentras la fila escribiendo su nombre.</td>
+        </tr>
+        <tr>
+          <td><strong>Nombre</strong><br><span style="color:#1d5bb8;font-size:8pt;font-weight:600;">Para: Nombre del beneficiario</span></td>
+          <td>Personal de <strong>bancada</strong> registró la solicitud a nombre de un tercero o diputado.</td>
+          <td>La búsqueda encuentra la fila por el creador <strong>o</strong> por el beneficiario.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout callout-amber">
+      <strong>Prioridad vs. Prioridad Grupo.</strong> Usted controla la prioridad operativa (Alta / Media / Baja). La etiqueta <em>Prioridad Grupo</em> (Crítica / Alta / Media / Baja) la calcula el sistema automáticamente según reglas institucionales.
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 04 ═══════════════ -->
+  <section class="section" id="s04">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 04</div>
+      <h2>Etapa 2: Revisión Operativa y los 4 controles obligatorios</h2>
+      <p class="sec-sub">Lista de verificación obligatoria antes de enviar cualquier solicitud a Jefatura.</p>
+    </div>
+
+    <p>En la etapa <strong>2. Revisión Operativa</strong> solo aparecen las solicitudes en estado <span class="badge b-rev">En revisión</span>. Al presionar <strong>✓ Validar</strong>, el modal exige completar los <strong>4 puntos de verificación</strong>; si alguno queda sin marcar (incluido <em>Recursos disponibles</em>), el sistema bloquea el avance para evitar pre-aprobaciones sin respaldo.</p>
+
+    <ul class="checklist">
+      <li><strong>1. Datos completos:</strong> motivo, destino o servicio, placa y unidad correctamente llenados.</li>
+      <li><strong>2. Fechas válidas:</strong> fecha y hora coherentes con la agenda y sin conflictos.</li>
+      <li><strong>3. Recursos disponibles:</strong> vehículo/motorista (Transporte), cupo/presupuesto (Combustible) o taller/contrato (Mantenimiento).</li>
+      <li><strong>4. Reglas mínimas:</strong> cumplimiento de políticas internas del Departamento de Transporte.</li>
     </ul>
 
-    <h4>2. Barra de 3 etapas (pasos)</h4>
-    <p>Hay 3 casillas horizontales que representan el flujo completo:</p>
+    <div class="callout callout-green">
+      <strong>Comentario obligatorio y hallazgos preservados.</strong> Debes escribir un comentario claro de validación. Si el trámite tenía observaciones o hallazgos previos, el sistema los conserva en el expediente para trazabilidad de Jefatura.
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 05 ═══════════════ -->
+  <section class="section page-break" id="s05">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 05</div>
+      <h2>Validar según tipo: Transporte, Combustible y Mantenimiento</h2>
+      <p class="sec-sub">Cada tipo de solicitud tiene pasos específicos al momento de validar y pre-aprobar.</p>
+    </div>
+
+    <div class="case-card">
+      <div class="case-head">
+        <span class="case-letter">C</span>
+        <div>
+          <div class="case-title">Transporte — Validar y proponer vehículo y motorista (2 pasos)</div>
+          <div class="case-desc">Asigna recursos sugeridos antes de que Jefatura tome la decisión final.</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><span>Haz clic en <strong>✓ Validar</strong>, marca los 4 puntos obligatorios, escribe tu comentario y presiona <strong>→ Continuar a asignación previa</strong>.</span></li>
+        <li><span class="step-n">2</span><span>Revisa la <strong>sugerencia automática</strong> del sistema (vehículo y motorista disponibles). Si el vehículo tiene motorista fijo, se selecciona solo.</span></li>
+        <li><span class="step-n">3</span><span>Si eliges un vehículo distinto al sugerido, escribe la <strong>justificación</strong> (Jefatura la verá en su portal de aprobaciones).</span></li>
+        <li><span class="step-n">4</span><span>Presiona <strong>✓ Validar y asignar recursos</strong>. El estado cambia a <span class="badge b-pre">Pre-aprobada</span> y pasa al portal de Jefatura.</span></li>
+      </ol>
+      <div class="tri-grid">
+        <div class="tri-card tri-do"><strong>Qué haces</strong>Verificas los 4 puntos y propones placa y motorista.</div>
+        <div class="tri-card tri-see"><strong>Qué verás</strong>Solicitud en <em>Pre-aprobada</em> lista en el portal de Jefatura.</div>
+        <div class="tri-card tri-err"><strong>Si ocurre un problema</strong>Si no hay vehículos o motoristas libres, no marques <em>Recursos disponibles</em>; usa <em>Observar</em> o coordina reprogramación.</div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-head">
+        <span class="case-letter">D</span>
+        <div>
+          <div class="case-title">Combustible — Validar y vincular al lote borrador del día (2 pasos)</div>
+          <div class="case-desc">Conecta la solicitud con el lote borrador diario (o crea uno en el acto si no existe).</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><span>Haz clic en <strong>✓ Validar</strong>, marca los 4 puntos obligatorios, escribe tu comentario y presiona <strong>→ Continuar a Asignación Previa</strong>.</span></li>
+        <li><span class="step-n">2</span><span>El sistema busca un <strong>lote en Borrador para hoy</strong>. Si existe, lo reutiliza automáticamente; si no existe, te permite <strong>crear el borrador del día</strong> desde la misma ventana.</span></li>
+        <li><span class="step-n">3</span><span>Verifica las <strong>cargas solicitadas</strong> y define el monto sugerido (1 carga = $1).</span></li>
+        <li><span class="step-n">4</span><span>Presiona <strong>Validar y Confirmar Asignación</strong> (o <em>Crear lote y confirmar asignación</em>). La solicitud pasa a <span class="badge b-pre">Pre-aprobada</span> para que Jefatura apruebe las cargas definitivas.</span></li>
+      </ol>
+      <div class="tri-grid">
+        <div class="tri-card tri-do"><strong>Qué haces</strong>Validas la solicitud y la dejas vinculada al lote diario.</div>
+        <div class="tri-card tri-see"><strong>Qué verás</strong>La solicitud pasa a <em>Pre-aprobada</em> y Jefatura verá tanto lo solicitado como tu monto sugerido.</div>
+        <div class="tri-card tri-err"><strong>Si ocurre un problema</strong>Si ya existe un borrador hoy con ese mismo vehículo, el sistema evita duplicarlo en el mismo lote.</div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-head">
+        <span class="case-letter">E</span>
+        <div>
+          <div class="case-title">Mantenimiento — Validar y vincular contrato (opcional)</div>
+          <div class="case-desc">Validación directa en 1 paso y asignación previa de contrato de mantenimiento.</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><span>Si ya sabes qué contrato cubrirá el trabajo, presiona <strong>📋 Asignación Previa</strong> en la tarjeta, elige un contrato activo con saldo y confirma.</span></li>
+        <li><span class="step-n">2</span><span>Haz clic en <strong>✓ Validar</strong>, marca los 4 puntos obligatorios y escribe el comentario técnico.</span></li>
+        <li><span class="step-n">3</span><span>Presiona <strong>→ Enviar a preaprobación</strong>. La solicitud pasa a <span class="badge b-pre">Pre-aprobada</span> para decisión de Jefatura.</span></li>
+      </ol>
+      <div class="tri-grid">
+        <div class="tri-card tri-do"><strong>Qué haces</strong>Verificas el detalle del mantenimiento y vinculas contrato si aplica.</div>
+        <div class="tri-card tri-see"><strong>Qué verás</strong>Estado <em>Pre-aprobada</em>. Tras aprobación de Jefatura, el flujo sigue hacia ejecución y cierre con comprobantes.</div>
+        <div class="tri-card tri-err"><strong>Si ocurre un problema</strong>Si no hay contratos activos con saldo, la solicitud puede continuar sin asignación previa y ajustarse luego.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 06 ═══════════════ -->
+  <section class="section" id="s06">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 06</div>
+      <h2>Observar y devolver con comentarios técnicos</h2>
+      <p class="sec-sub">Cuándo usar Observar en lugar de Validar para mantener la calidad de los expedientes.</p>
+    </div>
+
+    <div class="case-card">
+      <div class="case-head">
+        <span class="case-letter">F</span>
+        <div>
+          <div class="case-title">Registrar observación técnica sin perder el estado</div>
+          <div class="case-desc">Deja instrucciones claras cuando faltan datos o hay inconsistencias.</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><span>En <strong>Revisión Operativa</strong>, haz clic en <strong>👁️ Observar</strong> sobre la tarjeta.</span></li>
+        <li><span class="step-n">2</span><span>Redacta el comentario de devolución con instrucciones concretas (por ejemplo: <em>«Indicar kilometraje actual y especificar si es mantenimiento preventivo o correctivo»</em>).</span></li>
+        <li><span class="step-n">3</span><span>Guarda la observación. El comentario queda visible en el expediente sin alterar el estado <span class="badge b-rev">En revisión</span>.</span></li>
+      </ol>
+      <div class="tri-grid">
+        <div class="tri-card tri-do"><strong>Qué haces</strong>Documentas qué dato falta o debe aclararse.</div>
+        <div class="tri-card tri-see"><strong>Qué verás</strong>La nota guardada en el historial de revisión.</div>
+        <div class="tri-card tri-err"><strong>Si ocurre un problema</strong>Si Jefatura condiciona una solicitud ya pre-aprobada, esta regresa a <em>En revisión</em> para que la ajustes y vuelvas a validar.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 07 ═══════════════ -->
+  <section class="section page-break" id="s07">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 07</div>
+      <h2>Lotes de Combustible: ciclo completo (Borrador → Completado)</h2>
+      <p class="sec-sub">Cómo agrupar las solicitudes aprobadas del día, asignar contratos/series y descontar saldo automáticamente.</p>
+    </div>
+
+    <div class="flow-box">
+      <div class="flow-title">Ciclo de vida de un lote en Operatividad Diaria → Lotes de Combustible</div>
+      <div class="flow-grid">
+        <div class="flow-step"><span class="flow-num">1</span><strong>Borrador</strong><span>Se arma el lote (1 borrador por fecha). Se importan aprobadas.</span></div>
+        <div class="flow-step"><span class="flow-num">2</span><strong>Finalizado</strong><span>Excluye automáticamente las no aprobadas; solo quedan aprobadas &gt; $0.</span></div>
+        <div class="flow-step"><span class="flow-num">3</span><strong>En Proceso</strong><span>El operativo asigna Contrato, Serie, Tipo de combustible y Cargas.</span></div>
+        <div class="flow-step"><span class="flow-num">4</span><strong>Completado</strong><span>Descuenta saldo, avanza correlativos y pasa solicitudes a <em>Asignada</em>.</span></div>
+      </div>
+      <div class="flow-note">Regla del borrador diario: el sistema mantiene un único borrador abierto por fecha. Si necesitas un segundo lote en la misma fecha, primero finaliza el borrador existente.</div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-head">
+        <span class="case-letter">G</span>
+        <div>
+          <div class="case-title">Preparar, importar aprobadas y finalizar el lote</div>
+          <div class="case-desc">Cierra la lista definitiva de vehículos que recibirán combustible hoy.</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><span>Entra a <strong>Operatividad Diaria → Lotes de Combustible</strong> y abre el lote del día en estado <span class="badge b-pend">Borrador</span> (o crea uno con <em>Nuevo lote</em>).</span></li>
+        <li><span class="step-n">2</span><span>En la pestaña de vehículos, haz clic en <strong>Importar solicitudes del día</strong>. Solo entran solicitudes <strong>Aprobadas por Jefatura</strong>, con vehículo, fecha igual o anterior a la del lote y que no estén en otro lote.</span></li>
+        <li><span class="step-n">3</span><span>Verifica que cada fila aprobada tenga monto mayor a <strong>$0</strong> y haz clic en <strong>Finalizar Lote</strong>.</span></li>
+        <li><span class="step-n">4</span><span>Revisa el resumen: las solicitudes que Jefatura aún no aprobó se <strong>excluyen automáticamente</strong> (quedan en auditoría y podrán entrar a un lote posterior cuando sean aprobadas). Confirma para pasar a <span class="badge b-pre">Finalizado</span>.</span></li>
+      </ol>
+      <div class="tri-grid">
+        <div class="tri-card tri-do"><strong>Qué haces</strong>Importas aprobadas y cierras el borrador.</div>
+        <div class="tri-card tri-see"><strong>Qué verás</strong>Lote en <em>Finalizado</em> con botón <em>Iniciar Asignación</em> y descargas Excel/CSV.</div>
+        <div class="tri-card tri-err"><strong>Si ocurre un problema</strong>Si ninguna solicitud está aprobada aún o hay montos en $0, el sistema bloquea el cierre y te indica qué corregir.</div>
+      </div>
+    </div>
+
+    <div class="case-card">
+      <div class="case-head">
+        <span class="case-letter">H</span>
+        <div>
+          <div class="case-title">Iniciar Asignación y Completar el Lote (4 datos obligatorios)</div>
+          <div class="case-desc">Asigna presupuesto real, correlativos de vales y cambia las solicitudes a Asignada.</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><span>Con el lote en <span class="badge b-pre">Finalizado</span>, haz clic en <strong>Iniciar Asignación</strong>. El lote pasa a <span class="badge b-rev">En Proceso</span>.</span></li>
+        <li><span class="step-n">2</span><span>Para <strong>cada vehículo</strong> de la tabla, completa los 4 campos obligatorios (en este orden): <strong>1) N° Contrato activo</strong>, <strong>2) N° Serie activa del mismo contrato</strong>, <strong>3) Tipo de Combustible</strong> y <strong>4) Cargas</strong> (1 carga = $1).</span></li>
+        <li><span class="step-n">3</span><span>Haz clic en <strong>Completar Lote</strong> y confirma la operación.</span></li>
+        <li><span class="step-n">4</span><span>El sistema descuenta automáticamente el monto del saldo del contrato, avanza los correlativos (inicio/fin) de la serie, pasa el lote a <span class="badge b-apr">Completado</span> y cambia cada solicitud a <span class="badge b-asig">Asignada</span>.</span></li>
+      </ol>
+      <div class="tri-grid">
+        <div class="tri-card tri-do"><strong>Qué haces</strong>Llenas contrato, serie, tipo y cargas en todas las filas y completas el lote.</div>
+        <div class="tri-card tri-see"><strong>Qué verás</strong>Lote en solo lectura (PDF, Excel y CSV) y solicitudes en estado <em>Asignada</em> con sus correlativos.</div>
+        <div class="tri-card tri-err"><strong>Si ocurre un problema</strong>Si falta un dato, la serie no pertenece al contrato, está vencida o no tiene correlativos suficientes, el sistema te señala exactamente qué fila corregir.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 08 ═══════════════ -->
+  <section class="section" id="s08">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 08</div>
+      <h2>Contratos de Combustible y Series de Carga</h2>
+      <p class="sec-sub">Administración directa de presupuestos y talonarios de vales desde Catálogos Globales.</p>
+    </div>
+
+    <p>El personal Operativo tiene permisos completos (<strong>crear, editar y eliminar</strong>) sobre los dos catálogos que alimentan los lotes de combustible en <strong>Catálogos Globales</strong>:</p>
+
     <table>
-      <tr><th>Etapa</th><th>Color</th><th>¿Quién accede?</th></tr>
-      <tr><td><strong>1. Bandeja Operativa</strong></td><td>Índigo (azul)</td><td>✅ Usted (Operativo)</td></tr>
-      <tr><td><strong>2. Revisión Operativa</strong></td><td>Ámbar (naranja)</td><td>✅ Usted (Operativo)</td></tr>
-      <tr><td><strong>3. Aprobaciones</strong></td><td>Verde</td><td>❌ Solo el Jefe</td></tr>
+      <thead>
+        <tr>
+          <th>Catálogo</th>
+          <th>Datos clave que debes cuidar</th>
+          <th>Impacto en la operación</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Contratos de Combustible</strong></td>
+          <td>Número de contrato, proveedor, monto contratado, monto disponible y estado <em>Activo</em>.</td>
+          <td>Define el presupuesto disponible. Al completar cada lote, el saldo disponible se descuenta automáticamente.</td>
+        </tr>
+        <tr>
+          <td><strong>Serie de Cargas</strong></td>
+          <td>Contrato al que pertenece, nombre de serie, valor por carga ($1), fechas de emisión/vencimiento, correlativo inicio/fin y estado <em>Activo</em>.</td>
+          <td>Controla los vales físicos disponibles y su numeración correlativa. Cada serie debe coincidir con el contrato elegido en el lote.</td>
+        </tr>
+      </tbody>
     </table>
-    <p>Usted como Operativo puede hacer clic en las etapas <strong>1 y 2</strong>. La etapa 3 aparecerá bloqueada con un candado 🔒.</p>
-    <p>Haga clic en cada etapa para cambiar entre la <strong>Bandeja</strong> (solicitudes que van llegando) y la <strong>Revisión</strong> (solicitudes que ya tomó para trabajar).</p>
 
-    <h4>3. Banner informativo</h4>
-    <p>Justo debajo de las 3 casillas aparece una franja de color que explica brevemente en qué consiste la etapa actual.</p>
+    <div class="callout callout-amber">
+      <strong>Regla de consistencia.</strong> Al cambiar el contrato en una fila del lote, el sistema limpia automáticamente la serie si no pertenece al nuevo contrato. Revisa siempre la fecha de vencimiento y los correlativos restantes antes de iniciar un lote grande.
+    </div>
+  </section>
 
-    <h4>4. Filtros</h4>
-    <p>Un formulario con 6 filtros para encontrar solicitudes rápidamente:</p>
+  <!-- ═══════════════ SECCIÓN 09 ═══════════════ -->
+  <section class="section page-break" id="s09">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 09</div>
+      <h2>Comprobantes, columna Adjuntos y Enviar a Liquidador</h2>
+      <p class="sec-sub">Paso final operativo: respaldar el gasto y remitir la solicitud una sola vez a Liquidaciones.</p>
+    </div>
+
+    <div class="callout callout-blue">
+      <strong>Columna «Adj.» en las tablas.</strong> Cuando una solicitud tiene facturas o recibos subidos, la tabla muestra el indicador de archivos con ícono de clip (<code>📎</code>) para abrirlos directamente. Si aún no tiene respaldos, muestra <em>Sin archivos</em>.
+    </div>
+
+    <div class="case-card">
+      <div class="case-head">
+        <span class="case-letter">I</span>
+        <div>
+          <div class="case-title">Subir comprobantes y enviar la solicitud al Liquidador</div>
+          <div class="case-desc">Aplica a solicitudes de Combustible (Asignada o Completada) y Mantenimiento (Completada).</div>
+        </div>
+      </div>
+      <ol class="steps">
+        <li><span class="step-n">1</span><span>Abre la vista de detalle de la solicitud desde <strong>Procesos → Solicitudes de Combustible</strong> o <strong>Solicitudes de Mantenimiento</strong>.</span></li>
+        <li><span class="step-n">2</span><span>Verifica que los <strong>comprobantes / adjuntos</strong> (facturas, recibos o fotografías legibles) estén cargados. Si falta alguno, adjúntalo antes de continuar.</span></li>
+        <li><span class="step-n">3</span><span>Haz clic en <strong>Enviar a liquidador</strong> y confirma. Si es de Combustible y estaba en <span class="badge b-asig">Asignada</span> (lote ya completado), el sistema la cierra automáticamente a <span class="badge b-comp">Completada</span> y la pone en cola de liquidación.</span></li>
+        <li><span class="step-n">4</span><span>El botón cambia a <strong>Enviada a liquidador</strong> (deshabilitado con aviso informativo) para impedir envíos duplicados.</span></li>
+      </ol>
+      <div class="tri-grid">
+        <div class="tri-card tri-do"><strong>Qué haces</strong>Aseguras que existan adjuntos y remites el expediente al Liquidador.</div>
+        <div class="tri-card tri-see"><strong>Qué verás</strong>La solicitud aparece en <em>Panel de Liquidaciones</em> con etiqueta verde <em>Completada</em> y verde <em>📎 Con comp.</em></div>
+        <div class="tri-card tri-err"><strong>Si ocurre un problema</strong>Si no hay adjuntos cargados, el sistema bloquea el envío y te avisa que debes adjuntar al menos un comprobante.</div>
+      </div>
+    </div>
+
+    <div class="callout callout-amber">
+      <strong>Nota importante sobre lotes en proceso.</strong> No podrás completar ni enviar a liquidar una solicitud de combustible mientras pertenezca a un lote que todavía está en <em>Borrador</em> o <em>En Proceso</em>. Primero completa el lote.
+    </div>
+  </section>
+
+  <!-- ═══════════════ SECCIÓN 10 ═══════════════ -->
+  <section class="section" id="s10">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 10</div>
+      <h2>Flota, motoristas (PIN temporal) y reportes de consulta</h2>
+      <p class="sec-sub">Herramientas de apoyo diario para coordinar vehículos, conductores y reportes.</p>
+    </div>
+
+    <div class="grid-2">
+      <div class="info-card">
+        <h4>Catálogo de Motoristas y PIN temporal</h4>
+        <p>Los motoristas <strong>no usan correo institucional ni LDAP</strong>; ingresan a su aplicación móvil con <strong>teléfono + PIN de 4 dígitos</strong>. Si un motorista olvidó su PIN o activa su cuenta por primera vez, el Operativo puede generarle un <strong>PIN temporal</strong> desde su ficha.</p>
+      </div>
+      <div class="info-card">
+        <h4>Plan Diario, Planificación y Calendario</h4>
+        <p>Desde <strong>Operatividad Diaria</strong> y <strong>Gestión Operativa</strong> puedes revisar los viajes programados del día, la disponibilidad de flota, la columna <em>Asignado a</em> (motorista asignado en Transporte) y los registros de entrega/recepción de vehículos.</p>
+      </div>
+    </div>
+
     <table>
-      <tr><th>Filtro</th><th>¿Qué hace?</th></tr>
-      <tr><td>Tipo</td><td>Filtra por Transporte 🚗, Combustible ⛽ o Mantenimiento 🔧.</td></tr>
-      <tr><td>Prioridad</td><td>Filtra por Alta, Media o Baja.</td></tr>
-      <tr><td>Prioridad Grupo</td><td>Filtra por Crítica, Alta, Media o Baja (es un nivel asignado automáticamente según la prioridad real que maneja el departamento de Transporte).</td></tr>
-      <tr><td>Estado</td><td>Filtra por estado: Pendiente, En revisión, etc. Las opciones cambian según la etapa.</td></tr>
-      <tr><td>Desde / Hasta</td><td>Rango de fechas. Por defecto muestra el mes actual.</td></tr>
+      <thead>
+        <tr>
+          <th>Módulo de Reportes (solo consulta)</th>
+          <th>Para qué te sirve en el día a día</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>Distribución de Cargas / Control Mensual de Combustible</strong></td><td>Consultar el consumo por vehículo, contrato y período en PDF o Excel.</td></tr>
+        <tr><td><strong>Reporte de Solicitudes (Transporte / Combustible / Mantenimiento)</strong></td><td>Filtrar historial por fechas, unidad, solicitante o estado y exportar resultados.</td></tr>
+        <tr><td><strong>Distribución de Flota Vehicular / Registro de Vehículos</strong></td><td>Revisar estado operativo de la flota institucional.</td></tr>
+        <tr><td><strong>Documentos oficiales (Misión Oficial / Orden de Trabajo / PDF)</strong></td><td>Descargar respaldos oficiales tanto en ejecución como en estado <em>Completada</em> o <em>Liquidada</em>.</td></tr>
+      </tbody>
     </table>
-    <p>Los filtros son <strong>en vivo</strong> — al cambiar cualquier valor, la lista se actualiza sola.</p>
+  </section>
 
-    <h4>5. Tarjetas de indicadores (KPI)</h4>
-    <p>Cuatro tarjetas que muestran cuántas solicitudes hay en la etapa actual:</p>
-    <ul>
-      <li><strong>Total</strong> — Todas las solicitudes.</li>
-      <li><strong>Transporte</strong> — Solo las de transporte (color índigo).</li>
-      <li><strong>Combustible</strong> — Solo las de combustible (color ámbar).</li>
-      <li><strong>Mantenimiento</strong> — Solo las de mantenimiento (color esmeralda).</li>
+  <!-- ═══════════════ SECCIÓN 11 ═══════════════ -->
+  <section class="section page-break" id="s11">
+    <div class="sec-head">
+      <div class="kicker">SECCIÓN 11</div>
+      <h2>Glosario de estados y lista de control diaria</h2>
+      <p class="sec-sub">Referencia rápida para ubicar en qué punto está cada solicitud y asegurar el cierre sin pendientes.</p>
+    </div>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Estado</th>
+          <th>Significado</th>
+          <th>Qué hace el Operativo</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><span class="badge b-pend">Pendiente</span></td><td>Recién enviada por el solicitante, propietario o bancada.</td><td>Ajustar prioridad y presionar <em>Tomar para revisión</em>.</td></tr>
+        <tr><td><span class="badge b-rev">En revisión</span></td><td>Tomada por un operativo (o condicionada por Jefatura).</td><td>Validar con 4 checks obligatorios, proponer recursos u observar.</td></tr>
+        <tr><td><span class="badge b-pre">Pre-aprobada</span></td><td>Validada por Operativo; esperando decisión en el portal de Jefatura.</td><td>Solo seguimiento (Jefatura decide aprobar o rechazar).</td></tr>
+        <tr><td><span class="badge b-apr">Aprobada</span></td><td>Autorizada por Jefatura.</td><td>En Combustible: importar al lote del día. En Transporte/Manto: dar seguimiento operativo.</td></tr>
+        <tr><td><span class="badge b-asig">Asignada</span></td><td>Ya cuenta con recursos o lote completado (contrato, serie y correlativos).</td><td>En Combustible: subir comprobantes y presionar <em>Enviar a liquidador</em>.</td></tr>
+        <tr><td><span class="badge b-comp">Completada</span></td><td>Servicio finalizado con comprobantes cargados.</td><td>Enviar a liquidador (si no se envió aún) y consultar PDFs.</td></tr>
+        <tr><td><span class="badge b-liq">Liquidada</span></td><td>Cerrada financieramente por el Liquidador.</td><td>Solo consulta y descarga de documentos oficiales.</td></tr>
+        <tr><td><span class="badge b-rech">No Autorizado</span></td><td>Rechazada por Jefatura con motivo registrado.</td><td>Solo consulta del expediente.</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Lista de control operativa al cierre de jornada</h3>
+    <ul class="checklist">
+      <li><strong>Bandeja revisada:</strong> ninguna solicitud urgente o con más de 24 h sin tomar.</li>
+      <li><strong>4 checks cumplidos:</strong> todas las pre-aprobaciones tienen validación y comentario claro.</li>
+      <li><strong>Lotes del día cerrados:</strong> ningún borrador antiguo olvidado; lotes en proceso completados con contrato y serie.</li>
+      <li><strong>Expedientes enviados:</strong> toda solicitud ejecutada con comprobantes ya fue enviada una vez al Liquidador.</li>
     </ul>
-    <p>Cada tarjeta muestra también el porcentaje que representa sobre el total.</p>
 
-    <h4>6. Lista de solicitudes (tarjetas)</h4>
-    <p>Cada solicitud se muestra como una <strong>tarjeta</strong> con:</p>
-    <ul>
-      <li><strong>Encabezado:</strong> Tipo (🚗/⛽/🔧), código único, ticket, fecha de ingreso, etc.</li>
-      <li><strong>Etiquetas:</strong> Grupo (CRÍTICA/ALTA/MEDIA/BAJA), Prioridad (ALTA/media/baja), Estado (Pendiente / En revisión / etc.).</li>
-      <li><strong>Cuerpo:</strong> Solicitante, Unidad, Detalle (si aplica).</li>
-      <li><strong>Acciones:</strong> Botones para realizar las operaciones (explicadas en las siguientes secciones).</li>
-    </ul>
-    <p>Al final de la página hay un paginador (8 solicitudes por página).</p>
-
-    <!-- ══════ 4. BANDEJA ══════ -->
-    <h2 id="bandeja">4. Etapa 1: Bandeja Operativa</h2>
-    <p>La <strong>Bandeja Operativa</strong> es donde llegan <strong>todas las solicitudes nuevas</strong> que los solicitantes envían. Aquí usted las revisa superficialmente, les asigna una prioridad y las toma para trabajarlas en la siguiente etapa.</p>
-
-    <div class="info">
-      <strong>📌 ¿Qué solicitudes aparecen aquí?</strong><br>
-      Todas las que estén en estado <span class="badge-sample b-pend">Pendiente</span> o <span class="badge-sample b-rev">En revisión</span>.
+    <div class="callout callout-blue">
+      <strong>Soporte técnico.</strong> Si detectas un error inesperado o un bloqueo que no corresponde al flujo, repórtalo a TI indicando el <strong>código de la solicitud</strong> (por ejemplo <code>TR-2026-000015</code>, <code>CB-2026-000018</code> o <code>SM-2026-000009</code>), la hora y la acción que realizabas.
     </div>
 
-    <h3 id="bandeja-tomar">4.1 Tomar una solicitud para revisión</h3>
-    <p>Esta es la acción más común en la Bandeja. Al "tomar" una solicitud, usted se la asigna a sí mismo y la mueve a la etapa de Revisión.</p>
-    <ol class="pasos">
-      <li>Busque la solicitud que desea atender. Puede usar los filtros para encontrarla más rápido.</li>
-      <li>En la parte inferior de la tarjeta, haga clic en el botón <span class="btn-sample btn-indigo">→ Tomar para revisión</span>.</li>
-      <li>El sistema cambiará automáticamente el estado a <span class="badge-sample b-rev">En revisión</span> y moverá la solicitud a la etapa de Revisión.</li>
-      <li>Verá un mensaje en pantalla: <em>"Solicitud enviada a revisión"</em>.</li>
-    </ol>
-    <div class="tip">
-      <strong>💡 Consejo:</strong> Puede tomar varias solicitudes a la vez, pero es recomendable ir una por una para mantener el orden. Use los filtros para enfocarse en las más urgentes (revise la etiqueta de "prioridad").
+    <div class="doc-end">
+      <strong>Asamblea Legislativa de El Salvador · Departamento de Transporte</strong><br>
+      Manual del Rol Operativo · Versión 2.0 · Diciembre 2026
     </div>
+  </section>
 
-    <h3 id="bandeja-prioridad">4.2 Cambiar la prioridad</h3>
-    <p>Usted puede ajustar la prioridad de cualquier solicitud en cualquier momento (incluso sin haberla "tomado").</p>
-    <p>En la parte superior de cada tarjeta verá tres botones circulares:</p>
-    <p>
-      <span class="btn-sample" style="background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;">Alta</span>
-      <span class="btn-sample" style="background:#fef3c7;color:#b45309;border:1px solid #fcd34d;">Media</span>
-      <span class="btn-sample" style="background:#d1fae5;color:#065f46;border:1px solid #6ee7b7;">Baja</span>
-    </p>
-    <ol class="pasos">
-      <li>Haga clic en la prioridad que desee asignar (Alta, Media o Baja).</li>
-      <li>El sistema actualizará la prioridad al instante y lo indicará con un mensaje: <em>"Prioridad actualizada"</em>.</li>
-    </ol>
-    <div class="nota">
-      <strong>⚠️ Atención:</strong> La prioridad es distinta al "Grupo" (CRÍTICA/ALTA/MEDIA/BAJA). El grupo lo asigna el sistema automáticamente según reglas internas. Usted solo controla la prioridad (Alta/Media/Baja).
-    </div>
-
-    <h3 id="bandeja-solicitante">4.3 Leer la columna «Solicitante»</h3>
-    <p>La columna <strong>Solicitante</strong> está unificada: siempre muestra a la persona que creó la solicitud y, debajo, a quién beneficia.</p>
-    <table>
-      <tr><th>Qué aparece</th><th>Qué significa</th></tr>
-      <tr><td><strong>Nombre</strong> + <em>«Solicitud propia»</em></td><td>La persona pidió para sí misma (roles <code>solicitante</code> y <code>propietario_vehiculo</code>).</td></tr>
-      <tr><td><strong>Nombre</strong> + <em>«Para: beneficiario»</em></td><td>Personal de <strong>bancada</strong> registró la solicitud a nombre de un tercero. La búsqueda encuentra la fila por cualquiera de los dos nombres.</td></tr>
-    </table>
-    <div class="tip">
-      <strong>💡 Para qué sirve:</strong> si una unidad reclama una solicitud que no aparece con su nombre, busque por el beneficiario de «Para: …». Así ubica rápido lo que registró bancada.
-    </div>
-
-
-    <!-- ══════ 5. REVISIÓN ══════ -->
-    <h2 id="revision">5. Etapa 2: Revisión Operativa</h2>
-    <p>La <strong>Revisión Operativa</strong> es donde usted analiza cada solicitud en detalle. Aquí puede:</p>
-    <ul>
-      <li>✅ <strong>Validar</strong> que los datos estén completos y correctos, y enviar a preaprobación.</li>
-      <li>✅ <strong>Asignar recursos</strong> (vehículo y motorista) a las solicitudes de Transporte.</li>
-      <li>✅ <strong>Asignación Previa (Combustible)</strong> — Integrada en el botón Validar. Al validar combustible, el sistema asigna automáticamente la solicitud a un lote del día.</li>
-      <li>✅ <strong>Asignación Previa (Mantenimiento)</strong> — Vincular una solicitud de Mantenimiento a un contrato activo mediante botón independiente.</li>
-      <li>✅ <strong>Observar</strong> — Devolver la solicitud al solicitante con comentarios técnicos sin cambiar su estado.</li>
-    </ul>
-    <div class="info">
-      <strong>📌 ¿Qué solicitudes aparecen aquí?</strong><br>
-      Solo las que estén en estado <span class="badge-sample b-rev">En revisión</span> (es decir, las que usted tomó desde la Bandeja).<br>
-      Si no ve ninguna solicitud, revise que haya "tomado" alguna desde la Bandeja.
-    </div>
-
-    <h3 id="revision-validar">5.1 Validar — Mantenimiento (1 paso)</h3>
-    <p>Las solicitudes de <strong>Mantenimiento 🔧</strong> usan un proceso simple de un solo paso: solo valida y envía al Jefe.</p>
-    <ol class="pasos">
-      <li>Asegúrese de estar en la etapa <strong>Revisión Operativa</strong> (paso 2).</li>
-      <li>Busque la solicitud de Mantenimiento que desea validar.</li>
-      <li>Haga clic en el botón <span class="btn-sample btn-green">✓ Validar</span>.</li>
-      <li>Se abrirá una ventana con los siguientes campos:
-        <ul>
-          <li><strong>Lista de verificación (4 puntos):</strong>
-            <ul>
-              <li>☐ Datos completos</li>
-              <li>☐ Fechas válidas</li>
-              <li>☐ Recursos disponibles</li>
-              <li>☐ Reglas mínimas</li>
-            </ul>
-            Marque cada punto según corresponda. Deben estar todos marcados para enviar.
-          </li>
-          <li><strong>Hallazgos</strong> (opcional): Si encontró algo fuera de lo común, anótelo aquí.</li>
-          <li><strong>Comentario de validación</strong> (obligatorio): Escriba un breve comentario sobre la validación.</li>
-        </ul>
-      </li>
-      <li>Haga clic en <span class="btn-sample btn-green">→ Enviar a preaprobación</span>.</li>
-      <li>El sistema cambiará el estado a <span class="badge-sample b-pre">Pre-aprobada</span> y la solicitud pasará a la etapa de Aprobaciones (donde el Jefe la verá).</li>
-    </ol>
-    <div class="tip">
-      <strong>💡 Consejo:</strong> Siempre revise los cuatro puntos de verificación antes de enviar. Si falta algún dato, mejor use la opción <strong>"Observar"</strong> (sección 5.5) para devolver la solicitud al solicitante con instrucciones claras.
-    </div>
-
-    <h3 id="revision-validar-combustible">5.2 Validar + Asignación Previa — Combustible (2 pasos)</h3>
-    <p>Las solicitudes de <strong>Combustible ⛽</strong> integran la validación y la <strong>Asignación Previa</strong> en un mismo proceso de <strong>2 pasos</strong>. Al validar, el sistema también vincula la solicitud a un lote del día.</p>
-
-    <h4>Paso 1: Validación</h4>
-    <ol class="pasos">
-      <li>Haga clic en <span class="btn-sample btn-green">✓ Validar</span> en una solicitud de Combustible.</li>
-      <li>Aparecerá una ventana con los 4 puntos de verificación, hallazgos y comentario (igual que en Mantenimiento).</li>
-      <li>Marque los 4 puntos, agregue hallazgos si aplica, y escriba un comentario.</li>
-      <li>Haga clic en <span class="btn-sample btn-indigo">→ Continuar a Asignación Previa</span>.</li>
-    </ol>
-
-    <h4>Paso 2: Asignación Previa (automática)</h4>
-    <p>El sistema buscará automáticamente un <strong>lote del día en estado Borrador</strong> que tenga un espacio disponible para el vehículo de la solicitud.</p>
-
-    <p><strong>✓ Si hay coincidencia:</strong></p>
-    <ul>
-      <li>Verá los datos del lote encontrado: vehículo, ticket, número de lote.</li>
-      <li>El campo <strong>"Monto establecido por [nombre del Jefe]"</strong> muestra el monto que el Jefe definió en el lote.</li>
-      <li>Puede <strong>ajustar el monto</strong> en el campo "Nuevo monto" si es necesario.</li>
-      <li>Haga clic en <span class="btn-sample btn-green">Validar y Confirmar Asignación</span>.</li>
-      <li>El sistema: (a) cambia el estado a <span class="badge-sample b-pre">Pre-aprobada</span>, (b) vincula la solicitud al detalle del lote, y (c) registra el monto final.</li>
-    </ul>
-
-    <p><strong>✗ Si NO hay coincidencia:</strong></p>
-    <ul>
-      <li>Verá un mensaje indicando que <strong>no hay un lote del día disponible</strong> para ese vehículo.</li>
-      <li>No podrá continuar con la validación hasta que el Jefe cree un lote con espacio para ese vehículo.</li>
-      <li>La ventana incluye un enlace directo a <strong>Lotes de Combustible</strong> para que pueda consultar o solicitar al Jefe.</li>
-      <li>Use el botón <span class="btn-sample btn-gray">← Atrás</span> para volver y revisar los datos, o cierre la ventana.</li>
-    </ul>
-
-    <div class="nota">
-      <strong>⚠️ Importante:</strong> A diferencia de Mantenimiento, la validación de Combustible <strong>requiere</strong> un lote del día. Si no hay disponibilidad, la solicitud no puede avanzar a preaprobación. Coordine con el Jefe para que cree los lotes necesarios.
-    </div>
-
-    <h3 id="revision-validar-transporte">5.3 Validar y asignar recursos (Transporte)</h3>
-    <p>Para las solicitudes de <strong>Transporte 🚗</strong>, el proceso incluye un paso adicional: <strong>asignar un vehículo y un motorista</strong>.</p>
-    <p>El botón <span class="btn-sample btn-green">✓ Validar</span> en las solicitudes de Transporte abre un proceso de <strong>2 pasos</strong>:</p>
-
-    <h4>Paso 1: Validación</h4>
-    <p>Igual que con Combustible/Mantenimiento: marque los 4 puntos, agregue hallazgos si aplica, y escriba un comentario.</p>
-    <p>Luego haga clic en <span class="btn-sample btn-indigo">→ Continuar a asignación previa</span>.</p>
-
-    <h4>Paso 2: Asignar vehículo y motorista</h4>
-    <p>Aquí verá:</p>
-    <ul>
-      <li><strong>Tipo de vehículo solicitado</strong> (ej: "Sedán", "Pickup", "Microbús").</li>
-      <li><strong>Sugerencia del sistema</strong> (si aplica): El sistema le recomienda un vehículo y motorista basado en disponibilidad y datos históricos.</li>
-      <li><strong>Selector de vehículo:</strong> Elija de la lista de vehículos disponibles.</li>
-      <li><strong>Selector de motorista:</strong> Elija de la lista de motoristas disponibles. Si el vehículo ya tiene un motorista asignado de forma permanente, se seleccionará automáticamente.</li>
-      <li><strong>Justificación</strong> (solo si cambia lo sugerido por el sistema): Explique por qué asignó un recurso diferente al recomendado.</li>
-    </ul>
-    <p>Finalmente, haga clic en <span class="btn-sample btn-green">✓ Validar y asignar recursos</span>.</p>
-    <p>El sistema:</p>
-    <ul>
-      <li>Registra qué vehículo y motorista asignó.</li>
-      <li>Cambia el estado a <span class="badge-sample b-pre">Pre-aprobada</span>.</li>
-      <li>Mueve la solicitud a la etapa de Aprobaciones para que el Jefe decida.</li>
-    </ul>
-    <div class="nota">
-      <strong>⚠️ Importante:</strong> Si el sistema sugiere un vehículo y usted asigna otro, deberá escribir una justificación. Esto queda registrado para que el Jefe la vea al aprobar.
-    </div>
-
-    <h3 id="revision-asignacion-previa-manto">5.4 Asignación Previa (Mantenimiento)</h3>
-    <p>La <strong>Asignación Previa</strong> para Mantenimiento 🔧 es una acción independiente que permite vincular una solicitud a un <strong>Contrato de Mantenimiento activo</strong> (define qué contrato cubrirá el trabajo).</p>
-    <p><strong>Nota:</strong> Para Combustible ⛽ la Asignación Previa está integrada en el botón Validar (sección 5.2).</p>
-    <ol class="pasos">
-      <li>Haga clic en <span class="btn-sample btn-indigo">📋 Asignación Previa</span> en una solicitud de Mantenimiento.</li>
-      <li>Se abrirá una ventana con un selector de <strong>"Contrato"</strong>.</li>
-      <li>Cada opción muestra: nombre del contrato, proveedor y saldo disponible.</li>
-      <li>Elija el contrato adecuado y haga clic en <span class="btn-sample btn-green">Confirmar asignación</span>.</li>
-    </ol>
-    <div class="info">
-      <strong>ℹ️ Nota:</strong> Si no hay contratos activos con saldo, el selector estará vacío. La solicitud puede seguir su curso sin asignación previa.
-    </div>
-
-    <h3 id="revision-observar">5.5 Registrar observación técnica</h3>
-    <p>Si una solicitud tiene datos incompletos o algo que corregir, puede <strong>observarla</strong> — esto registra su comentario pero <strong>no cambia el estado</strong> de la solicitud. Es como dejar una nota para que el solicitante vea qué debe corregir.</p>
-    <ol class="pasos">
-      <li>Haga clic en el botón <span class="btn-sample btn-gray">👁️ Observar</span>.</li>
-      <li>Se abrirá una ventana con:
-        <ul>
-          <li>Los mismos 4 puntos de verificación (opcionales en este caso).</li>
-          <li><strong>Hallazgos técnicos</strong> (opcional).</li>
-          <li><strong>Comentario / devolución</strong> (obligatorio): Explique claramente qué debe corregir el solicitante.</li>
-        </ul>
-      </li>
-      <li>Haga clic en <span class="btn-sample btn-gray">Guardar observación</span>.</li>
-    </ol>
-    <div class="tip">
-      <strong>💡 Consejo:</strong> Sea claro y específico en sus observaciones. Por ejemplo, en lugar de "Faltan datos", escriba "Falta especificar el tipo de mantenimiento (preventivo o correctivo) en el campo de detalle."
-    </div>
-
-
-    <!-- ══════ 6. GLOSARIO DE ESTADOS ══════ -->
-    <h2 id="estados">6. Glosario de estados</h2>
-    <p>Una solicitud puede pasar por varios estados. Estos son los que usted verá con más frecuencia:</p>
-    <table>
-      <tr><th>Estado</th><th>Etiqueta</th><th>Significado</th><th>¿Qué puede hacer usted?</th></tr>
-      <tr>
-        <td>Pendiente</td>
-        <td><span class="badge-sample b-pend">Pendiente</span></td>
-        <td>La solicitud acaba de llegar, nadie la ha revisado aún.</td>
-        <td>Tomar para revisión, cambiar prioridad.</td>
-      </tr>
-      <tr>
-        <td>En revisión</td>
-        <td><span class="badge-sample b-rev">En revisión</span></td>
-        <td>Usted (u otro operativo) la tomó y está trabajando en ella.</td>
-        <td>Validar (Manto: 1 paso / Combus: 2 pasos con asignación), asignar recursos (Transporte), observar.</td>
-      </tr>
-      <tr>
-        <td>Pre-aprobada</td>
-        <td><span class="badge-sample b-pre">Pre-aprobada</span></td>
-        <td>Usted la validó y está esperando la decisión del Jefe.</td>
-        <td>Ya no puede modificarla (pasó a la etapa de Aprobaciones).</td>
-      </tr>
-      <tr>
-        <td>Aprobada</td>
-        <td><span class="badge-sample b-apr">Aprobada</span></td>
-        <td>El Jefe la aprobó. La solicitud sigue su curso.</td>
-        <td>Solo ver el detalle.</td>
-      </tr>
-      <tr>
-        <td>Rechazada</td>
-        <td><span class="badge-sample b-rech">Rechazada</span></td>
-        <td>El Jefe la rechazó (no cumple requisitos).</td>
-        <td>Solo ver el detalle.</td>
-      </tr>
-    </table>
-    <div class="nota">
-      <strong>⚠️ Nota:</strong> Cuando el Jefe "condiciona" una solicitud, esta regresa al estado <span class="badge-sample b-rev">En revisión</span> para que usted pueda corregir lo señalado y enviarla de nuevo.
-    </div>
-
-        <!-- ══════ 7. LOTES DE COMBUSTIBLE ══════ -->
-    <h2 id="lotes">7. Lotes de Combustible</h2>
-    <p>Los <strong>Lotes de Combustible</strong> agrupan las cargas de una misma fecha. El lote no se llena a mano: el sistema <strong>importa las solicitudes ya aprobadas por Jefatura</strong> y luego el personal operativo registra el contrato, la serie y las cargas de cada vehículo.</p>
-
-    <div class="flow">
-      <div class="flow-step">Borrador<small>Se arma el lote</small></div>
-      <span class="flow-arrow">→</span>
-      <div class="flow-step">Finalizado<small>Se cierra el lote</small></div>
-      <span class="flow-arrow">→</span>
-      <div class="flow-step">En Proceso<small>Se registran las cargas</small></div>
-      <span class="flow-arrow">→</span>
-      <div class="flow-step">Completado<small>Vales y descuento</small></div>
-    </div>
-
-    <h3 id="lotes-ciclo">7.1 El ciclo del lote</h3>
-    <table>
-      <tr><th>Estado</th><th>Qué significa</th><th>Qué puede hacer usted</th></tr>
-      <tr>
-        <td><span class="badge-sample b-pend">Borrador</span></td>
-        <td>El lote se está armando. Puede tener solicitudes que Jefatura todavía no aprobó.</td>
-        <td>Importar solicitudes del día, agregar un vehículo manual, ajustar montos y finalizar el lote.</td>
-      </tr>
-      <tr>
-        <td><span class="badge-sample b-pre">Finalizado</span></td>
-        <td>El lote quedó cerrado solo con las solicitudes aprobadas y con monto mayor a $0. Ya no se edita.</td>
-        <td>Iniciar la asignación. Exportar Excel y CSV de auditoría.</td>
-      </tr>
-      <tr>
-        <td><span class="badge-sample b-rev">En Proceso</span></td>
-        <td>El personal operativo está registrando contrato, serie y cargas de cada vehículo.</td>
-        <td>Completar los 4 datos de cada fila y luego completar el lote.</td>
-      </tr>
-      <tr>
-        <td><span class="badge-sample b-apr">Completado</span></td>
-        <td>Los vales quedaron asignados, el contrato se descontó y las solicitudes pasaron a Asignada.</td>
-        <td>Solo consulta: PDF, Excel y CSV de auditoría.</td>
-      </tr>
-    </table>
-
-    <div class="qa">
-      <div class="qa-title">Regla del borrador diario</div>
-      <div class="qa-row"><span class="qa-k">Qué haces</span><span class="qa-v">Intenta crear un lote para una fecha que ya tiene un borrador abierto.</span></div>
-      <div class="qa-row"><span class="qa-k">Qué verás</span><span class="qa-v">El sistema no crea un segundo borrador: reutiliza el borrador de esa fecha y agrega ahí las solicitudes. Mantenga un solo borrador por día.</span></div>
-      <div class="qa-row"><span class="qa-k">Si falla</span><span class="qa-v">Si necesita un lote aparte, primero finalice el borrador existente. Un lote finalizado ya no recibe solicitudes nuevas.</span></div>
-    </div>
-
-    <h3 id="lotes-crear">7.2 Crear y preparar el lote</h3>
-    <p>Entre por el menú <span class="nav-card">Operatividad Diaria</span> → <span class="nav-card" style="background:var(--primary-light)">Lotes de Combustible</span>.</p>
-    <ol class="pasos">
-      <li>Haga clic en <span class="btn-sample btn-indigo">Nuevo lote</span>.</li>
-      <li>Confirme la <strong>Fecha del Lote</strong> (viene con la fecha de hoy) y escriba observaciones si las hay.</li>
-      <li>Guarde. El lote nace en estado <strong>Borrador</strong>.</li>
-      <li>Abra el lote y entre a la pestaña de vehículos.</li>
-      <li>Haga clic en <span class="btn-sample btn-indigo">Importar solicitudes del día</span> y confirme.</li>
-    </ol>
-
-    <div class="qa">
-      <div class="qa-title">Paso a paso · Importar solicitudes del día</div>
-      <div class="qa-row"><span class="qa-k">Qué haces</span><span class="qa-v">Presionas «Importar solicitudes del día» dentro de un lote en Borrador.</span></div>
-      <div class="qa-row"><span class="qa-k">Qué verás</span><span class="qa-v">Mensaje «Se importaron N solicitud(es)». Si hubo omitidas, indica cuántas por vehículo duplicado.</span></div>
-      <div class="qa-row"><span class="qa-k">Qué entra</span><span class="qa-v">Solo solicitudes <strong>Aprobadas por Jefatura</strong>, con ticket y vehículo, con fecha igual o anterior a la del lote, que no estén en otro lote.</span></div>
-      <div class="qa-row"><span class="qa-k">Si falla</span><span class="qa-v">«Sin solicitudes nuevas» significa que no hay aprobadas pendientes para esa fecha: revise la bandeja de Jefatura o la fecha del lote.</span></div>
-    </div>
-
-    <div class="info">
-      <strong>➕ Casos manuales:</strong> use <span class="btn-sample btn-gray">Agregar vehículo</span> solo cuando la carga no venga de una solicitud (por ejemplo, un vehículo sin trámite). El monto debe ser mayor a $0 para poder finalizar el lote.
-    </div>
-
-    <h3 id="lotes-finalizar">7.3 Finalizar el lote</h3>
-    <div class="flow">
-      <div class="flow-step">Borrador<small>con aprobadas y pendientes</small></div>
-      <span class="flow-arrow">→</span>
-      <div class="flow-step">Finalizar Lote<small>excluye lo no aprobado</small></div>
-      <span class="flow-arrow">→</span>
-      <div class="flow-step">Finalizado<small>solo aprobadas</small></div>
-    </div>
-    <ol class="pasos">
-      <li>Dentro del lote en <strong>Borrador</strong>, haga clic en <span class="btn-sample btn-indigo">Finalizar Lote</span>.</li>
-      <li>Lea el resumen: cuántos vehículos aprobados se incluirán y qué códigos se excluirán.</li>
-      <li>Confirme. El sistema elimina del lote las solicitudes que Jefatura aún no aprobó.</li>
-    </ol>
-    <div class="nota">
-      <strong>⚠️ Exclusión automática:</strong> al finalizar, las solicitudes no aprobadas salen del lote y quedan registradas en la auditoría como «excluidas al finalizar». No se pierden: siguen su trámite y podrán entrar a un lote posterior cuando estén aprobadas.
-    </div>
-    <div class="qa">
-      <div class="qa-title">Si el lote no se deja finalizar</div>
-      <div class="qa-row"><span class="qa-k">Qué verás</span><span class="qa-v">«Ninguna de las solicitudes está aprobada aún por Jefatura» o «Hay N detalle(s) sin monto asignado».</span></div>
-      <div class="qa-row"><span class="qa-k">Qué haces</span><span class="qa-v">Espere la aprobación de Jefatura o corrija el monto de las filas aprobadas. Todas deben tener monto mayor a $0.</span></div>
-    </div>
-
-    <h3 id="lotes-asignar">7.4 Contrato, serie, combustible y cargas</h3>
-    <p>Con el lote en <strong>Finalizado</strong>, haga clic en <span class="btn-sample btn-indigo">Iniciar Asignación</span>. El lote pasa a <strong>En Proceso</strong> y se habilitan las columnas operativas.</p>
-    <p>Cada fila (vehículo) debe quedar con <strong>4 datos obligatorios</strong>. El sistema no deja completar el lote si falta uno:</p>
-    <table>
-      <tr><th>#</th><th>Dato</th><th>Qué debe elegir</th><th>Validación del sistema</th></tr>
-      <tr><td>1</td><td><strong>N° Contrato</strong></td><td>Un contrato de combustible <strong>activo</strong> con saldo disponible.</td><td>El contrato debe existir, estar activo y tener saldo suficiente.</td></tr>
-      <tr><td>2</td><td><strong>N° Serie</strong></td><td>Una serie de carga <strong>activa</strong> del contrato elegido.</td><td>La serie debe existir, estar activa, no estar vencida y pertenecer al mismo contrato.</td></tr>
-      <tr><td>3</td><td><strong>Tipo de Combustible</strong></td><td>El combustible que se entregará.</td><td>Obligatorio.</td></tr>
-      <tr><td>4</td><td><strong>Cargas</strong></td><td>Cantidad de cargas (1 carga = $1 por defecto).</td><td>Debe ser mayor a 0 y no exceder los correlativos disponibles de la serie.</td></tr>
-    </table>
-    <div class="tip">
-      <strong>💡 Orden recomendado:</strong> primero el contrato, después la serie. Al cambiar de contrato, el sistema borra la serie si no pertenece al nuevo contrato, para evitar errores.
-    </div>
-    <div class="qa">
-      <div class="qa-title">Al completar el lote, el sistema hace</div>
-      <div class="qa-row"><span class="qa-k">Descuenta</span><span class="qa-v">El monto de las cargas del saldo del contrato.</span></div>
-      <div class="qa-row"><span class="qa-k">Avanza</span><span class="qa-v">El correlativo de la serie (inicio y fin de cada vale).</span></div>
-      <div class="qa-row"><span class="qa-k">Actualiza</span><span class="qa-v">La solicitud pasa a <strong>Asignada</strong> con su contrato, serie, correlativos y monto.</span></div>
-    </div>
-
-    <h3 id="lotes-completar">7.5 Completar el lote</h3>
-    <ol class="pasos">
-      <li>Verifique que las 4 columnas estén llenas en <strong>todos</strong> los vehículos.</li>
-      <li>Haga clic en <span class="btn-sample btn-green">Completar Lote</span> y confirme.</li>
-      <li>El lote pasa a <strong>Completado</strong> y ya no se puede modificar.</li>
-    </ol>
-    <div class="qa">
-      <div class="qa-title">Si el lote no se deja completar</div>
-      <div class="qa-row"><span class="qa-k">Qué verás</span><span class="qa-v">«Hay N detalle(s) sin datos operativos completos», «El contrato no está activo», «La serie está vencida», «La serie no pertenece al contrato» o «La serie solo tiene N cargas disponibles».</span></div>
-      <div class="qa-row"><span class="qa-k">Qué haces</span><span class="qa-v">Corrija la fila indicada (contrato, serie o cargas). Si la serie se agotó, pida una serie nueva en Catálogos Globales o reduzca las cargas.</span></div>
-    </div>
-
-    <h3 id="lotes-liquidar">7.6 Enviar a liquidador</h3>
-    <p>Cuando el lote está completado, cada solicitud queda <strong>Asignada</strong>. Para que el liquidador la procese:</p>
-    <ol class="pasos">
-      <li>Abra la solicitud de combustible y revise los <strong>comprobantes adjuntos</strong>.</li>
-      <li>Si falta alguno, adjúntelo en la sección <strong>Comprobantes</strong>.</li>
-      <li>Haga clic en <span class="btn-sample btn-green">Enviar a liquidador</span> y confirme.</li>
-    </ol>
-    <div class="chips">
-      <span class="chip">📎 comprobante-01.jpg</span>
-      <span class="chip">📎 comprobante-02.jpg</span>
-      <span class="chip chip-warn">2 adjuntos</span>
-    </div>
-    <div class="nota">
-      <strong>⚠️ Requisitos y envío único:</strong> la solicitud debe estar <strong>Asignada</strong> o <strong>Completada</strong> y tener <strong>al menos un comprobante</strong>. Una vez enviada, el botón cambia a <strong>«Enviada a liquidador»</strong> y no se puede reenviar.
-    </div>
-    <div class="qa">
-      <div class="qa-title">Columna «Adj.» y columna «Solicitante»</div>
-      <div class="qa-row"><span class="qa-k">Adj.</span><span class="qa-v">El clip 📎 indica que la solicitud ya tiene comprobantes cargados. Si aparece un guion, no tiene adjuntos.</span></div>
-      <div class="qa-row"><span class="qa-k">Solicitante</span><span class="qa-v">Muestra quién creó la solicitud. Debajo verás <strong>«Para: nombre»</strong> cuando otra persona la pidió a nombre de un tercero (rol bancada), o <strong>«Solicitud propia»</strong>.</span></div>
-    </div>
-
-    <h3 id="lotes-contratos">7.7 Contratos y Series</h3>
-    <p>Ambos catálogos viven en <span class="nav-card">Catálogos Globales</span>. Como operativo puede <strong>crear, editar y eliminar</strong>:</p>
-    <table>
-      <tr><th>Catálogo</th><th>Datos clave</th><th>Para qué sirve</th></tr>
-      <tr><td><strong>Contratos de Combustible</strong></td><td>Número de contrato, proveedor, monto contratado, monto disponible, activo.</td><td>Define de dónde sale el presupuesto de las cargas.</td></tr>
-      <tr><td><strong>Serie de Cargas</strong></td><td>Contrato, nombre, valor de la carga, valor de compra, fechas de emisión y vencimiento, correlativo inicio y fin, activo.</td><td>Define los vales disponibles y su numeración.</td></tr>
-    </table>
-    <div class="info">
-      <strong>🔗 Regla de oro:</strong> una serie pertenece a un contrato. Si registra una serie con el contrato equivocado, el lote no se podrá completar («la serie no pertenece al contrato»). El saldo del contrato y los correlativos de la serie se descuentan solos al completar el lote.
-    </div>
-
-    <!-- ══════ 8. REPORTES ══════ -->
-<h2 id="reportes">8. Reportes disponibles</h2>
-    <p>Como Operativo, puede acceder a varios reportes desde el menú <span class="nav-card">Reportes</span>. Todos son de <strong>consulta</strong> (solo lectura):</p>
-    <table>
-      <tr><th>Reporte</th><th>¿Qué muestra?</th></tr>
-      <tr><td>Registro de Vehículos</td><td>Listado completo de todos los vehículos de la flota.</td></tr>
-      <tr><td>Solicitudes de Transporte</td><td>Historial de solicitudes de transporte con filtros.</td></tr>
-      <tr><td>Solicitudes de Combustible</td><td>Historial de solicitudes de combustible.</td></tr>
-      <tr><td>Solicitudes de Mantenimiento</td><td>Historial de solicitudes de mantenimiento.</td></tr>
-      <tr><td>Reporte General de Servicios</td><td>Vista general de todos los servicios realizados.</td></tr>
-      <tr><td>Misión Oficial</td><td>Reporte específico para misiones oficiales.</td></tr>
-      <tr><td>Orden de Trabajo</td><td>Genera la orden de trabajo para mantenimiento (PDF).</td></tr>
-      <tr><td>Flota Vehicular</td><td>Estado actual de toda la flota.</td></tr>
-      <tr><td>Control Mensual de Combustible</td><td>Consumo de combustible por vehículo y periodo.</td></tr>
-    </table>
-    <p>Para usar los reportes: seleccione el que necesita, ajuste los filtros (fechas, tipo, etc.) y haga clic en <strong>"Buscar"</strong> o <strong>"Generar"</strong>. Puede exportar los resultados a PDF o Excel desde los botones en la parte superior.</p>
-
-    <!-- ══════ 9. CONSEJOS ══════ -->
-    <h2 id="consejos">9. Consejos prácticos</h2>
-
-    <div class="info">
-      <strong>🔍 Use los filtros para no perderse</strong><br>
-      Si hay muchas solicitudes, filtre por <strong>Tipo</strong> (atienda primero las más críticas) o por <strong>Prioridad Grupo</strong> (CRÍTICA primero, luego ALTA, etc.). Revise la columna de <strong>edad</strong> — las que tienen más de 24h deben atenderse con prioridad.
-    </div>
-
-    <div class="tip">
-      <strong>📝 Sea ordenado</strong><br>
-      Tome las solicitudes una por una. Al "tomar" una, el sistema la marca como suya y la mueve a Revisión, donde nadie más la tocará. Esto evita que dos operativos trabajen en la misma solicitud.
-    </div>
-
-    <div class="info">
-      <strong>🔗 Aproveche la Asignación Previa</strong><br>
-      Para Mantenimiento, si sabe qué contrato aplica, use el botón Asignación Previa para dejarlo listo. Para Combustible, la asignación se hace automáticamente al validar. Esto ahorra tiempo cuando el Jefe apruebe.
-    </div>
-
-    <div class="tip">
-      <strong>✍️ Sea claro en las observaciones</strong><br>
-      Cuando observe una solicitud, escriba instrucciones precisas. Recuerde que el solicitante verá su comentario y deberá corregir antes de que usted pueda validar.
-    </div>
-
-    <div class="nota">
-      <strong>📋 Verifique los 4 puntos siempre</strong><br>
-      Antes de validar cualquier solicitud, revise: (1) datos completos, (2) fechas válidas, (3) recursos disponibles, (4) reglas mínimas. Si algo falla, use "Observar" en lugar de "Validar".
-    </div>
-
-    <div class="info">
-      <strong>❓ ¿Duda o problema técnico?</strong><br>
-      Si encuentra errores inesperados, datos que no se guardan, o cualquier comportamiento extraño, repórtelo al departamento de TI. Incluya el código de la solicitud (ej: <code>TR-2026-000123</code>, <code>CB-2026-000045</code> o <code>SM-2026-000012</code>) y describa qué estaba haciendo cuando ocurrió el problema.
-    </div>
-
-    <!-- ══════ PIE ══════ -->
-    <div class="doc-footer">
-      <div class="line-cl"></div>
-      <p>Asamblea Legislativa — Departamento de Transporte</p>
-      <p>Manual del Rol Operativo v2.0 · Diciembre 2026 — Documento institucional</p>
-    </div>
-
-  </div>
 </div>
 </body>
 </html>
