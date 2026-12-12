@@ -30,7 +30,7 @@
       color: #94a3b8;
     }
     @bottom-center {
-      content: "Confidencial — Documento Interno | Asamblea Legislativa · Depto. Transporte | Pág. " counter(page);
+      content: "Documento Institucional | Asamblea Legislativa · Depto. Transporte | Pág. " counter(page);
       font-family: 'Inter', sans-serif;
       font-size: 7.5pt;
       color: #94a3b8;
@@ -271,6 +271,23 @@
     .nav-card { background: #475569 !important; color: #fff !important; }
   }
 </style>
+<style>
+  /* ═══ Bloques didácticos estilo Manual Maestro ═══ */
+  .qa { background:#FFFBF2; border-left:4px solid var(--accent); border-radius:8px; padding:12px 16px; margin:14px 0; page-break-inside:avoid; break-inside:avoid; }
+  .qa-title { font-size:0.72rem; font-weight:800; letter-spacing:0.09em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  .qa-row { display:grid; grid-template-columns:112px 1fr; gap:4px 12px; font-size:0.9rem; margin-top:6px; }
+  .qa-k { font-weight:700; color:var(--primary); }
+  .qa-v { color:var(--text-main); }
+  .flow { display:flex; align-items:center; flex-wrap:wrap; gap:6px; margin:12px 0; }
+  .flow-step { background:var(--primary); color:#fff; border-radius:8px; padding:5px 9px; font-size:0.72rem; font-weight:700; text-align:center; }
+  .flow-step small { display:block; font-weight:500; opacity:0.85; font-size:0.62rem; }
+  .flow-arrow { color:var(--accent); font-weight:800; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin:8px 0; }
+  .chip { display:inline-flex; align-items:center; gap:5px; padding:2px 10px; border-radius:999px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; font-size:0.76rem; font-weight:600; }
+  .chip-warn { background:#FEF3C7; color:#92400E; border-color:#FCD34D; }
+  .chip-ok { background:#D1FAE5; color:#065F46; border-color:#6EE7B7; }
+  .chip-off { background:#F1F5F9; color:#64748B; border-color:#CBD5E1; }
+</style>
 </head>
 <body>
 <div class="page">
@@ -320,6 +337,7 @@
         <ul class="toc-sublist">
           <li><a href="#bandeja-tomar">4.1 Tomar una solicitud para revisión</a></li>
           <li><a href="#bandeja-prioridad">4.2 Cambiar la prioridad</a></li>
+          <li><a href="#bandeja-solicitante">4.3 Leer la columna «Solicitante»</a></li>
         </ul>
       </li>
       <li class="toc-item">
@@ -337,6 +355,15 @@
       </li>
       <li class="toc-item">
         <a href="#lotes"><span class="toc-num">7</span> Lotes de Combustible</a>
+        <ul class="toc-sublist">
+          <li><a href="#lotes-ciclo">7.1 El ciclo del lote</a></li>
+          <li><a href="#lotes-crear">7.2 Crear y preparar el lote</a></li>
+          <li><a href="#lotes-finalizar">7.3 Finalizar el lote</a></li>
+          <li><a href="#lotes-asignar">7.4 Contrato, serie, combustible y cargas</a></li>
+          <li><a href="#lotes-completar">7.5 Completar el lote</a></li>
+          <li><a href="#lotes-liquidar">7.6 Enviar a liquidador</a></li>
+          <li><a href="#lotes-contratos">7.7 Contratos y Series</a></li>
+        </ul>
       </li>
       <li class="toc-item">
         <a href="#reportes"><span class="toc-num">8</span> Reportes disponibles</a>
@@ -499,6 +526,17 @@
     </ol>
     <div class="nota">
       <strong>⚠️ Atención:</strong> La prioridad es distinta al "Grupo" (CRÍTICA/ALTA/MEDIA/BAJA). El grupo lo asigna el sistema automáticamente según reglas internas. Usted solo controla la prioridad (Alta/Media/Baja).
+    </div>
+
+    <h3 id="bandeja-solicitante">4.3 Leer la columna «Solicitante»</h3>
+    <p>La columna <strong>Solicitante</strong> está unificada: siempre muestra a la persona que creó la solicitud y, debajo, a quién beneficia.</p>
+    <table>
+      <tr><th>Qué aparece</th><th>Qué significa</th></tr>
+      <tr><td><strong>Nombre</strong> + <em>«Solicitud propia»</em></td><td>La persona pidió para sí misma (roles <code>solicitante</code> y <code>propietario_vehiculo</code>).</td></tr>
+      <tr><td><strong>Nombre</strong> + <em>«Para: beneficiario»</em></td><td>Personal de <strong>bancada</strong> registró la solicitud a nombre de un tercero. La búsqueda encuentra la fila por cualquiera de los dos nombres.</td></tr>
+    </table>
+    <div class="tip">
+      <strong>💡 Para qué sirve:</strong> si una unidad reclama una solicitud que no aparece con su nombre, busque por el beneficiario de «Para: …». Así ubica rápido lo que registró bancada.
     </div>
 
 
@@ -680,45 +718,162 @@
       <strong>⚠️ Nota:</strong> Cuando el Jefe "condiciona" una solicitud, esta regresa al estado <span class="badge-sample b-rev">En revisión</span> para que usted pueda corregir lo señalado y enviarla de nuevo.
     </div>
 
-    <!-- ══════ 7. LOTES DE COMBUSTIBLE ══════ -->
+        <!-- ══════ 7. LOTES DE COMBUSTIBLE ══════ -->
     <h2 id="lotes">7. Lotes de Combustible</h2>
-    <p>Los <strong>Lotes de Combustible</strong> representan las cargas de combustible que se entregan cada día a los vehículos. Usted puede acceder a esta sección desde el menú <span class="nav-card">Operatividad Diaria</span> → <span class="nav-card" style="background:var(--primary-light)">Lotes de Combustible</span>.</p>
+    <p>Los <strong>Lotes de Combustible</strong> agrupan las cargas de una misma fecha. El lote no se llena a mano: el sistema <strong>importa las solicitudes ya aprobadas por Jefatura</strong> y luego el personal operativo registra el contrato, la serie y las cargas de cada vehículo.</p>
 
-    <h3>¿Qué puede hacer aquí?</h3>
+    <div class="flow">
+      <div class="flow-step">Borrador<small>Se arma el lote</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">Finalizado<small>Se cierra el lote</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">En Proceso<small>Se registran las cargas</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">Completado<small>Vales y descuento</small></div>
+    </div>
+
+    <h3 id="lotes-ciclo">7.1 El ciclo del lote</h3>
     <table>
-      <tr><th>Acción</th><th>¿Cómo?</th><th>¿Cuándo?</th></tr>
+      <tr><th>Estado</th><th>Qué significa</th><th>Qué puede hacer usted</th></tr>
       <tr>
-        <td>Ver todos los lotes</td>
-        <td>Entre al listado de Lotes de Combustible.</td>
-        <td>Siempre.</td>
+        <td><span class="badge-sample b-pend">Borrador</span></td>
+        <td>El lote se está armando. Puede tener solicitudes que Jefatura todavía no aprobó.</td>
+        <td>Importar solicitudes del día, agregar un vehículo manual, ajustar montos y finalizar el lote.</td>
       </tr>
       <tr>
-        <td>Ver detalle de un lote</td>
-        <td>Haga clic en el código del lote o el ojo 👁️.</td>
-        <td>Siempre.</td>
+        <td><span class="badge-sample b-pre">Finalizado</span></td>
+        <td>El lote quedó cerrado solo con las solicitudes aprobadas y con monto mayor a $0. Ya no se edita.</td>
+        <td>Iniciar la asignación. Exportar Excel y CSV de auditoría.</td>
       </tr>
       <tr>
-        <td>Iniciar asignación</td>
-        <td>Dentro del detalle del lote, haga clic en <span class="btn-sample btn-indigo">Iniciar Asignación</span>.</td>
-        <td>Cuando el lote esté en estado <strong>Finalizado</strong>.</td>
+        <td><span class="badge-sample b-rev">En Proceso</span></td>
+        <td>El personal operativo está registrando contrato, serie y cargas de cada vehículo.</td>
+        <td>Completar los 4 datos de cada fila y luego completar el lote.</td>
       </tr>
       <tr>
-        <td>Completar lote</td>
-        <td>Dentro del detalle, haga clic en <span class="btn-sample btn-green">Completar Lote</span>.</td>
-        <td>Cuando todas las asignaciones estén hechas y el lote esté en <strong>En Proceso</strong>.</td>
-      </tr>
-      <tr>
-        <td>Exportar PDF / Excel</td>
-        <td>Desde el detalle, use los botones correspondientes.</td>
-        <td>Siempre (Excel solo si el lote tiene datos).</td>
+        <td><span class="badge-sample b-apr">Completado</span></td>
+        <td>Los vales quedaron asignados, el contrato se descontó y las solicitudes pasaron a Asignada.</td>
+        <td>Solo consulta: PDF, Excel y CSV de auditoría.</td>
       </tr>
     </table>
+
+    <div class="qa">
+      <div class="qa-title">Regla del borrador diario</div>
+      <div class="qa-row"><span class="qa-k">Qué haces</span><span class="qa-v">Intenta crear un lote para una fecha que ya tiene un borrador abierto.</span></div>
+      <div class="qa-row"><span class="qa-k">Qué verás</span><span class="qa-v">El sistema no crea un segundo borrador: reutiliza el borrador de esa fecha y agrega ahí las solicitudes. Mantenga un solo borrador por día.</span></div>
+      <div class="qa-row"><span class="qa-k">Si falla</span><span class="qa-v">Si necesita un lote aparte, primero finalice el borrador existente. Un lote finalizado ya no recibe solicitudes nuevas.</span></div>
+    </div>
+
+    <h3 id="lotes-crear">7.2 Crear y preparar el lote</h3>
+    <p>Entre por el menú <span class="nav-card">Operatividad Diaria</span> → <span class="nav-card" style="background:var(--primary-light)">Lotes de Combustible</span>.</p>
+    <ol class="pasos">
+      <li>Haga clic en <span class="btn-sample btn-indigo">Nuevo lote</span>.</li>
+      <li>Confirme la <strong>Fecha del Lote</strong> (viene con la fecha de hoy) y escriba observaciones si las hay.</li>
+      <li>Guarde. El lote nace en estado <strong>Borrador</strong>.</li>
+      <li>Abra el lote y entre a la pestaña de vehículos.</li>
+      <li>Haga clic en <span class="btn-sample btn-indigo">Importar solicitudes del día</span> y confirme.</li>
+    </ol>
+
+    <div class="qa">
+      <div class="qa-title">Paso a paso · Importar solicitudes del día</div>
+      <div class="qa-row"><span class="qa-k">Qué haces</span><span class="qa-v">Presionas «Importar solicitudes del día» dentro de un lote en Borrador.</span></div>
+      <div class="qa-row"><span class="qa-k">Qué verás</span><span class="qa-v">Mensaje «Se importaron N solicitud(es)». Si hubo omitidas, indica cuántas por vehículo duplicado.</span></div>
+      <div class="qa-row"><span class="qa-k">Qué entra</span><span class="qa-v">Solo solicitudes <strong>Aprobadas por Jefatura</strong>, con ticket y vehículo, con fecha igual o anterior a la del lote, que no estén en otro lote.</span></div>
+      <div class="qa-row"><span class="qa-k">Si falla</span><span class="qa-v">«Sin solicitudes nuevas» significa que no hay aprobadas pendientes para esa fecha: revise la bandeja de Jefatura o la fecha del lote.</span></div>
+    </div>
+
     <div class="info">
-      <strong>🔗 Relación con Validación:</strong> Recuerde que al validar una solicitud de Combustible (sección 5.2), el sistema vincula automáticamente la solicitud a un detalle de lote disponible. Una vez vinculada, usted verá la solicitud asociada en el detalle del lote y podrá iniciar la asignación física cuando el lote esté en estado Finalizado.
+      <strong>➕ Casos manuales:</strong> use <span class="btn-sample btn-gray">Agregar vehículo</span> solo cuando la carga no venga de una solicitud (por ejemplo, un vehículo sin trámite). El monto debe ser mayor a $0 para poder finalizar el lote.
+    </div>
+
+    <h3 id="lotes-finalizar">7.3 Finalizar el lote</h3>
+    <div class="flow">
+      <div class="flow-step">Borrador<small>con aprobadas y pendientes</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">Finalizar Lote<small>excluye lo no aprobado</small></div>
+      <span class="flow-arrow">→</span>
+      <div class="flow-step">Finalizado<small>solo aprobadas</small></div>
+    </div>
+    <ol class="pasos">
+      <li>Dentro del lote en <strong>Borrador</strong>, haga clic en <span class="btn-sample btn-indigo">Finalizar Lote</span>.</li>
+      <li>Lea el resumen: cuántos vehículos aprobados se incluirán y qué códigos se excluirán.</li>
+      <li>Confirme. El sistema elimina del lote las solicitudes que Jefatura aún no aprobó.</li>
+    </ol>
+    <div class="nota">
+      <strong>⚠️ Exclusión automática:</strong> al finalizar, las solicitudes no aprobadas salen del lote y quedan registradas en la auditoría como «excluidas al finalizar». No se pierden: siguen su trámite y podrán entrar a un lote posterior cuando estén aprobadas.
+    </div>
+    <div class="qa">
+      <div class="qa-title">Si el lote no se deja finalizar</div>
+      <div class="qa-row"><span class="qa-k">Qué verás</span><span class="qa-v">«Ninguna de las solicitudes está aprobada aún por Jefatura» o «Hay N detalle(s) sin monto asignado».</span></div>
+      <div class="qa-row"><span class="qa-k">Qué haces</span><span class="qa-v">Espere la aprobación de Jefatura o corrija el monto de las filas aprobadas. Todas deben tener monto mayor a $0.</span></div>
+    </div>
+
+    <h3 id="lotes-asignar">7.4 Contrato, serie, combustible y cargas</h3>
+    <p>Con el lote en <strong>Finalizado</strong>, haga clic en <span class="btn-sample btn-indigo">Iniciar Asignación</span>. El lote pasa a <strong>En Proceso</strong> y se habilitan las columnas operativas.</p>
+    <p>Cada fila (vehículo) debe quedar con <strong>4 datos obligatorios</strong>. El sistema no deja completar el lote si falta uno:</p>
+    <table>
+      <tr><th>#</th><th>Dato</th><th>Qué debe elegir</th><th>Validación del sistema</th></tr>
+      <tr><td>1</td><td><strong>N° Contrato</strong></td><td>Un contrato de combustible <strong>activo</strong> con saldo disponible.</td><td>El contrato debe existir, estar activo y tener saldo suficiente.</td></tr>
+      <tr><td>2</td><td><strong>N° Serie</strong></td><td>Una serie de carga <strong>activa</strong> del contrato elegido.</td><td>La serie debe existir, estar activa, no estar vencida y pertenecer al mismo contrato.</td></tr>
+      <tr><td>3</td><td><strong>Tipo de Combustible</strong></td><td>El combustible que se entregará.</td><td>Obligatorio.</td></tr>
+      <tr><td>4</td><td><strong>Cargas</strong></td><td>Cantidad de cargas (1 carga = $1 por defecto).</td><td>Debe ser mayor a 0 y no exceder los correlativos disponibles de la serie.</td></tr>
+    </table>
+    <div class="tip">
+      <strong>💡 Orden recomendado:</strong> primero el contrato, después la serie. Al cambiar de contrato, el sistema borra la serie si no pertenece al nuevo contrato, para evitar errores.
+    </div>
+    <div class="qa">
+      <div class="qa-title">Al completar el lote, el sistema hace</div>
+      <div class="qa-row"><span class="qa-k">Descuenta</span><span class="qa-v">El monto de las cargas del saldo del contrato.</span></div>
+      <div class="qa-row"><span class="qa-k">Avanza</span><span class="qa-v">El correlativo de la serie (inicio y fin de cada vale).</span></div>
+      <div class="qa-row"><span class="qa-k">Actualiza</span><span class="qa-v">La solicitud pasa a <strong>Asignada</strong> con su contrato, serie, correlativos y monto.</span></div>
+    </div>
+
+    <h3 id="lotes-completar">7.5 Completar el lote</h3>
+    <ol class="pasos">
+      <li>Verifique que las 4 columnas estén llenas en <strong>todos</strong> los vehículos.</li>
+      <li>Haga clic en <span class="btn-sample btn-green">Completar Lote</span> y confirme.</li>
+      <li>El lote pasa a <strong>Completado</strong> y ya no se puede modificar.</li>
+    </ol>
+    <div class="qa">
+      <div class="qa-title">Si el lote no se deja completar</div>
+      <div class="qa-row"><span class="qa-k">Qué verás</span><span class="qa-v">«Hay N detalle(s) sin datos operativos completos», «El contrato no está activo», «La serie está vencida», «La serie no pertenece al contrato» o «La serie solo tiene N cargas disponibles».</span></div>
+      <div class="qa-row"><span class="qa-k">Qué haces</span><span class="qa-v">Corrija la fila indicada (contrato, serie o cargas). Si la serie se agotó, pida una serie nueva en Catálogos Globales o reduzca las cargas.</span></div>
+    </div>
+
+    <h3 id="lotes-liquidar">7.6 Enviar a liquidador</h3>
+    <p>Cuando el lote está completado, cada solicitud queda <strong>Asignada</strong>. Para que el liquidador la procese:</p>
+    <ol class="pasos">
+      <li>Abra la solicitud de combustible y revise los <strong>comprobantes adjuntos</strong>.</li>
+      <li>Si falta alguno, adjúntelo en la sección <strong>Comprobantes</strong>.</li>
+      <li>Haga clic en <span class="btn-sample btn-green">Enviar a liquidador</span> y confirme.</li>
+    </ol>
+    <div class="chips">
+      <span class="chip">📎 comprobante-01.jpg</span>
+      <span class="chip">📎 comprobante-02.jpg</span>
+      <span class="chip chip-warn">2 adjuntos</span>
+    </div>
+    <div class="nota">
+      <strong>⚠️ Requisitos y envío único:</strong> la solicitud debe estar <strong>Asignada</strong> o <strong>Completada</strong> y tener <strong>al menos un comprobante</strong>. Una vez enviada, el botón cambia a <strong>«Enviada a liquidador»</strong> y no se puede reenviar.
+    </div>
+    <div class="qa">
+      <div class="qa-title">Columna «Adj.» y columna «Solicitante»</div>
+      <div class="qa-row"><span class="qa-k">Adj.</span><span class="qa-v">El clip 📎 indica que la solicitud ya tiene comprobantes cargados. Si aparece un guion, no tiene adjuntos.</span></div>
+      <div class="qa-row"><span class="qa-k">Solicitante</span><span class="qa-v">Muestra quién creó la solicitud. Debajo verás <strong>«Para: nombre»</strong> cuando otra persona la pidió a nombre de un tercero (rol bancada), o <strong>«Solicitud propia»</strong>.</span></div>
+    </div>
+
+    <h3 id="lotes-contratos">7.7 Contratos y Series</h3>
+    <p>Ambos catálogos viven en <span class="nav-card">Catálogos Globales</span>. Como operativo puede <strong>crear, editar y eliminar</strong>:</p>
+    <table>
+      <tr><th>Catálogo</th><th>Datos clave</th><th>Para qué sirve</th></tr>
+      <tr><td><strong>Contratos de Combustible</strong></td><td>Número de contrato, proveedor, monto contratado, monto disponible, activo.</td><td>Define de dónde sale el presupuesto de las cargas.</td></tr>
+      <tr><td><strong>Serie de Cargas</strong></td><td>Contrato, nombre, valor de la carga, valor de compra, fechas de emisión y vencimiento, correlativo inicio y fin, activo.</td><td>Define los vales disponibles y su numeración.</td></tr>
+    </table>
+    <div class="info">
+      <strong>🔗 Regla de oro:</strong> una serie pertenece a un contrato. Si registra una serie con el contrato equivocado, el lote no se podrá completar («la serie no pertenece al contrato»). El saldo del contrato y los correlativos de la serie se descuentan solos al completar el lote.
     </div>
 
     <!-- ══════ 8. REPORTES ══════ -->
-    <h2 id="reportes">8. Reportes disponibles</h2>
+<h2 id="reportes">8. Reportes disponibles</h2>
     <p>Como Operativo, puede acceder a varios reportes desde el menú <span class="nav-card">Reportes</span>. Todos son de <strong>consulta</strong> (solo lectura):</p>
     <table>
       <tr><th>Reporte</th><th>¿Qué muestra?</th></tr>

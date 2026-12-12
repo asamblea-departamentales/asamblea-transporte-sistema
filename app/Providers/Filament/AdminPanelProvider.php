@@ -131,7 +131,7 @@ class AdminPanelProvider extends PanelProvider
                 fn () => Blade::render(<<<'BLADE'
                     @php
                         $manuales = [
-                            ['label' => 'Manual de Uso General', 'url' => asset('docs/Manual_General_de_Uso.pdf')],
+                            ['label' => 'Manual Maestro de Uso', 'url' => asset('docs/Manual_General_de_Uso.pdf')],
                             ['label' => 'Manual del Rol Operativo', 'url' => asset('docs/manual_rol_operativo.pdf')],
                             ['label' => 'Roles y Accesos', 'url' => asset('docs/Manual_Roles_Acceso.pdf')],
                         ];

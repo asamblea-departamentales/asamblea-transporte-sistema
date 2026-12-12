@@ -29,7 +29,7 @@
       color: #94a3b8;
     }
     @bottom-center {
-      content: "Confidencial — Documento Interno | Asamblea Legislativa · Depto. Transporte | Pág. " counter(page);
+      content: "Documento Institucional | Asamblea Legislativa · Depto. Transporte | Pág. " counter(page);
       font-family: 'Inter', sans-serif;
       font-size: 7.5pt;
       color: #94a3b8;
@@ -260,6 +260,25 @@
     th { background: #1e293b !important; color: #fff !important; }
   }
 </style>
+<style>
+  /* ═══ Bloques didácticos estilo Manual Maestro ═══ */
+  .qa { background:#FFFBF2; border-left:4px solid var(--accent); border-radius:8px; padding:12px 16px; margin:14px 0; page-break-inside:avoid; break-inside:avoid; }
+  .qa-title { font-size:0.72rem; font-weight:800; letter-spacing:0.09em; text-transform:uppercase; color:var(--accent); margin-bottom:8px; }
+  .qa-row { display:grid; grid-template-columns:112px 1fr; gap:4px 12px; font-size:0.9rem; margin-top:6px; }
+  .qa-k { font-weight:700; color:var(--primary); }
+  .qa-v { color:var(--text-main); }
+  .chip { display:inline-flex; align-items:center; gap:5px; padding:2px 10px; border-radius:999px; background:#EFF6FF; color:#1D4ED8; border:1px solid #BFDBFE; font-size:0.76rem; font-weight:600; }
+  .rol-prop { background:#0F766E; }
+  .rol-ban { background:#7C3AED; }
+  /* Tabla comparativa ancha: compacta y permite cortar entre páginas */
+  .mapa { table-layout:fixed; width:100%; font-size:0.7rem; break-inside:auto !important; page-break-inside:auto !important; }
+  .mapa th { padding:6px 3px; font-size:0.6rem; letter-spacing:0; text-align:center; vertical-align:middle; white-space:normal; overflow-wrap:anywhere; }
+  .mapa td { padding:6px 5px; font-size:0.68rem; text-align:center; }
+  .mapa th:first-child, .mapa td:first-child { text-align:left; width:30%; }
+  .mapa th:not(:first-child) { width:10%; }
+  .mapa .rol-tag { display:block; font-size:7px !important; padding:2px 2px; margin:0; letter-spacing:0; }
+  .mapa thead { display:table-header-group; }
+</style>
 </head>
 <body>
 <div class="page">
@@ -306,6 +325,10 @@
       </li>
       <li class="toc-item">
         <a href="#operativo"><span class="toc-num">4</span> Rol: Operativo</a>
+        <ul class="toc-sublist">
+          <li><a href="#operativo-contratos">4.1 Contratos y Series</a></li>
+          <li><a href="#operativo-limites">4.2 Alcance en liquidaciones</a></li>
+        </ul>
       </li>
       <li class="toc-item">
         <a href="#jefe"><span class="toc-num">5</span> Rol: Jefe</a>
@@ -314,19 +337,25 @@
         <a href="#ti"><span class="toc-num">6</span> Rol: TI (Soporte Técnico)</a>
       </li>
       <li class="toc-item">
-        <a href="#superadmin"><span class="toc-num">7</span> Rol: Super Admin</a>
+        <a href="#superadmin"><span class="toc-num">7</span> Roles: Admin y Super Admin</a>
       </li>
       <li class="toc-item">
         <a href="#liquidador"><span class="toc-num">8</span> Rol: Liquidador</a>
       </li>
       <li class="toc-item">
-        <a href="#mapa"><span class="toc-num">9</span> Mapa rápido</a>
+        <a href="#propietario"><span class="toc-num">9</span> Rol: Propietario de Vehículo</a>
       </li>
       <li class="toc-item">
-        <a href="#glosario"><span class="toc-num">10</span> Glosario de estados</a>
+        <a href="#bancada"><span class="toc-num">10</span> Rol: Bancada</a>
       </li>
       <li class="toc-item">
-        <a href="#faq"><span class="toc-num">11</span> Preguntas frecuentes</a>
+        <a href="#mapa"><span class="toc-num">11</span> Mapa rápido</a>
+      </li>
+      <li class="toc-item">
+        <a href="#glosario"><span class="toc-num">12</span> Glosario de estados</a>
+      </li>
+      <li class="toc-item">
+        <a href="#faq"><span class="toc-num">13</span> Preguntas frecuentes</a>
       </li>
     </ul>
 
@@ -342,14 +371,15 @@
 
     <!-- 1. INTRODUCCIÓN -->
     <h2 id="intro">1. Los roles del sistema y cómo ingresa cada uno</h2>
-    <p>Cada persona que ingresa al sistema tiene un <strong>rol</strong> (un "sombrero" que le dice qué puede ver y hacer). En producción (<code>LDAP_ENABLED=true</code>), el sistema tiene <strong>8 roles</strong> y una regla sencilla de inicio de sesión:</p>
+    <p>Cada persona que ingresa al sistema tiene un <strong>rol</strong> (un "sombrero" que le dice qué puede ver y hacer). En producción (<code>LDAP_ENABLED=true</code>), el sistema tiene <strong>10 roles</strong> y una regla sencilla de inicio de sesión:</p>
     <ul>
       <li><strong>Personal de oficina (Solicitante, Operativo, Jefe, Liquidador, TI y Admin):</strong> ingresa con su <strong>usuario y contraseña de red (Active Directory / LDAP)</strong>, los mismos de su computadora en la Asamblea.</li>
+      <li><strong>Propietario de vehículo y Bancada:</strong> también usan LDAP, pero solo en el <strong>portal de solicitudes</strong>; no entran al panel administrativo.</li>
       <li><strong>Motorista:</strong> <em>no usa usuario ni contraseña de red (sin LDAP)</em>. Activa su cuenta con su <strong>número de expediente y teléfono registrado</strong> (o PIN temporal entregado por Transporte/TI) y entra siempre con su <strong>teléfono + PIN personal de 4 dígitos</strong>.</li>
       <li><strong>Super Admin:</strong> conserva una <strong>contraseña local de contingencia</strong> para garantizar acceso de emergencia si el servidor de Active Directory institucional llegara a fallar.</li>
     </ul>
     <div class="info">
-      <strong>Acceso al panel administrativo (<code>/admin</code>):</strong> permitido únicamente a <code>super_admin</code>, <code>admin</code>, <code>ti</code>, <code>jefe</code>, <code>operativo</code> y <code>liquidador</code> (siempre que la cuenta esté activa). Los roles <code>solicitante</code> y <code>motorista</code> usan sus aplicaciones externas y reciben 403 si intentan entrar a <code>/admin</code>.
+      <strong>Acceso al panel administrativo (<code>/admin</code>):</strong> permitido únicamente a <code>super_admin</code>, <code>admin</code>, <code>ti</code>, <code>operativo</code> y <code>liquidador</code> (siempre que la cuenta esté activa). El rol <code>jefe</code> fue retirado del panel: trabaja en su portal de aprobaciones. Los roles <code>solicitante</code>, <code>motorista</code>, <code>propietario_vehiculo</code> y <code>bancada</code> usan aplicaciones externas y reciben <strong>403</strong> si intentan entrar a <code>/admin</code>.
     </div>
 
     <!-- 2. SOLICITANTE -->
@@ -512,18 +542,36 @@
       <tr><td><strong>Ver el calendario de flota</strong></td><td>Puede consultar un calendario visual con todos los viajes programados.</td></tr>
       <tr><td><strong>Ver lotes de combustible</strong></td><td>Puede consultar los lotes de asignación de gasolina.</td></tr>
       <tr><td><strong>Ver el panel de liquidaciones</strong></td><td>Puede consultar las liquidaciones (pero no liquidar).</td></tr>
+      <tr><td><strong>Preparar lotes de combustible</strong></td><td>Importa las solicitudes aprobadas del día, finaliza el lote, registra contrato, serie, tipo de combustible y cargas, y completa el lote.</td></tr>
+      <tr><td><strong>Gestionar Contratos y Series</strong></td><td>Crea, edita y elimina contratos de combustible y series de carga (Catálogos Globales).</td></tr>
+      <tr><td><strong>Enviar a liquidador</strong></td><td>Adjunta los comprobantes y envía la solicitud al liquidador (una sola vez).</td></tr>
     </table>
 
     <img class="img-screenshot" src="images/ra-img-p8-1.png" alt="Panel de gestión operativa con lista de solicitudes">
 
     <div class="warn-box">
       <strong>¿Qué NO puede hacer?</strong><br>
-      ❌ No puede dar la aprobación final (eso es del encargado).<br>
-      ❌ No puede crear ni modificar vehículos, motoristas, proveedores, contratos.<br>
-      ❌ No puede ver la bitácora de auditoría.<br>
-      ❌ No puede gestionar usuarios ni roles.<br>
+      ❌ No puede dar la aprobación final (eso es de Jefatura).<br>
+      ❌ No puede gestionar vehículos, motoristas ni proveedores.<br>
+      ❌ No puede entrar a Grupos ni a Asignaciones (vehículo–motorista).<br>
+      ❌ No puede ver la bitácora de auditoría ni gestionar usuarios o roles.<br>
+      ❌ No puede liquidar: solo consulta el panel de liquidaciones.<br>
       ❌ No puede borrar solicitudes.
     </div>
+
+    <h3 id="operativo-contratos">4.1 Contratos y Series</h3>
+    <p>El operativo sí administra los dos catálogos que alimentan los lotes de combustible. Están en <span class="nav-card">Catálogos Globales</span>:</p>
+    <table>
+      <tr><th>Catálogo</th><th>Crear</th><th>Editar</th><th>Eliminar</th></tr>
+      <tr><td><strong>Contratos de Combustible</strong></td><td>✅</td><td>✅</td><td>✅</td></tr>
+      <tr><td><strong>Serie de Cargas</strong></td><td>✅</td><td>✅</td><td>✅</td></tr>
+    </table>
+    <div class="info">
+      <strong>🔗 Regla:</strong> cada serie debe pertenecer al contrato correcto y tener correlativos disponibles. Si el contrato se queda sin saldo o la serie se agota, el lote no se puede completar.
+    </div>
+
+    <h3 id="operativo-limites">4.2 Alcance en liquidaciones</h3>
+    <p>El operativo ve el <strong>Listado de Solicitudes</strong> en <strong>Modo Liquidación</strong>, pero no liquida. El cierre financiero es exclusivo del rol <span class="rol-tag rol-liq">Liquidador</span>.</p>
 
     <!-- 5. JEFE -->
     <div class="page-break"></div>
@@ -552,6 +600,11 @@
       <tr><td><strong>Generar PDF de misión oficial</strong></td><td>Genera el documento formal de la misión para imprimir o archivar.</td></tr>
       <tr><td><strong>Ver el panel de liquidaciones</strong></td><td>Consulta las liquidaciones y su estado.</td></tr>
     </table>
+
+    <div class="warn-box">
+      <strong>Importante: el Jefe no entra a <code>/admin</code></strong><br>
+      El rol <code>jefe</code> trabaja en su propio portal de aprobaciones (frontend de Jefatura). Si intenta abrir <code>/admin</code>, el sistema le niega el acceso: al iniciar sesión aparece el mensaje «No tienes permisos para acceder al panel administrativo» y, si entra por URL directa, recibe una pantalla <strong>403</strong>.
+    </div>
 
     <div class="warn-box">
       <strong>¿Qué NO puede hacer?</strong><br>
@@ -636,11 +689,77 @@
       ❌ No puede ver la bitácora de auditoría.
     </div>
 
-    <!-- 9. MAPA RÁPIDO -->
-    <div class="page-break"></div>
-    <h2 id="mapa">9. Mapa rápido: ¿qué puede ver y hacer cada quién?</h2>
+    <div class="info">
+      <strong>📊 Dónde trabaja:</strong> su pantalla principal es <strong>Listado de Solicitudes</strong> (Panel de Liquidaciones). Ahí cambia a <strong>Modo Liquidación</strong> para ver el resumen financiero y registrar el monto liquidado. En <strong>Modo Listado</strong> consulta el detalle de cada solicitud: adjuntos, contrato, serie y correlativos.
+    </div>
 
+    <h3>Qué ve en los catálogos</h3>
     <table>
+      <tr><th>Pantalla</th><th>Acceso del liquidador</th></tr>
+      <tr><td><strong>Contratos de Combustible</strong></td><td>Solo lectura: no crea, no edita, no borra.</td></tr>
+      <tr><td><strong>Serie de Cargas</strong></td><td>No visible.</td></tr>
+      <tr><td><strong>Grupos y Asignaciones</strong></td><td>No visibles.</td></tr>
+      <tr><td><strong>Listado de Solicitudes / Liquidaciones</strong></td><td>Completo, en Modo Liquidación.</td></tr>
+    </table>
+
+    <!-- 9. PROPIETARIO DE VEHÍCULO -->
+    <div class="page-break"></div>
+    <h2 id="propietario">9. Rol: <span class="rol-tag rol-prop">Propietario de Vehículo</span></h2>
+
+    <div class="info">
+      <strong>¿Quién es?</strong> La persona propietaria de un vehículo que presta servicio a la Asamblea. No es personal de oficina: usa el <strong>portal de solicitudes</strong>, no el panel administrativo.
+    </div>
+
+    <h3>¿Cómo ingresa?</h3>
+    <p>Con su <strong>usuario de red (LDAP)</strong> en el portal de solicitudes. <strong>No entra a <code>/admin</code></strong>: si lo intenta, recibe una pantalla 403.</p>
+
+    <h3>¿Qué puede hacer?</h3>
+    <table>
+      <tr><th>Qué</th><th>Explicación</th></tr>
+      <tr><td><strong>Crear los 3 tipos de solicitud</strong></td><td>Transporte, Combustible y Mantenimiento, habilitados por su rol.</td></tr>
+      <tr><td><strong>Ver sus propias solicitudes</strong></td><td>Consulta el estado y el historial de lo que él mismo pidió.</td></tr>
+      <tr><td><strong>Adjuntar comprobantes</strong></td><td>Sube fotos o PDF de facturas y recibos cuando la solicitud lo pide.</td></tr>
+    </table>
+
+    <div class="qa">
+      <div class="qa-title">Lo que debes saber</div>
+      <div class="qa-row"><span class="qa-k">Solicitante</span><span class="qa-v">En el panel, sus solicitudes muestran su nombre y debajo «Solicitud propia».</span></div>
+      <div class="qa-row"><span class="qa-k">No puede</span><span class="qa-v">Indicar «Solicitada para» (eso es del rol bancada), aprobar, liquidar ni entrar al panel.</span></div>
+    </div>
+
+    <!-- 10. BANCADA -->
+    <div class="page-break"></div>
+    <h2 id="bancada">10. Rol: <span class="rol-tag rol-ban">Bancada</span></h2>
+
+    <div class="info">
+      <strong>¿Quién es?</strong> El personal de bancada que gestiona solicitudes <strong>a nombre de otra persona</strong> (por ejemplo, de un diputado o de una unidad que no tiene usuario propio).
+    </div>
+
+    <h3>¿Qué puede hacer?</h3>
+    <table>
+      <tr><th>Qué</th><th>Explicación</th></tr>
+      <tr><td><strong>Crear los 3 tipos de solicitud</strong></td><td>Transporte, Combustible y Mantenimiento.</td></tr>
+      <tr><td><strong>Indicar «Solicitada para»</strong></td><td>Escribe el nombre de la persona o unidad beneficiaria. Es la diferencia clave con el rol propietario de vehículo.</td></tr>
+      <tr><td><strong>Ver sus solicitudes</strong></td><td>Consulta las solicitudes que registró.</td></tr>
+    </table>
+
+    <div class="qa">
+      <div class="qa-title">Cómo se ve en el panel</div>
+      <div class="qa-row"><span class="qa-k">Qué haces</span><span class="qa-v">Creas una solicitud y llenas el campo «Solicitada para».</span></div>
+      <div class="qa-row"><span class="qa-k">Qué verás</span><span class="qa-v">En la columna <strong>Solicitante</strong> aparece tu nombre y debajo, en azul, <strong>«Para: nombre del beneficiario»</strong>. La búsqueda encuentra la solicitud por cualquiera de los dos nombres.</span></div>
+      <div class="qa-row"><span class="qa-k">Sin el campo</span><span class="qa-v">Si se deja vacío, el panel muestra «Solicitud propia».</span></div>
+    </div>
+
+    <div class="nota">
+      <strong>⚠️ Acceso:</strong> igual que el propietario de vehículo, la bancada no entra al panel <code>/admin</code>. Su trabajo es registrar solicitudes en el portal.
+    </div>
+
+    <!-- 11. MAPA RÁPIDO -->
+    <div class="page-break"></div>
+    <h2 id="mapa">11. Mapa rápido: ¿qué puede ver y hacer cada quién?</h2>
+
+    <table class="mapa">
+      <thead>
       <tr>
         <th>Pantalla / Función</th>
         <th><span class="rol-tag rol-sol" style="font-size:9px">Solicitante</span></th>
@@ -651,6 +770,7 @@
         <th><span class="rol-tag rol-sad" style="font-size:9px">S.Admin</span></th>
         <th><span class="rol-tag rol-liq" style="font-size:9px">Liquidador</span></th>
       </tr>
+      </thead>
       <tr><td>Crear solicitudes</td><td>✅</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td></tr>
       <tr><td>Ver solicitudes de transporte</td><td>✅ (propias)</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
       <tr><td>Ver solicitudes de combustible</td><td>✅ (propias)</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
@@ -662,14 +782,14 @@
       <tr><td>Gestionar vehículos</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Gestionar motoristas</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Gestionar proveedores</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
-      <tr><td>Gestionar contratos</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
+      <tr><td>Gestionar contratos</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td><td>✅</td><td>✅</td><td>👁️ (ver)</td></tr>
       <tr><td>Gestionar usuarios</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Gestionar roles</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>✅*</td><td>✅</td><td>❌</td></tr>
       <tr><td>Ver calendario de flota</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Ver planificación de flota</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Registrar entrega/recepción vehículo</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Liquidar solicitudes</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td></tr>
-      <tr><td>Gestionar lotes de combustible</td><td>❌</td><td>❌</td><td>✅ (ver)</td><td>✅</td><td>❌</td><td>✅</td><td>❌</td></tr>
+      <tr><td>Gestionar lotes de combustible</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td><td>❌</td><td>✅</td><td>❌</td></tr>
       <tr><td>Reportar incidencias</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
       <tr><td>Ver bitácora de eventos</td><td>❌</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>❌</td></tr>
       <tr><td>Generar reportes PDF/Excel/CSV</td><td>❌</td><td>❌</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td><td>✅</td></tr>
@@ -678,9 +798,23 @@
     </table>
     <p style="font-size:0.85rem;color:var(--text-muted)">* La columna S.Admin representa a <code>super_admin</code> y <code>admin</code> (salvo gestión de permisos globales de Shield, exclusiva de <code>super_admin</code>). Las rutas de la app móvil de motoristas son exclusivas del rol <code>motorista</code>.</p>
 
-    <!-- 10. GLOSARIO DE ESTADOS -->
+    <h3>Roles propietario de vehículo y bancada</h3>
+    <table>
+      <tr>
+        <th>Función</th>
+        <th><span class="rol-tag rol-prop" style="font-size:9px">Propietario</span></th>
+        <th><span class="rol-tag rol-ban" style="font-size:9px">Bancada</span></th>
+      </tr>
+      <tr><td>Entrar a <code>/admin</code></td><td>❌ (403)</td><td>❌ (403)</td></tr>
+      <tr><td>Crear solicitudes (Transporte, Combustible, Mantenimiento)</td><td>✅</td><td>✅</td></tr>
+      <tr><td>Indicar «Solicitada para»</td><td>❌</td><td>✅</td></tr>
+      <tr><td>Ver sus propias solicitudes</td><td>✅</td><td>✅</td></tr>
+      <tr><td>Aprobar, liquidar o gestionar catálogos</td><td>❌</td><td>❌</td></tr>
+    </table>
+
+    <!-- 12. GLOSARIO DE ESTADOS -->
     <div class="page-break"></div>
-    <h2 id="glosario">10. Glosario de estados</h2>
+    <h2 id="glosario">12. Glosario de estados</h2>
     <p>Los estados (en orden) son:</p>
     <table>
       <tr><th>Estado</th><th>Significado</th></tr>
@@ -698,15 +832,15 @@
       <tr><td>Cancelada</td><td>El solicitante la canceló.</td></tr>
     </table>
 
-    <!-- 11. PREGUNTAS FRECUENTES -->
+    <!-- 13. PREGUNTAS FRECUENTES -->
     <div class="page-break"></div>
-    <h2 id="faq">11. Preguntas frecuentes</h2>
+    <h2 id="faq">13. Preguntas frecuentes</h2>
 
     <h3>1. No veo ninguna pantalla al entrar</h3>
     <p>Revise con su jefe o con el departamento de Sistemas qué rol tiene asignado. Si su rol es "Solicitante", usted no ingresa al panel web, sino a una aplicación diferente. Y lo mismo si usted es "Motorista".</p>
 
     <h3>2. Quiero aprobar una solicitud, pero no me aparece el botón</h3>
-    <p>Revise que su rol sea jefe. Si es Operativo, usted solo puede revisar y validar, no aprobar.</p>
+    <p>Revise que su rol sea Jefe. Si es Operativo, usted solo puede revisar y validar, no aprobar.</p>
 
     <h3>3. Recibí un correo de "solicitud aprobada" pero no sé qué sigue</h3>
     <ul>
@@ -716,7 +850,7 @@
     </ul>
 
     <h3>4. ¿Cómo sé en qué estado está mi solicitud?</h3>
-    <p>Consulte la sección 10 (Glosario de estados) de este manual para entender cada estado. Además, el sistema le enviará un correo cada vez que su solicitud cambie de estado.</p>
+    <p>Consulte la sección 12 (Glosario de estados) de este manual para entender cada estado. Además, el sistema le enviará un correo cada vez que su solicitud cambie de estado.</p>
 
     <div class="info">
       <strong>¿Duda o problema técnico?</strong><br>
